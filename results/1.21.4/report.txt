@@ -1,0 +1,25 @@
+GL llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+spawn 0 80 0
+overworld generated in 10 s
+chunks loaded: 265
+01_day_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 4 s, 509 ms per tick
+02_day_low: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 3 s, 351 ms per tick
+03_night_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 391 ms per tick
+04_fireflies: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 401 ms per tick
+05_lamp_listed: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 346 ms per tick
+06_lamp_unlisted: IrisRenderingPipeline pack=YoiyamiModTest.zip error=no gl=0 | load 0 s, 346 ms per tick
+07_lamp2_unlisted: IrisRenderingPipeline pack=YoiyamiModTest.zip error=no gl=0 | load 0 s, 426 ms per tick
+08_rain_inside: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 3 s, 946 ms per tick
+09_rain_outside: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 848 ms per tick
+10_autumn: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 328 ms per tick
+11_winter: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 329 ms per tick
+12_aurora: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 321 ms per tick
+13_snow_before: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 302 ms per tick
+14_snow_walkers: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 383 ms per tick
+15_snow_prints: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 440 ms per tick
+the_nether generated in 5 s
+chunks loaded: 265
+16_nether: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 2 s, 499 ms per tick
+the_end generated in 1 s
+chunks loaded: 265
+17_end: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 2 s, 505 ms per tick
