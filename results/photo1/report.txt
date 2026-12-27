@@ -1,17 +1,17 @@
 GL llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
-overworld generated in 27 s
+overworld generated in 23 s
 chunks loaded: 473
 np101_beach at -215.5 65.6 106.5 yaw 203 score 120.5
-np101_beach: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 7 s, 5035 ms per tick
-overworld generated in 26 s
+np101_beach: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 6 s, 4002 ms per tick
+overworld generated in 22 s
 chunks loaded: 695
 np102_cherry_grove at -887.5 114.6 780.5 yaw 248 score 86.0
-np102_cherry_grove: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 3855 ms per tick
-overworld generated in 24 s
+np102_cherry_grove: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 3149 ms per tick
+overworld generated in 20 s
 chunks loaded: 702
 np103_warm_ocean at -623.5 54.6 -473.5 yaw 135 score 82.6
-np103_warm_ocean: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 6095 ms per tick
+np103_warm_ocean: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 4826 ms per tick
 overworld generated in 1 s
 chunks loaded: 716
-np104_forest at 48.5 87.6 18.5 yaw 23 score 97.8
-np104_forest: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 3 s, 5216 ms per tick
+np104_forest at 48.5 87.6 18.5 yaw 23 score 97.7
+np104_forest: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 2 s, 4215 ms per tick
