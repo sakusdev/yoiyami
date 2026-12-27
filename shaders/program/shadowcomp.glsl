@@ -13,7 +13,7 @@ const ivec3 workGroups = ivec3(16, 8, 16);
 #include "/lib/materials.glsl"
 #include "/lib/voxel.glsl"
 
-uniform usampler3D voxelIds;
+layout(r32ui) uniform readonly uimage3D voxelMap;   // not as a sampler: Iris 1.10 leaves the atlas sampler on unit 0, which breaks integer textures there
 layout(rgba16f) uniform image3D lightVolumeImg;
 layout(rgba16ui) uniform uimage3D lightListImg;
 layout(rgba16f) uniform image3D bounceImg;
@@ -32,7 +32,7 @@ uvec4 unpackList(uvec2 pk) { return uvec4(pk.x & 65535u, pk.x >> 16u, pk.y & 655
 vec3  unpackVec3(uvec2 pk) { return vec3(unpackHalf2x16(pk.x), unpackHalf2x16(pk.y).x); }
 
 bool inVolume(ivec3 c) { return all(greaterThanEqual(c, ivec3(0))) && all(lessThan(c, VOXEL_SIZE)); }
-uint voxelAt(ivec3 c) { return inVolume(c) ? texelFetch(voxelIds, c, 0).r : 0u; }
+uint voxelAt(ivec3 c) { return inVolume(c) ? imageLoad(voxelMap, c).r : 0u; }
 
 uint  bestCode[4];
 float bestWeight[4];
@@ -98,7 +98,7 @@ void main() {
     memoryBarrierShared();
     barrier();
 
-    uint raw = texelFetch(voxelIds, c, 0).r;
+    uint raw = imageLoad(voxelMap, c).r;
     int id = int(raw & 255u);
     bool emits = voxelEmits(raw), open = voxelOpen(raw);
 
