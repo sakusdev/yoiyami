@@ -61,18 +61,93 @@ public class Shots implements FabricClientGameTest {
 		say("spawn " + x0 + " " + y0 + " " + z0);
 		look(x0 - 14, y0 + 9, z0 - 18, x0, y0 + 2, z0);
 		chunks();
-		shot("01_spawn_medium", "MEDIUM", Map.of(), 40);
 		build();
 		look(x0 - 8, y0 + 4.2, z0 - 11, x0 + 1, y0 + 2, z0);
-		shot("02_cabin_medium", null, Map.of(), 60);
-		shot("03_cabin_high", "HIGH", Map.of(), 40);
+		shot("01_day_medium", "MEDIUM", Map.of(), 40);
+		shot("02_day_low", "LOW", Map.of(), 25);
+
+		time(14200);
+		shot("03_night_medium", "MEDIUM", Map.of(), 40);
+		look(x0 + 7, y0 + 1.7, z0 - 12, x0 - 6, y0 + 1.5, z0 - 2);
+		shot("04_fireflies", "MEDIUM", Map.of("SEASONS", "3", "FIREFLIES", "1.0"), 40);
+
+		// lamps: once with every block listed, once with a pack that has never heard of them
+		set(0, 3, 0, "air");
+		set(-1, 0, 1, "sea_lantern"); set(1, 0, 2, "torch");
+		look(x0 + 1.9, y0 + 1.9, z0 - 1.9, x0 - 2, y0 + 0.9, z0 + 2.2);
+		shot("05_lamp_listed", "MEDIUM", Map.of(), 35);
+		shot("06_lamp_unlisted", "YoiyamiModTest.zip", "MEDIUM", Map.of(), 35);
+		set(-1, 0, 1, "redstone_lamp[lit=true]");
+		shot("07_lamp2_unlisted", "YoiyamiModTest.zip", null, Map.of(), 30);
+		set(-1, 0, 1, "air"); set(1, 0, 2, "air"); set(0, 3, 0, "lantern[hanging=true]");
+
+		// rain on the windows
+		time(12700); rain(1.0f);
+		look(x0 - 1.0, y0 + 1.75, z0 - 1.6, x0 - 1.6, y0 + 1.35, z0 - 6);
+		shot("08_rain_inside", "HIGH", Map.of(), 45);
+		look(x0 - 1.2, y0 + 1.8, z0 - 5.0, x0 - 1.0, y0 + 1.6, z0);
+		shot("09_rain_outside", null, Map.of(), 30);
+		rain(0.0f);
+
+		// seasons, looking over the lawn into the forest
+		time(2500);
+		look(x0 + 9, y0 + 7, z0 + 9, x0 - 14, y0 + 2.5, z0 - 16);
+		shot("10_autumn", "MEDIUM", Map.of("SEASONS", "4"), 35);
+		shot("11_winter", "MEDIUM", Map.of("SEASONS", "5"), 35);
+
+		time(18000);
+		look(x0 + 1, y0 + 2.2, z0 + 11, x0 - 3, y0 + 9, z0 - 12);
+		shot("12_aurora", "MEDIUM", Map.of("AURORA", "2"), 45);
+
+		// footprints: a cold place, a snow cover, and somebody who walked through it
+		time(1300);
+		cmd("fillbiome " + (x0 - 14) + " " + (y0 - 4) + " " + (z0 - 14) + " " + (x0 + 14) + " " + (y0 + 12) + " " + (z0 + 14) + " minecraft:snowy_plains");
+		cmd("fill " + (x0 - 13) + " " + y0 + " " + (z0 - 13) + " " + (x0 + 13) + " " + y0 + " " + (z0 + 13) + " minecraft:snow replace minecraft:air");
+		fill(-2, 0, -2, 2, 0, 2, "air");
+		look(x0 - 9.5, y0 + 2.6, z0 - 11.5, x0 - 4, y0 + 0.1, z0 - 6.5);
+		shot("13_snow_before", "MEDIUM", Map.of(), 25);
+		for (int i = 0; i < 9; i++) cmd(String.format(java.util.Locale.ROOT, "summon minecraft:villager %.2f %.3f %.2f {NoAI:1b,Silent:1b,Rotation:[%df,0f]}", x0 - 9.0 + i * 0.85, y0 + 0.125, z0 - 9.2 + i * 0.55, -57));
+		ctx.waitTicks(8);
+		shot("14_snow_walkers", null, Map.of(), 4);
+		cmd("tp @e[type=minecraft:villager] ~ ~-60 ~"); cmd("kill @e[type=minecraft:villager]");
+		ctx.waitTicks(25);
+		shot("15_snow_prints", null, Map.of(), 12);
+
+		// other dimensions
+		for (String d : new String[] {"the_nether", "the_end"}) {
+			int[] q = open(d);
+			cmd("execute in minecraft:" + d + " run tp @a " + q[0] + " " + q[1] + " " + q[2] + " 45 8");
+			chunks();
+			shot(d.equals("the_nether") ? "16_nether" : "17_end", "HIGH", Map.of(), 30);
+		}
+	}
+	/** Somewhere with room to look around. */
+	private int[] open(String d) {
+		if (d.equals("the_end")) return new int[] {30, 74, 30};
+		return sp.getServer().computeOnServer(s -> {
+			ServerLevel l = s.getLevel(net.minecraft.world.level.Level.NETHER);
+			for (int x = 8; x < 200; x += 12) for (int z = 8; z < 60; z += 12) for (int y = 38; y < 90; y += 6) {
+				boolean ok = true;
+				for (int i = -10; i <= 2 && ok; i += 2) for (int k = -2; k <= 10 && ok; k += 2) for (int j = 0; j < 6 && ok; j += 2) ok = l.getBlockState(new BlockPos(x + i, y + j, z + k)).isAir();
+				if (ok) return new int[] {x, y, z};
+			}
+			return new int[] {8, 60, 8};
+		});
+	}
+	private void time(int t) { cmd("time set " + t); ctx.waitTicks(2); }
+	private void rain(float r) {
+		cmd(r > 0 ? "weather rain 100000" : "weather clear 100000");
+		ctx.waitTicks(2);
+		sp.getServer().runOnServer(s -> s.overworld().setRainLevel(r));
+		ctx.runOnClient(mc -> mc.level.setRainLevel(r));
+		ctx.waitTicks(2);
 	}
 
 	/** A small house with windows and lamps, on a lawn. */
 	private void build() {
 		fill(-13, -4, -13, 13, -2, 13, "dirt");
 		fill(-13, -1, -13, 13, -1, 13, "grass_block");
-		fill(-13, 0, -13, 13, 9, 13, "air");
+		fill(-13, 0, -13, 13, 38, 13, "air");
 		fill(-3, -1, -3, 3, -1, 3, "oak_planks");
 		fill(-3, 0, -3, 3, 3, 3, "spruce_planks");
 		fill(-3, 0, -3, 3, 0, 3, "cobblestone");
@@ -101,7 +176,14 @@ public class Shots implements FabricClientGameTest {
 		ctx.waitTicks(3);
 	}
 	private void chunks() {
-		try { ctx.waitTicks(20); int n = sp.getClientWorld().waitForChunksRender(2400); say("chunks ready after " + n + " ticks"); } catch (Throwable t) { say("chunks: " + t); }
+		// a slow client only asks for a chunk now and then: answer for it
+		try {
+			for (int i = 0; i < 45; i++) {
+				sp.getServer().runOnServer(s -> s.getPlayerList().getPlayers().forEach(q -> q.connection.chunkSender.onChunkBatchReceivedByClient(64f)));
+				ctx.waitTicks(2);
+			}
+			say("chunks loaded: " + ctx.computeOnClient(mc -> mc.level.getChunkSource().getLoadedChunksCount()));
+		} catch (Throwable t) { say("chunks: " + t); }
 	}
 	private void say(String s) { System.out.println("[yoiyami] " + s); report.append(s).append('\n'); save(); }
 	private void save() { try { Files.writeString(run.resolve("out/report.txt"), report.toString()); } catch (Exception e) { e.printStackTrace(); } }
@@ -134,7 +216,8 @@ public class Shots implements FabricClientGameTest {
 				NativeImage im = Screenshot.takeScreenshot(mc.getMainRenderTarget());
 				im.writeToFile(run.resolve("out/" + name + ".png"));
 				im.close();
-				return (pl == null ? "none" : pl.getClass().getSimpleName()) + " pack=" + iris("getCurrentPackName") + " error=" + err.map(Object::toString).orElse("no");
+				int gl = org.lwjgl.opengl.GL11.glGetError();
+				return (pl == null ? "none" : pl.getClass().getSimpleName()) + " pack=" + iris("getCurrentPackName") + " error=" + err.map(Object::toString).orElse("no") + " gl=" + gl;
 			});
 			say(name + ": " + state + " | load " + (t1 - t0) / 1000 + " s, " + (t2 - t1) / Math.max(ticks, 1) + " ms per tick");
 		} catch (Throwable t) {
