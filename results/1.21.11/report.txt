@@ -2,18 +2,18 @@ GL llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24
 spawn 0 63 0
 overworld generated in 0 s
 chunks loaded: 265
-01_day_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 5 s, 506 ms per tick
-02_day_low: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 3 s, 354 ms per tick
-03_night_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 372 ms per tick
-06_lamp_unlisted: IrisRenderingPipeline pack=YoiyamiModTest.zip error=no gl=0 | load 0 s, 364 ms per tick
-08_rain_inside: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 4 s, 962 ms per tick
-11_winter: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 304 ms per tick
-13_snow_before: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 279 ms per tick
-14_snow_walkers: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 335 ms per tick
-15_snow_prints: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 322 ms per tick
-the_nether generated in 5 s
+01_day_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 7 s, 747 ms per tick
+02_day_low: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 4 s, 512 ms per tick
+03_night_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 542 ms per tick
+06_lamp_unlisted: IrisRenderingPipeline pack=YoiyamiModTest.zip error=no gl=0 | load 1 s, 524 ms per tick
+08_rain_inside: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 6 s, 1369 ms per tick
+11_winter: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 2 s, 439 ms per tick
+13_snow_before: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 428 ms per tick
+14_snow_walkers: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 467 ms per tick
+15_snow_prints: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 472 ms per tick
+the_nether generated in 8 s
 chunks loaded: 265
-16_nether: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 3 s, 1294 ms per tick
+16_nether: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 5 s, 1800 ms per tick
 the_end generated in 1 s
 chunks loaded: 265
-17_end: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 3 s, 1179 ms per tick
+17_end: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 4 s, 1596 ms per tick
