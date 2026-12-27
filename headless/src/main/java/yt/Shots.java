@@ -106,14 +106,19 @@ public class Shots implements FabricClientGameTest {
 			{
 				for (int id = 1; id < 4000; id++) if (org.lwjgl.opengl.GL20.glIsProgram(id)) {
 					seen++;
-					int n = org.lwjgl.opengl.GL20.glGetProgrami(id, 0x8B86);
+					int n = org.lwjgl.opengl.GL20.glGetProgrami(id, 0x8B86), on0 = 0;
+					StringBuilder o = new StringBuilder();
 					for (int k = 0; k < n; k++) {
 						String u = org.lwjgl.opengl.GL20.glGetActiveUniform(id, k, 128, size, type);
 						int t = type.get(0), l = org.lwjgl.opengl.GL20.glGetUniformLocation(id, u);
-						if (l < 0 || !(t >= 0x8DC9 && t <= 0x8DD7)) continue;
+						boolean whole = t >= 0x8DC9 && t <= 0x8DD7;
+						if (l < 0 || !(whole || t >= 0x8B5D && t <= 0x8B64)) continue;
 						int unit = org.lwjgl.opengl.GL20.glGetUniformi(id, l);
-						if (unit < 3) say("  program " + id + " reads integer texture " + u + " on unit " + unit);
+						if (unit == 0) on0++;
+						if (whole && unit < 3) o.append(' ').append(u).append('@').append(unit);
 					}
+					// several textures on unit 0: this program has not run yet, its units are not set
+					if (o.length() > 0 && on0 < 2) say("  program " + id + " reads integer textures" + o);
 				}
 			}
 			say("  programs looked at: " + seen);

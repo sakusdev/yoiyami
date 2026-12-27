@@ -9,8 +9,9 @@ const ivec3 workGroups = ivec3(32, 32, 1);
 #include "/lib/voxel.glsl"
 #include "/lib/ripples.glsl"
 layout(rg16f) uniform image2D rippleImg;
-uniform usampler2D rippleMarks;
-uniform usampler3D voxelIds;
+// as images, not samplers: see shadowcomp.glsl
+layout(r32ui) uniform readonly uimage2D rippleTouch;
+layout(r32ui) uniform readonly uimage3D voxelMap;
 
 int pageR = (1 - (frameCounter & 1)) * RIPPLE_SIZE, pageW = (frameCounter & 1) * RIPPLE_SIZE;
 vec2 prevAt(ivec2 p) {
@@ -20,7 +21,7 @@ vec2 prevAt(ivec2 p) {
 }
 bool waterAt(vec3 scene) {
     vec3 v = sceneToVoxel(scene);
-    return insideVoxel(v) && (texelFetch(voxelIds, ivec3(floor(v)), 0).r & 255u) == 1u;
+    return insideVoxel(v) && (imageLoad(voxelMap, ivec3(floor(v))).r & 255u) == 1u;
 }
 
 void main() {
@@ -37,7 +38,7 @@ void main() {
     v *= exp(-dt * 0.35);
 
     // whatever stands in the surface pushes it down
-    if (texelFetch(rippleMarks, c, 0).r != 0u) v = mix(v, -0.20, 0.55);
+    if (imageLoad(rippleTouch, c).r != 0u) v = mix(v, -0.20, 0.55);
     // the player, even where the shadow pass leaves the player out
     vec3 eye = -relativeEyePosition;
     vec2 cell = (vec2(c + org) + 0.5) * RIPPLE_CELL - cameraPosition.xz - eye.xz;
