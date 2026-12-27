@@ -722,12 +722,12 @@ void main() {
 #if defined GB_TERRAIN && !defined VOXEL_LIGHT
     // Without the traced light, judge its direction from how fast the light level changes
     // along the surface: steep change means it only grazes this wall, so it counts less.
-    if (light.x > 0.02 && light.x < 0.97 && !matIsFoliage(m)) {
+    if (light.x > 0.02 && light.x < 0.97 && !matIsFoliage(m) && abs(gN.y) < 0.5) {      // floors and ceilings would show the block under a torch as a square
         vec3 px = dFdx(vScene), py = dFdy(vScene);
         vec3 r1 = cross(py, gN), r2 = cross(gN, px);
         vec3 g = (r1 * dFdx(lmcoord.x) + r2 * dFdy(lmcoord.x)) / (abs(dot(px, r1)) + 1e-9);
         float s = sat(length(g) * 15.0);
-        light.x *= mix(0.58, 1.0, sqrt(1.0 - s * s * 0.96));
+        light.x *= mix(0.74, 1.0, sqrt(1.0 - s * s * 0.96));
     }
 #endif
 

@@ -1,6 +1,5 @@
 package yt;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,7 +10,7 @@ import java.util.Properties;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.client.Screenshot;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -31,12 +30,14 @@ public class Shots implements FabricClientGameTest {
 		String only = System.getenv().getOrDefault("SCENES", "all");
 		try {
 			Files.createDirectories(run.resolve("out"));
-			ctx.getInput().resizeWindow(1280, 720);
+			boolean lake = only.equals("lake");
+			ctx.getInput().resizeWindow(lake ? 1920 : 1280, lake ? 1080 : 720);
 			ctx.runOnClient(mc -> { mc.options.hideGui = true; mc.options.renderDistance().set(7); mc.options.simulationDistance().set(5); });
 			say("GL " + ctx.computeOnClient(mc -> org.lwjgl.opengl.GL11.glGetString(org.lwjgl.opengl.GL11.GL_RENDERER) + " | " + org.lwjgl.opengl.GL11.glGetString(org.lwjgl.opengl.GL11.GL_VERSION)));
-			sp = ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(c -> c.setSeed("yoiyami")).create();
+			sp = lake ? ctx.worldBuilder().create() : ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(c -> c.setSeed("yoiyami")).create();
 			try {
-				scenes(only);
+				rules();
+				if (lake) lake(); else scenes(only.equals("smoke"));
 			} finally {
 				sp.close();
 			}
@@ -49,18 +50,65 @@ public class Shots implements FabricClientGameTest {
 		save();
 	}
 
-	private void scenes(String only) throws Exception {
-		for (String c : new String[] {"gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false", "gamerule sendCommandFeedback false", "gamerule randomTickSpeed 0", "gamerule doFireTick false", "gamemode spectator @a", "weather clear", "time set 1500"}) cmd(c);
+	private void rules() {
+		for (String c : new String[] {"gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false", "gamerule sendCommandFeedback false", "gamerule randomTickSpeed 0", "gamerule doFireTick false",
+			"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamerule send_command_feedback false", "gamerule random_tick_speed 0",
+			"gamemode spectator @a", "weather clear", "time set 1500"}) cmd(c);
+	}
+
+	/** The lakeside cabin of the promotional pictures, built in the game. */
+	private void lake() throws Exception {
+		byte[] v;
+		try (var in = new java.util.zip.GZIPInputStream(Files.newInputStream(run.resolve("../scene/lake.bin.gz")))) { v = in.readAllBytes(); }
+		String[] parts = Files.readString(run.resolve("../scene/lake.txt")).split("---\n");
+		String[] names = parts[0].trim().split("\n"), extra = parts[1].trim().split("\n");
+		cmd("tp @a 27 90 0 0 20");
+		long t0 = System.currentTimeMillis();
+		for (int part = 0; part < 17; part++) {
+			final int cz = part;
+			sp.getServer().runOnServer(s -> {
+				ServerLevel l = s.overworld();
+				var look = s.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK);
+				var st = new net.minecraft.world.level.block.state.BlockState[names.length];
+				for (int i = 0; i < names.length; i++) st[i] = net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(look, names[i], false).blockState();
+				BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+				for (int z = cz * 16; z < cz * 16 + 16; z++) for (int x = 0; x < 272; x++) for (int y = 0; y < 104; y++) {
+					int b = v[(y * 272 + z) * 272 + x];
+					if (b != 0) l.setBlock(p.set(x - 136, y + 24, z - 136), st[b], 18);
+				}
+			});
+			ctx.waitTicks(1);
+		}
+		for (String e : extra) { String[] q = e.split(" "); cmd("setblock " + (Integer.parseInt(q[0]) - 136) + " " + (Integer.parseInt(q[1]) + 24) + " " + (Integer.parseInt(q[2]) - 136) + " " + "minecraft:" + q[3]); }
+		say("lake built in " + (System.currentTimeMillis() - t0) / 1000 + " s");
+		chunks(110);
+		boolean photo = !"0".equals(System.getenv("PHOTO"));
+		String P = photo ? "PHOTO" : "HIGH";
+		int n = 24;
+		view(30, 68.4, 8, -14, 1); time(700); shot("lake_1_morning", P, Map.of(), n);
+		time(4500); view(34, 68.5, 16, 150, -2); shot("lake_2_day", null, Map.of(), n);
+		time(12350); view(29, 67.9, 12, 84, -4); shot("lake_3_sunset", null, Map.of(), n);
+		time(13800); view(31, 67.6, 14, -12, 1); shot("lake_4_fireflies", P, Map.of("SEASONS", "3", "FIREFLIES", "1.5"), n);
+		time(18000); view(24, 67.9, 23, 176, -15); shot("lake_5_aurora", P, Map.of("AURORA", "2"), n);
+		time(12700); rain(1f); view(25.0, 67.75, 32.7, 178, 0); shot("lake_6_rain", P, Map.of(), n);
+		view(30, 67.8, 22, -8, 0); shot("lake_7_rain_out", null, Map.of(), n);
+		rain(0f); time(2500); view(16, 69, 24, -78, 3); shot("lake_8_autumn", P, Map.of("SEASONS", "4"), n);
+	}
+	private void view(double x, double y, double z, double yaw, double pitch) {
+		cmd(String.format(java.util.Locale.ROOT, "tp @a %.3f %.3f %.3f %.2f %.2f", x, y - 1.62, z, yaw, pitch));
+		ctx.waitTicks(4);
+	}
+
+	private void scenes(boolean smoke) throws Exception {
 		int[] p = sp.getServer().computeOnServer(s -> {
 			ServerLevel l = s.overworld();
-			BlockPos b = l.getSharedSpawnPos();
-			l.getChunk(b.getX() >> 4, b.getZ() >> 4);
-			return new int[] {b.getX(), l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, b.getX(), b.getZ()), b.getZ()};
+			l.getChunk(0, 0);
+			return new int[] {0, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0), 0};
 		});
 		x0 = p[0]; y0 = Math.max(p[1], 63); z0 = p[2];
 		say("spawn " + x0 + " " + y0 + " " + z0);
 		look(x0 - 14, y0 + 9, z0 - 18, x0, y0 + 2, z0);
-		chunks();
+		chunks(smoke ? 50 : 110);
 		build();
 		look(x0 - 8, y0 + 4.2, z0 - 11, x0 + 1, y0 + 2, z0);
 		shot("01_day_medium", "MEDIUM", Map.of(), 40);
@@ -69,16 +117,16 @@ public class Shots implements FabricClientGameTest {
 		time(14200);
 		shot("03_night_medium", "MEDIUM", Map.of(), 40);
 		look(x0 + 7, y0 + 1.7, z0 - 12, x0 - 6, y0 + 1.5, z0 - 2);
-		shot("04_fireflies", "MEDIUM", Map.of("SEASONS", "3", "FIREFLIES", "1.0"), 40);
+		if (!smoke) shot("04_fireflies", "MEDIUM", Map.of("SEASONS", "3", "FIREFLIES", "1.0"), 40);
 
 		// lamps: once with every block listed, once with a pack that has never heard of them
 		set(0, 3, 0, "air");
 		set(-1, 0, 1, "sea_lantern"); set(1, 0, 2, "torch");
 		look(x0 + 1.9, y0 + 1.9, z0 - 1.9, x0 - 2, y0 + 0.9, z0 + 2.2);
-		shot("05_lamp_listed", "MEDIUM", Map.of(), 35);
+		if (!smoke) shot("05_lamp_listed", "MEDIUM", Map.of(), 35);
 		shot("06_lamp_unlisted", "YoiyamiModTest.zip", "MEDIUM", Map.of(), 35);
 		set(-1, 0, 1, "redstone_lamp[lit=true]");
-		shot("07_lamp2_unlisted", "YoiyamiModTest.zip", null, Map.of(), 30);
+		if (!smoke) shot("07_lamp2_unlisted", "YoiyamiModTest.zip", null, Map.of(), 30);
 		set(-1, 0, 1, "air"); set(1, 0, 2, "air"); set(0, 3, 0, "lantern[hanging=true]");
 
 		// rain on the windows
@@ -86,18 +134,18 @@ public class Shots implements FabricClientGameTest {
 		look(x0 - 1.0, y0 + 1.75, z0 - 1.6, x0 - 1.6, y0 + 1.35, z0 - 6);
 		shot("08_rain_inside", "HIGH", Map.of(), 45);
 		look(x0 - 1.2, y0 + 1.8, z0 - 5.0, x0 - 1.0, y0 + 1.6, z0);
-		shot("09_rain_outside", null, Map.of(), 30);
+		if (!smoke) shot("09_rain_outside", null, Map.of(), 30);
 		rain(0.0f);
 
 		// seasons, looking over the lawn into the forest
 		time(2500);
 		look(x0 + 9, y0 + 7, z0 + 9, x0 - 14, y0 + 2.5, z0 - 16);
-		shot("10_autumn", "MEDIUM", Map.of("SEASONS", "4"), 35);
+		if (!smoke) shot("10_autumn", "MEDIUM", Map.of("SEASONS", "4"), 35);
 		shot("11_winter", "MEDIUM", Map.of("SEASONS", "5"), 35);
 
 		time(18000);
 		look(x0 + 1, y0 + 2.2, z0 + 11, x0 - 3, y0 + 9, z0 - 12);
-		shot("12_aurora", "MEDIUM", Map.of("AURORA", "2"), 45);
+		if (!smoke) shot("12_aurora", "MEDIUM", Map.of("AURORA", "2"), 45);
 
 		// footprints: a cold place, a snow cover, and somebody who walked through it
 		time(1300);
@@ -105,25 +153,26 @@ public class Shots implements FabricClientGameTest {
 		cmd("fill " + (x0 - 13) + " " + y0 + " " + (z0 - 13) + " " + (x0 + 13) + " " + y0 + " " + (z0 + 13) + " minecraft:snow replace minecraft:air");
 		fill(-2, 0, -2, 2, 0, 2, "air");
 		look(x0 - 9.5, y0 + 2.6, z0 - 11.5, x0 - 4, y0 + 0.1, z0 - 6.5);
-		shot("13_snow_before", "MEDIUM", Map.of(), 25);
-		for (int i = 0; i < 9; i++) cmd(String.format(java.util.Locale.ROOT, "summon minecraft:villager %.2f %.3f %.2f {NoAI:1b,Silent:1b,Rotation:[%df,0f]}", x0 - 9.0 + i * 0.85, y0 + 0.125, z0 - 9.2 + i * 0.55, -57));
+		shot("13_snow_before", "MEDIUM", Map.of(), smoke ? 4 : 25);
+		for (int i = 0; i < 9; i++) cmd(String.format(java.util.Locale.ROOT, "summon minecraft:%s %.2f %.3f %.2f {NoAI:1b,Silent:1b,Rotation:[%df,0f]}", i % 3 == 2 ? "horse" : "zombie", x0 - 9.0 + i * 0.95, y0 + 0.125, z0 - 9.2 + i * 0.60, -57));
 		ctx.waitTicks(8);
 		shot("14_snow_walkers", null, Map.of(), 4);
-		cmd("tp @e[type=minecraft:villager] ~ ~-60 ~"); cmd("kill @e[type=minecraft:villager]");
+		cmd("execute as @e[type=!minecraft:player] run tp @s ~ ~-60 ~"); cmd("kill @e[type=!minecraft:player]");
 		ctx.waitTicks(25);
 		shot("15_snow_prints", null, Map.of(), 12);
 
 		// other dimensions
 		for (String d : new String[] {"the_nether", "the_end"}) {
 			int[] q = open(d);
-			cmd("execute in minecraft:" + d + " run tp @a " + q[0] + " " + q[1] + " " + q[2] + " 45 8");
-			chunks();
-			shot(d.equals("the_nether") ? "16_nether" : "17_end", "HIGH", Map.of(), 30);
+			cmd("execute in minecraft:" + d + " run tp @a " + q[0] + " " + q[1] + " " + q[2] + " " + (d.equals("the_end") ? "48 4" : "45 8"));
+			waitFor(d);
+			chunks(60);
+			shot(d.equals("the_nether") ? "16_nether" : "17_end", smoke ? "PHOTO" : "HIGH", Map.of(), 30);
 		}
 	}
 	/** Somewhere with room to look around. */
 	private int[] open(String d) {
-		if (d.equals("the_end")) return new int[] {30, 74, 30};
+		if (d.equals("the_end")) return new int[] {52, 72, -46};
 		return sp.getServer().computeOnServer(s -> {
 			ServerLevel l = s.getLevel(net.minecraft.world.level.Level.NETHER);
 			for (int x = 8; x < 200; x += 12) for (int z = 8; z < 60; z += 12) for (int y = 38; y < 90; y += 6) {
@@ -175,10 +224,19 @@ public class Shots implements FabricClientGameTest {
 		cmd(String.format(java.util.Locale.ROOT, "tp @a %.3f %.3f %.3f %.2f %.2f", x, y - 1.62, z, yaw, pitch));
 		ctx.waitTicks(3);
 	}
-	private void chunks() {
+	private void waitFor(String d) {
+		try {
+			for (int i = 0; i < 200; i++) {
+				if (ctx.computeOnClient(mc -> mc.level != null && mc.player != null && mc.screen == null && mc.level.dimension().toString().contains(d))) return;
+				ctx.waitTicks(2);
+			}
+			say("still not in " + d);
+		} catch (Throwable t) { say("waitFor: " + t); }
+	}
+	private void chunks(int rounds) {
 		// a slow client only asks for a chunk now and then: answer for it
 		try {
-			for (int i = 0; i < 45; i++) {
+			for (int i = 0; i < rounds; i++) {
 				sp.getServer().runOnServer(s -> s.getPlayerList().getPlayers().forEach(q -> q.connection.chunkSender.onChunkBatchReceivedByClient(64f)));
 				ctx.waitTicks(2);
 			}
@@ -213,12 +271,10 @@ public class Shots implements FabricClientGameTest {
 				Object pm = iris("getPipelineManager");
 				Object pl = pm.getClass().getMethod("getPipelineNullable").invoke(pm);
 				Optional<?> err = (Optional<?>) iris("getStoredError");
-				NativeImage im = Screenshot.takeScreenshot(mc.getMainRenderTarget());
-				im.writeToFile(run.resolve("out/" + name + ".png"));
-				im.close();
 				int gl = org.lwjgl.opengl.GL11.glGetError();
 				return (pl == null ? "none" : pl.getClass().getSimpleName()) + " pack=" + iris("getCurrentPackName") + " error=" + err.map(Object::toString).orElse("no") + " gl=" + gl;
 			});
+			ctx.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withDestinationDir(run.resolve("out")));
 			say(name + ": " + state + " | load " + (t1 - t0) / 1000 + " s, " + (t2 - t1) / Math.max(ticks, 1) + " ms per tick");
 		} catch (Throwable t) {
 			say(name + " FAILED: " + t);

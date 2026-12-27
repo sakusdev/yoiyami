@@ -20,7 +20,10 @@ float trackAt(ivec2 c, float y, float now) {
 }
 // xy: slope of the depth, per block. z: depth, 0..1
 vec3 trackShape(vec3 world) {
-    vec2 p = world.xz * TRACK_CELLS, f = fract(p);
+    // uneven edges: the grid of cells must not show
+    vec2 q = world.xz;
+    vec2 wob = vec2(sin(q.y * 11.3 + q.x * 4.1) * 0.60 + sin(q.y * 27.0 - q.x * 9.0) * 0.26, sin(q.x * 12.1 - q.y * 3.7) * 0.60 + sin(q.x * 25.0 + q.y * 11.0) * 0.26);
+    vec2 p = world.xz * TRACK_CELLS + wob, f = fract(p);
     ivec2 c = ivec2(floor(p));
     float now = float(trackTime());
     vec3 wx = vec3(0.5 * sq(1.0 - f.x), 0.5 + f.x - f.x * f.x, 0.5 * f.x * f.x), wy = vec3(0.5 * sq(1.0 - f.y), 0.5 + f.y - f.y * f.y, 0.5 * f.y * f.y);
@@ -35,10 +38,14 @@ vec3 trackShape(vec3 world) {
     if (v[7] <= 0.0) v[7] = min(v[4], min(v[6], v[8]));
     if (v[3] <= 0.0) v[3] = min(v[4], min(v[0], v[6]));
     if (v[5] <= 0.0) v[5] = min(v[4], min(v[2], v[8]));
+    v[0] = max(v[0], min(v[1], v[3]));
+    v[2] = max(v[2], min(v[1], v[5]));
+    v[6] = max(v[6], min(v[7], v[3]));
+    v[8] = max(v[8], min(v[7], v[5]));
     vec3 r = vec3(0.0);
     for (int i = 0; i < 9; i++) r += v[i] * vec3(dx[i % 3] * wy[i / 3], wx[i % 3] * dy[i / 3], wx[i % 3] * wy[i / 3]);
-    float k = sat((r.z - 0.40) / 0.46);
-    return vec3(r.xy * TRACK_CELLS * 6.0 * k * (1.0 - k) / 0.46, k * k * (3.0 - 2.0 * k));
+    float k = sat((r.z - 0.30) / 0.70);
+    return vec3(r.xy * TRACK_CELLS * 6.0 * k * (1.0 - k) / 0.70, k * k * (3.0 - 2.0 * k));
 }
 #endif
 #endif

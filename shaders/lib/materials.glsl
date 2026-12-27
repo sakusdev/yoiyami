@@ -70,7 +70,7 @@ vec3 hueColor(float h) { return sat(abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0
 int autoLightId(vec3 c, float level) {
     float mx = maxOf(c), d = mx - minOf(c), s = d / max(mx, 1e-4);
     int i = 0;
-    if (s > 0.22) {
+    if (s > 0.22 || (s > 0.05 && c.b > c.r)) {                // a cool white is told from a warm one early
         float h = c.r == mx ? (c.g - c.b) / d : c.g == mx ? 2.0 + (c.b - c.r) / d : 4.0 + (c.r - c.g) / d;
         h = fract(h / 6.0 + 1.0);
         i = s < 0.55 ? 1 + int(h * 15.0 + 0.5) % 15 : 16 + int(h * 16.0 + 0.5) % 16;
@@ -105,7 +105,7 @@ vec3 lightSourceColor(int m) {
     if (m == 122) return vec3(0.60, 0.30, 1.00); // enchanting table, brewing
     if (m >= MAT_AUTO0) {                        // found by itself, see autoLightId
         int i = (m - MAT_AUTO0) & 31;
-        if (i == 0) return vec3(1.00, 0.84, 0.66);
+        if (i == 0) return vec3(1.00, 0.88, 0.74);
         vec3 c = hueColor(i < 16 ? float(i - 1) / 15.0 : float(i - 16) / 16.0);
         return mix(vec3(1.0), c, i < 16 ? 0.46 : 0.78);
     }

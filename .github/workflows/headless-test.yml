@@ -13,7 +13,16 @@ jobs:
   shots:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: '1.21.4', mc: '1.21.4', api: '0.119.4+1.21.4', scenes: full }
+          - { name: '1.21.8', mc: '1.21.8', api: '0.136.1+1.21.8', scenes: smoke }
+          - { name: '1.21.11', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: smoke }
+          - { name: 'lake', mc: '1.21.4', api: '0.119.4+1.21.4', scenes: lake }
     env:
+      SCENES: ${{ matrix.scenes }}
       LIBGL_ALWAYS_SOFTWARE: '1'
       GALLIUM_DRIVER: llvmpipe
     steps:
@@ -28,9 +37,10 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1
+          sudo sed -i 's/1280x1024x24/1920x1080x24/' /usr/bin/xvfb-run
           xvfb-run -a glxinfo -B | tee glinfo.txt
       - name: mods, pack and settings
-        run: python3 headless/prepare.py 1.21.4 "$GITHUB_WORKSPACE" 2>&1 | tee prepare.txt
+        run: python3 headless/prepare.py ${{ matrix.mc }} "$GITHUB_WORKSPACE" 2>&1 | tee prepare.txt
       - name: gradle
         run: |
           curl -fsSL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
@@ -38,19 +48,20 @@ jobs:
       - name: run the game
         run: |
           cd headless
-          timeout 65m /tmp/gradle-9.9.4/bin/gradle shots --no-daemon --stacktrace > gradle.txt 2>&1 || echo "exit $?" >> gradle.txt
+          timeout 65m /tmp/gradle-9.9.4/bin/gradle shots -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.api }} --no-daemon --stacktrace > gradle.txt 2>&1 || echo "exit $?" >> gradle.txt
           tail -60 gradle.txt
       - name: keep the results
         if: always()
         run: |
-          rm -rf results && mkdir -p results
-          cp glinfo.txt prepare.txt results/ 2>/dev/null || true
-          tail -c 400000 headless/gradle.txt > results/gradle.txt || true
-          tail -c 900000 headless/run/logs/latest.log > results/latest.log || true
-          cp headless/run/out/report.txt results/ 2>/dev/null || true
-          cp headless/run/crash-reports/* results/ 2>/dev/null || true
+          R=results/${{ matrix.name }}; rm -rf $R && mkdir -p $R
+          cp glinfo.txt prepare.txt $R/ 2>/dev/null || true
+          tail -c 400000 headless/gradle.txt > $R/gradle.txt || true
+          tail -c 900000 headless/run/logs/latest.log > $R/latest.log || true
+          cp headless/run/out/report.txt $R/ 2>/dev/null || true
+          cp headless/run/crash-reports/* $R/ 2>/dev/null || true
           sudo apt-get install -y -qq imagemagick > /dev/null || true
-          for f in headless/run/out/*.png; do [ -e "$f" ] && convert "$f" -quality 90 "results/$(basename "${f%.png}").jpg"; done
+          for f in headless/run/out/*.png; do [ -e "$f" ] && convert "$f" -quality 92 "$R/$(basename "${f%.png}").jpg"; done
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add -f results && git commit -q -m "headless results for ${GITHUB_SHA::7}" && git pull -q --rebase origin headless-test && git push -q origin HEAD:headless-test
+          git add -A -f $R && git commit -q -m "headless results ${{ matrix.name }} for ${GITHUB_SHA::7}"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase origin headless-test && git push -q origin HEAD:headless-test && break; sleep $((RANDOM % 15 + 3)); done

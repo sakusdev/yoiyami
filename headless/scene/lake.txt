@@ -1,0 +1,107 @@
+minecraft:air
+minecraft:stone
+minecraft:dirt
+minecraft:grass_block
+minecraft:sand
+minecraft:oak_log
+minecraft:oak_leaves[persistent=true]
+minecraft:spruce_planks
+minecraft:red_stained_glass
+minecraft:blue_stained_glass
+minecraft:orange_stained_glass
+minecraft:cobblestone
+minecraft:iron_block
+minecraft:gold_block
+minecraft:polished_andesite
+minecraft:glowstone
+minecraft:lava
+minecraft:short_grass
+minecraft:torch
+minecraft:soul_torch
+minecraft:water
+minecraft:poppy
+minecraft:bricks
+minecraft:snow_block
+minecraft:obsidian
+minecraft:copper_block
+minecraft:glass
+minecraft:dark_oak_planks
+minecraft:stone_bricks
+minecraft:mossy_stone_bricks
+minecraft:deepslate_tiles
+minecraft:spruce_log
+minecraft:spruce_leaves[persistent=true]
+minecraft:hay_block
+minecraft:pumpkin
+minecraft:barrel[facing=up]
+minecraft:bookshelf
+minecraft:gravel
+minecraft:dirt_path
+minecraft:podzol
+minecraft:mossy_cobblestone
+minecraft:stripped_spruce_log
+minecraft:andesite
+minecraft:air
+---
+161 45 170 lantern[hanging=true]
+165 45 170 lantern[hanging=true]
+159 42 164 spruce_fence
+159 43 164 spruce_fence
+159 44 164 spruce_fence
+162 42 164 spruce_fence
+162 43 164 spruce_fence
+162 44 164 spruce_fence
+164 42 164 spruce_fence
+164 43 164 spruce_fence
+164 44 164 spruce_fence
+167 42 164 spruce_fence
+167 43 164 spruce_fence
+167 44 164 spruce_fence
+158 45 163 dark_oak_slab[type=bottom]
+158 45 164 dark_oak_slab[type=bottom]
+158 45 165 dark_oak_slab[type=bottom]
+159 45 163 dark_oak_slab[type=bottom]
+159 45 164 dark_oak_slab[type=bottom]
+159 45 165 dark_oak_slab[type=bottom]
+160 45 163 dark_oak_slab[type=bottom]
+160 45 164 dark_oak_slab[type=bottom]
+160 45 165 dark_oak_slab[type=bottom]
+161 45 163 dark_oak_slab[type=bottom]
+161 45 164 dark_oak_slab[type=bottom]
+161 45 165 dark_oak_slab[type=bottom]
+162 45 163 dark_oak_slab[type=bottom]
+162 45 164 dark_oak_slab[type=bottom]
+162 45 165 dark_oak_slab[type=bottom]
+163 45 163 dark_oak_slab[type=bottom]
+163 45 164 dark_oak_slab[type=bottom]
+163 45 165 dark_oak_slab[type=bottom]
+164 45 163 dark_oak_slab[type=bottom]
+164 45 164 dark_oak_slab[type=bottom]
+164 45 165 dark_oak_slab[type=bottom]
+165 45 163 dark_oak_slab[type=bottom]
+165 45 164 dark_oak_slab[type=bottom]
+165 45 165 dark_oak_slab[type=bottom]
+166 45 163 dark_oak_slab[type=bottom]
+166 45 164 dark_oak_slab[type=bottom]
+166 45 165 dark_oak_slab[type=bottom]
+167 45 163 dark_oak_slab[type=bottom]
+167 45 164 dark_oak_slab[type=bottom]
+167 45 165 dark_oak_slab[type=bottom]
+168 45 163 dark_oak_slab[type=bottom]
+168 45 164 dark_oak_slab[type=bottom]
+168 45 165 dark_oak_slab[type=bottom]
+162 44 165 lantern[hanging=true]
+164 44 165 lantern[hanging=true]
+162 41 136 spruce_fence
+162 42 136 lantern[hanging=false]
+164 41 136 spruce_fence
+164 42 136 lantern[hanging=false]
+162 41 142 spruce_fence
+164 41 142 spruce_fence
+164 42 142 lantern[hanging=false]
+162 41 148 spruce_fence
+162 42 148 lantern[hanging=false]
+164 41 148 spruce_fence
+162 41 154 spruce_fence
+164 41 154 spruce_fence
+164 42 154 lantern[hanging=false]
