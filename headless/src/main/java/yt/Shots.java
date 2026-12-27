@@ -57,8 +57,9 @@ public class Shots implements FabricClientGameTest {
 		bare(); chunks(40); build(); time(14200);
 		look(x0 - 8, y0 + 4.2, z0 - 11, x0 + 1, y0 + 2, z0);
 		shot("d1_night", "MEDIUM", Map.of(), 25);
-		for (int i = 0; i < 3; i++) { ctx.waitTicks(1); ctx.runOnClient(mc -> dump()); }
-		shot("d2_night", null, Map.of(), 10);
+		ctx.runOnClient(mc -> dump());
+		shot("d2_photo", "PHOTO", Map.of(), 25);
+		ctx.runOnClient(mc -> dump());
 	}
 	private static Object field(Object o, String n) throws Exception {
 		for (Class<?> c = o.getClass(); c != null; c = c.getSuperclass()) try { var f = c.getDeclaredField(n); f.setAccessible(true); return f.get(o); } catch (NoSuchFieldException e) { }
@@ -74,6 +75,8 @@ public class Shots implements FabricClientGameTest {
 				if (!list && !vox && !vol) continue;
 				int d = vox ? 128 : 256;
 				java.nio.ByteBuffer b = org.lwjgl.system.MemoryUtil.memCalloc(128 * 64 * d * (vox ? 4 : 8));
+				org.lwjgl.opengl.GL15.glBindBuffer(0x88EB, 0);
+				for (int st : new int[] {0x0D02, 0x0D03, 0x0D04, 0x806B, 0x806C}) org.lwjgl.opengl.GL11.glPixelStorei(st, 0);
 				org.lwjgl.opengl.GL11.glPixelStorei(org.lwjgl.opengl.GL11.GL_PACK_ALIGNMENT, 1);
 				org.lwjgl.opengl.GL45.glGetTextureImage(id, 0, vox ? 0x8D94 : list ? 0x8D99 : 0x1908, vox ? 0x1405 : list ? 0x1403 : 0x140B, b);
 				int[] c = new int[2]; int emit = 0;
@@ -97,6 +100,23 @@ public class Shots implements FabricClientGameTest {
 				say(o.toString());
 			}
 			say("  gl " + org.lwjgl.opengl.GL11.glGetError());
+			// integer textures on the units whose sampler objects Iris 1.10 sets behind its own back
+			int seen = 0;
+			var size = org.lwjgl.system.MemoryUtil.memAllocInt(1); var type = org.lwjgl.system.MemoryUtil.memAllocInt(1);
+			{
+				for (int id = 1; id < 4000; id++) if (org.lwjgl.opengl.GL20.glIsProgram(id)) {
+					seen++;
+					int n = org.lwjgl.opengl.GL20.glGetProgrami(id, 0x8B86);
+					for (int k = 0; k < n; k++) {
+						String u = org.lwjgl.opengl.GL20.glGetActiveUniform(id, k, 128, size, type);
+						int t = type.get(0), l = org.lwjgl.opengl.GL20.glGetUniformLocation(id, u);
+						if (l < 0 || !(t >= 0x8DC9 && t <= 0x8DD7)) continue;
+						int unit = org.lwjgl.opengl.GL20.glGetUniformi(id, l);
+						if (unit < 3) say("  program " + id + " reads integer texture " + u + " on unit " + unit);
+					}
+				}
+			}
+			say("  programs looked at: " + seen);
 		} catch (Throwable t) { say("dump: " + t); }
 	}
 	private void rules() {
