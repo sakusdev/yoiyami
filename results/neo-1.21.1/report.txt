@@ -1,9 +1,9 @@
 GL llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
-e01_day_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 782 ms per tick
-e02_day_low: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 532 ms per tick
-e03_night_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 536 ms per tick
-e04_night_photo: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 2416 ms per tick
-e05_water_dusk: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 1341 ms per tick
-e06_rain_window: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 1157 ms per tick
-e07_the_nether: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 614 ms per tick
-e07_the_end: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 422 ms per tick
+e01_day_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 526 ms per tick
+e02_day_low: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 366 ms per tick
+e03_night_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 385 ms per tick
+e04_night_photo: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 1648 ms per tick
+e05_water_dusk: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 916 ms per tick
+e06_rain_window: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 833 ms per tick
+e07_the_nether: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 428 ms per tick
+e07_the_end: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | 308 ms per tick

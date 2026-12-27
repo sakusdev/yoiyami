@@ -1,22 +1,22 @@
-[27Dec2026 20:22:37.730] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.269, --assetIndex, 17, --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.46, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.269, --fml.neoFormVersion, 20240808.144430]
-[27Dec2026 20:22:37.733] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
-[27Dec2026 20:22:37.735] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1020-azure
-[27Dec2026 20:22:37.838] [main/INFO] [Sodium-GraphicsAdapterProbe/]: Searching for graphics cards...
-[27Dec2026 20:22:37.840] [main/WARN] [Sodium-GraphicsAdapterProbe/]: Could not find any graphics adapters! Probably the device is not on a bus we can probe, or there are no devices supporting 3D acceleration.
-[27Dec2026 20:22:37.843] [main/WARN] [Sodium-Workarounds/]: Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
-[27Dec2026 20:22:37.844] [main/WARN] [Sodium-Workarounds/]: This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
-[27Dec2026 20:22:37.844] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
-[27Dec2026 20:22:38.050] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
-[27Dec2026 20:22:38.093] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.5
-[27Dec2026 20:22:38.126] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.5 got version 4.5
-[27Dec2026 20:22:38.238] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%23126!/ Service=ModLauncher Env=CLIENT
-[27Dec2026 20:22:38.356] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 20.1.2, 256 bits) GL version 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5, Mesa
-[27Dec2026 20:22:38.687] [main/WARN] [net.neoforged.jarjar.selection.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_rendering_data_attachment_v1. Using Mod File: 
-[27Dec2026 20:22:38.688] [main/WARN] [net.neoforged.jarjar.selection.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_renderer_api_v1. Using Mod File: 
-[27Dec2026 20:22:38.689] [main/WARN] [net.neoforged.jarjar.selection.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_api_base. Using Mod File: 
-[27Dec2026 20:22:38.689] [main/WARN] [net.neoforged.jarjar.selection.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_block_view_api_v2. Using Mod File: 
-[27Dec2026 20:22:38.689] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 4 dependencies adding them to mods collection
-[27Dec2026 20:22:38.692] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+[27Dec2026 20:44:24.039] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.269, --assetIndex, 17, --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.46, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.269, --fml.neoFormVersion, 20240808.144430]
+[27Dec2026 20:44:24.042] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[27Dec2026 20:44:24.043] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1018-aws
+[27Dec2026 20:44:24.129] [main/INFO] [Sodium-GraphicsAdapterProbe/]: Searching for graphics cards...
+[27Dec2026 20:44:24.279] [main/INFO] [Sodium-GraphicsAdapterProbe/]: Found graphics adapter: LinuxPciAdapterInfo[vendor=UNKNOWN, name=Device 1111, pciVendorId=0x1d0f, pciDeviceId=0x1111]
+[27Dec2026 20:44:24.282] [main/WARN] [Sodium-Workarounds/]: Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
+[27Dec2026 20:44:24.282] [main/WARN] [Sodium-Workarounds/]: This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
+[27Dec2026 20:44:24.282] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[27Dec2026 20:44:24.495] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
+[27Dec2026 20:44:24.515] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.5
+[27Dec2026 20:44:24.534] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.5 got version 4.5
+[27Dec2026 20:44:24.575] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%23126!/ Service=ModLauncher Env=CLIENT
+[27Dec2026 20:44:24.667] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 20.1.2, 256 bits) GL version 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5, Mesa
+[27Dec2026 20:44:24.907] [main/WARN] [net.neoforged.jarjar.selection.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_rendering_data_attachment_v1. Using Mod File: 
+[27Dec2026 20:44:24.908] [main/WARN] [net.neoforged.jarjar.selection.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_renderer_api_v1. Using Mod File: 
+[27Dec2026 20:44:24.908] [main/WARN] [net.neoforged.jarjar.selection.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_api_base. Using Mod File: 
+[27Dec2026 20:44:24.908] [main/WARN] [net.neoforged.jarjar.selection.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: fabric_block_view_api_v2. Using Mod File: 
+[27Dec2026 20:44:24.908] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 4 dependencies adding them to mods collection
+[27Dec2026 20:44:24.910] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
      Mod List:
 		Name Version (Mod Id)
 
@@ -29,49 +29,49 @@
 		NeoForge 21.1.269 (neoforge)
 		Sodium 0.8.13+mc1.21.1 (sodium)
 		Yoiyami headless test 1.0.0 (yoiyami_headless)
-[27Dec2026 20:22:39.493] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
-[27Dec2026 20:22:39.503] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
-[27Dec2026 20:22:39.538] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.269, --gameDir, ., --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --assetIndex, 17]
-[27Dec2026 20:22:39.647] [main/INFO] [Sodium/]: Loaded configuration file for Sodium: 45 options available, 1 override(s) found
-[27Dec2026 20:22:39.653] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.json could not be read. If this is a development environment you can ignore this message
-[27Dec2026 20:22:39.655] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.fantastic.json could not be read. If this is a development environment you can ignore this message
-[27Dec2026 20:22:39.657] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.vertexformat.json could not be read. If this is a development environment you can ignore this message
-[27Dec2026 20:22:39.658] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for iris-batched-entity-rendering.mixins.json could not be read. If this is a development environment you can ignore this message
-[27Dec2026 20:22:39.661] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.compat.sodium.json could not be read. If this is a development environment you can ignore this message
-[27Dec2026 20:22:39.866] [main/WARN] [Sodium/]: Force-disabling mixin 'features.render.world.sky.ClientLevelMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
-[27Dec2026 20:22:39.867] [main/WARN] [Sodium/]: Force-disabling mixin 'features.render.world.sky.FogRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
-[27Dec2026 20:22:39.868] [main/WARN] [Sodium/]: Force-disabling mixin 'features.render.world.sky.LevelRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
-[27Dec2026 20:22:40.414] [main/WARN] [mixin/]: Error loading class: com/portingdeadmods/cable_facades/events/GameClientEvents$2 (java.lang.ClassNotFoundException: com.portingdeadmods.cable_facades.events.GameClientEvents$2)
-[27Dec2026 20:22:40.416] [main/WARN] [mixin/]: Error loading class: com/direwolf20/justdirethings/client/renderers/OurRenderTypes (java.lang.ClassNotFoundException: com.direwolf20.justdirethings.client.renderers.OurRenderTypes)
-[27Dec2026 20:22:40.418] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/entity/RenderFlame (java.lang.ClassNotFoundException: mekanism.client.render.entity.RenderFlame)
-[27Dec2026 20:22:40.419] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/armor/MekaSuitArmor (java.lang.ClassNotFoundException: mekanism.client.render.armor.MekaSuitArmor)
-[27Dec2026 20:22:40.422] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/lib/effect/BillboardingEffectRenderer (java.lang.ClassNotFoundException: mekanism.client.render.lib.effect.BillboardingEffectRenderer)
-[27Dec2026 20:22:40.426] [main/WARN] [mixin/]: Error loading class: blusunrize/immersiveengineering/client/utils/IEGLShaders (java.lang.ClassNotFoundException: blusunrize.immersiveengineering.client.utils.IEGLShaders)
-[27Dec2026 20:22:40.576] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-[27Dec2026 20:22:42.473] [Datafixer Bootstrap/INFO] [com.mojang.datafixers.DataFixerBuilder/]: 229 Datafixer optimizations took 409 milliseconds
-[27Dec2026 20:22:48.355] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
-[27Dec2026 20:22:48.357] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
-[27Dec2026 20:22:48.361] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
-[27Dec2026 20:22:48.364] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
-[27Dec2026 20:22:48.366] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
-[27Dec2026 20:22:48.634] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/runner/work/yoiyami/yoiyami/headless/neo/build/moddev/artifacts/neoforge-21.1.269.jar%23180!/assets/.mcassetsroot' uses unexpected schema
-[27Dec2026 20:22:48.635] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/runner/work/yoiyami/yoiyami/headless/neo/build/moddev/artifacts/neoforge-21.1.269.jar%23180!/data/.mcassetsroot' uses unexpected schema
-[27Dec2026 20:22:48.657] [Render thread/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
-[27Dec2026 20:22:48.665] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Setting user: Dev
-[27Dec2026 20:22:48.807] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Backend library: LWJGL version 3.3.3+5
-[27Dec2026 20:22:48.856] [Render thread/INFO] [com.mojang.blaze3d.platform.Window/]: OpenGL Vendor: Mesa
-[27Dec2026 20:22:48.857] [Render thread/INFO] [com.mojang.blaze3d.platform.Window/]: OpenGL Renderer: llvmpipe (LLVM 20.1.2, 256 bits)
-[27Dec2026 20:22:48.857] [Render thread/INFO] [com.mojang.blaze3d.platform.Window/]: OpenGL Version: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
-[27Dec2026 20:22:49.235] [Render thread/INFO] [Iris/]: Debug functionality is disabled.
-[27Dec2026 20:22:49.237] [Render thread/INFO] [Iris/]: OpenGL 4.5 detected, enabling DSA.
-[27Dec2026 20:22:49.263] [Render thread/INFO] [Iris/]: Shaders are disabled because enableShaders is set to false in iris.properties
-[27Dec2026 20:22:49.387] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.269, for MC 1.21.1
-[27Dec2026 20:22:50.422] [Render thread/INFO] [Iris/]: Hardware information:
-[27Dec2026 20:22:50.422] [Render thread/INFO] [Iris/]: CPU: 4x AMD EPYC 7763 64-Core Processor
-[27Dec2026 20:22:50.423] [Render thread/INFO] [Iris/]: GPU: llvmpipe (LLVM 20.1.2, 256 bits) (Supports OpenGL 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5)
-[27Dec2026 20:22:50.423] [Render thread/INFO] [Iris/]: OS: Linux (7.0.0-1020-azure)
-[27Dec2026 20:22:50.592] [Render thread/INFO] [net.neoforged.neoforge.gametest.GameTestHooks/]: Enabled Gametest Namespaces: []
-[27Dec2026 20:22:50.727] [Render thread/ERROR] [com.mojang.text2speech.Narrator/]: Error while loading the narrator
+[27Dec2026 20:44:25.364] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[27Dec2026 20:44:25.369] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[27Dec2026 20:44:25.392] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.269, --gameDir, ., --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --assetIndex, 17]
+[27Dec2026 20:44:25.471] [main/INFO] [Sodium/]: Loaded configuration file for Sodium: 45 options available, 1 override(s) found
+[27Dec2026 20:44:25.473] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.json could not be read. If this is a development environment you can ignore this message
+[27Dec2026 20:44:25.474] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.fantastic.json could not be read. If this is a development environment you can ignore this message
+[27Dec2026 20:44:25.478] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.vertexformat.json could not be read. If this is a development environment you can ignore this message
+[27Dec2026 20:44:25.478] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for iris-batched-entity-rendering.mixins.json could not be read. If this is a development environment you can ignore this message
+[27Dec2026 20:44:25.479] [main/WARN] [mixin/]: Reference map 'iris.refmap.json' for mixins.iris.compat.sodium.json could not be read. If this is a development environment you can ignore this message
+[27Dec2026 20:44:25.656] [main/WARN] [Sodium/]: Force-disabling mixin 'features.render.world.sky.ClientLevelMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[27Dec2026 20:44:25.657] [main/WARN] [Sodium/]: Force-disabling mixin 'features.render.world.sky.FogRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[27Dec2026 20:44:25.658] [main/WARN] [Sodium/]: Force-disabling mixin 'features.render.world.sky.LevelRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[27Dec2026 20:44:26.071] [main/WARN] [mixin/]: Error loading class: com/portingdeadmods/cable_facades/events/GameClientEvents$2 (java.lang.ClassNotFoundException: com.portingdeadmods.cable_facades.events.GameClientEvents$2)
+[27Dec2026 20:44:26.072] [main/WARN] [mixin/]: Error loading class: com/direwolf20/justdirethings/client/renderers/OurRenderTypes (java.lang.ClassNotFoundException: com.direwolf20.justdirethings.client.renderers.OurRenderTypes)
+[27Dec2026 20:44:26.072] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/entity/RenderFlame (java.lang.ClassNotFoundException: mekanism.client.render.entity.RenderFlame)
+[27Dec2026 20:44:26.073] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/armor/MekaSuitArmor (java.lang.ClassNotFoundException: mekanism.client.render.armor.MekaSuitArmor)
+[27Dec2026 20:44:26.074] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/lib/effect/BillboardingEffectRenderer (java.lang.ClassNotFoundException: mekanism.client.render.lib.effect.BillboardingEffectRenderer)
+[27Dec2026 20:44:26.076] [main/WARN] [mixin/]: Error loading class: blusunrize/immersiveengineering/client/utils/IEGLShaders (java.lang.ClassNotFoundException: blusunrize.immersiveengineering.client.utils.IEGLShaders)
+[27Dec2026 20:44:26.192] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[27Dec2026 20:44:27.477] [Datafixer Bootstrap/INFO] [com.mojang.datafixers.DataFixerBuilder/]: 229 Datafixer optimizations took 232 milliseconds
+[27Dec2026 20:44:31.224] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[27Dec2026 20:44:31.226] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[27Dec2026 20:44:31.228] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[27Dec2026 20:44:31.229] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[27Dec2026 20:44:31.230] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[27Dec2026 20:44:31.424] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/runner/work/yoiyami/yoiyami/headless/neo/build/moddev/artifacts/neoforge-21.1.269.jar%23180!/assets/.mcassetsroot' uses unexpected schema
+[27Dec2026 20:44:31.424] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/runner/work/yoiyami/yoiyami/headless/neo/build/moddev/artifacts/neoforge-21.1.269.jar%23180!/data/.mcassetsroot' uses unexpected schema
+[27Dec2026 20:44:31.443] [Render thread/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[27Dec2026 20:44:31.451] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Setting user: Dev
+[27Dec2026 20:44:31.567] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Backend library: LWJGL version 3.3.3+5
+[27Dec2026 20:44:31.605] [Render thread/INFO] [com.mojang.blaze3d.platform.Window/]: OpenGL Vendor: Mesa
+[27Dec2026 20:44:31.605] [Render thread/INFO] [com.mojang.blaze3d.platform.Window/]: OpenGL Renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+[27Dec2026 20:44:31.605] [Render thread/INFO] [com.mojang.blaze3d.platform.Window/]: OpenGL Version: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+[27Dec2026 20:44:31.883] [Render thread/INFO] [Iris/]: Debug functionality is disabled.
+[27Dec2026 20:44:31.885] [Render thread/INFO] [Iris/]: OpenGL 4.5 detected, enabling DSA.
+[27Dec2026 20:44:31.929] [Render thread/INFO] [Iris/]: Shaders are disabled because enableShaders is set to false in iris.properties
+[27Dec2026 20:44:32.038] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.269, for MC 1.21.1
+[27Dec2026 20:44:32.826] [Render thread/INFO] [Iris/]: Hardware information:
+[27Dec2026 20:44:32.826] [Render thread/INFO] [Iris/]: CPU: 4x Intel(R) Xeon(R) 6975P-C
+[27Dec2026 20:44:32.827] [Render thread/INFO] [Iris/]: GPU: llvmpipe (LLVM 20.1.2, 256 bits) (Supports OpenGL 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5)
+[27Dec2026 20:44:32.827] [Render thread/INFO] [Iris/]: OS: Linux (7.0.0-1018-aws)
+[27Dec2026 20:44:32.930] [Render thread/INFO] [net.neoforged.neoforge.gametest.GameTestHooks/]: Enabled Gametest Namespaces: []
+[27Dec2026 20:44:33.057] [Render thread/ERROR] [com.mojang.text2speech.Narrator/]: Error while loading the narrator
 com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
 	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar%23110!/:?]
 	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?]
@@ -193,12 +193,12 @@ Native library (linux-x86-64/libflite.so) not found in resource path (/home/runn
 		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
 		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
 		at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
-[27Dec2026 20:22:50.771] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: vanilla, mod_resources, mod/sodium, mod/fabric_rendering_data_attachment_v1, mod/iris, mod/fabric_api_base, mod/fabric_renderer_api_v1, mod/yoiyami_headless, mod/neoforge, mod/fabric_block_view_api_v2
-[27Dec2026 20:22:51.043] [Worker-Main-1/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_all_no_pua-15.1.05.hex, loading
-[27Dec2026 20:22:51.987] [Worker-Main-1/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_jp_patch-15.1.05.hex, loading
-[27Dec2026 20:22:53.970] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:item.goat_horn.play
-[27Dec2026 20:22:53.974] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
-[27Dec2026 20:22:54.014] [Render thread/ERROR] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Error starting SoundSystem. Turning off sounds & music
+[27Dec2026 20:44:33.087] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: vanilla, mod_resources, mod/sodium, mod/fabric_rendering_data_attachment_v1, mod/iris, mod/fabric_api_base, mod/fabric_renderer_api_v1, mod/yoiyami_headless, mod/neoforge, mod/fabric_block_view_api_v2
+[27Dec2026 20:44:33.260] [Worker-Main-3/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_all_no_pua-15.1.05.hex, loading
+[27Dec2026 20:44:33.700] [Worker-Main-3/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_jp_patch-15.1.05.hex, loading
+[27Dec2026 20:44:34.988] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:item.goat_horn.play
+[27Dec2026 20:44:34.989] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[27Dec2026 20:44:35.135] [Render thread/ERROR] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
 	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:302) ~[neoforge-21.1.269.jar%23180!/:?]
 	at TRANSFORMER/minecraft@1.21.1/com.mojang.blaze3d.audio.Library.init(Library.java:154) ~[neoforge-21.1.269.jar%23180!/:?]
@@ -235,139 +235,172 @@ java.lang.IllegalStateException: Failed to open OpenAL device
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?]
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?]
 	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
-[27Dec2026 20:22:54.203] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
-[27Dec2026 20:22:54.239] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
-[27Dec2026 20:22:54.240] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
-[27Dec2026 20:22:54.241] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
-[27Dec2026 20:22:54.243] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
-[27Dec2026 20:22:54.252] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
-[27Dec2026 20:22:54.253] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
-[27Dec2026 20:22:54.254] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
-[27Dec2026 20:22:54.254] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
-[27Dec2026 20:22:54.506] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
-[27Dec2026 20:22:54.508] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
-[27Dec2026 20:22:54.509] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
-[27Dec2026 20:22:54.509] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
-[27Dec2026 20:22:54.510] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
-[27Dec2026 20:22:54.594] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
-[27Dec2026 20:22:54.786] [Render thread/INFO] [net.neoforged.neoforge.client.entity.animation.json.AnimationLoader/]: Loaded 0 entity animations
-[27Dec2026 20:22:54.835] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
-[27Dec2026 20:22:58.041] [Render thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1290 recipes
-[27Dec2026 20:22:58.261] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1399 advancements
-[27Dec2026 20:22:58.976] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Starting integrated minecraft server version 1.21.1
-[27Dec2026 20:22:58.977] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
-[27Dec2026 20:23:00.042] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
-[27Dec2026 20:23:00.402] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
-[27Dec2026 20:23:00.462] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
-[27Dec2026 20:23:00.487] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing view distance to 7, from 10
-[27Dec2026 20:23:00.487] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing simulation distance to 5, from 0
-[27Dec2026 20:23:00.939] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 79%
-[27Dec2026 20:23:00.940] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 794 ms
-[27Dec2026 20:23:01.659] [Server thread/INFO] [net.minecraft.server.players.PlayerList/]: Dev[local:E:c4d9652d] logged in with entity id 1 at (3.5, -60.0, 10.5)
-[27Dec2026 20:23:01.763] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev joined the game
-[27Dec2026 20:23:02.076] [Render thread/INFO] [Iris/]: Reloading pipeline on dimension change: minecraft:overworld => minecraft:overworld
-[27Dec2026 20:23:02.077] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
-[27Dec2026 20:23:02.077] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
-[27Dec2026 20:23:02.318] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:23:02.463] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 2 advancements
-[27Dec2026 20:23:10.889] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
-[27Dec2026 20:23:11.069] [Render thread/INFO] [Iris/]: Profile: MEDIUM (+0 options changed by user)
-[27Dec2026 20:23:11.729] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
-[27Dec2026 20:23:11.730] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
-[27Dec2026 20:23:18.114] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:23:18.129] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:23:18.170] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:23:18.173] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:23:51.977] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
-[27Dec2026 20:23:52.077] [Render thread/INFO] [Iris/]: Profile: LOW (+0 options changed by user)
-[27Dec2026 20:23:52.590] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
-[27Dec2026 20:23:52.591] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
-[27Dec2026 20:23:56.004] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:23:56.008] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:23:56.046] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:23:56.049] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:24:10.690] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
-[27Dec2026 20:24:10.766] [Render thread/INFO] [Iris/]: Profile: MEDIUM (+0 options changed by user)
-[27Dec2026 20:24:11.045] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
-[27Dec2026 20:24:11.046] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
-[27Dec2026 20:24:11.696] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:24:11.700] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:24:35.818] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
-[27Dec2026 20:24:35.865] [Render thread/INFO] [Iris/]: Profile: PHOTO (+0 options changed by user)
-[27Dec2026 20:24:36.104] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
-[27Dec2026 20:24:36.106] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
-[27Dec2026 20:24:40.876] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:24:40.880] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:26:01.093] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
-[27Dec2026 20:26:01.198] [Render thread/INFO] [Iris/]: Profile: HIGH (+0 options changed by user)
-[27Dec2026 20:26:01.396] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
-[27Dec2026 20:26:01.396] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
-[27Dec2026 20:26:05.668] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:26:05.672] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:26:05.697] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:26:05.699] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:28:43.751] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
-[27Dec2026 20:28:43.842] [Render thread/INFO] [Iris/]: Profile: HIGH (+0 options changed by user)
-[27Dec2026 20:28:44.027] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
-[27Dec2026 20:28:44.027] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
-[27Dec2026 20:28:44.763] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:28:44.766] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:30:36.503] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev has made the advancement [We Need to Go Deeper]
-[27Dec2026 20:30:36.521] [Render thread/INFO] [Iris/]: Reloading pipeline on dimension change: minecraft:overworld => minecraft:the_nether
-[27Dec2026 20:30:36.521] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
-[27Dec2026 20:30:36.553] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:the_nether
-[27Dec2026 20:30:39.117] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 2602ms or 52 ticks behind
-[27Dec2026 20:30:41.619] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:30:41.624] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:30:41.670] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:30:41.675] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:30:41.690] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Dev has made the advancement [We Need to Go Deeper]
-[27Dec2026 20:30:41.696] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 30 advancements
-[27Dec2026 20:30:41.698] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 30 advancements
-[27Dec2026 20:30:41.748] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:30:41.750] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:30:41.784] [Render thread/WARN] [Sodium-VertexConsumerTracker/]: Class com.mojang.blaze3d.vertex.BufferBuilder does not support optimized vertex writing code paths, which may cause reduced rendering performance
-[27Dec2026 20:33:09.328] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:the_nether
-[27Dec2026 20:33:09.455] [Render thread/INFO] [Iris/]: Profile: MEDIUM (+0 options changed by user)
-[27Dec2026 20:33:09.690] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
-[27Dec2026 20:33:09.690] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:the_nether
-[27Dec2026 20:33:12.227] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:33:12.229] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:33:30.436] [Render thread/INFO] [Iris/]: Reloading pipeline on dimension change: minecraft:the_nether => minecraft:the_end
-[27Dec2026 20:33:30.436] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:the_nether
-[27Dec2026 20:33:30.453] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev has made the advancement [The End?]
-[27Dec2026 20:33:30.526] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:the_end
-[27Dec2026 20:33:32.426] [Server thread/INFO] [net.minecraft.world.level.dimension.end.EndDragonFight/]: Scanning for legacy world dragon fight...
-[27Dec2026 20:33:32.430] [Server thread/INFO] [net.minecraft.world.level.dimension.end.EndDragonFight/]: Found that the dragon has not yet been killed in this world.
-[27Dec2026 20:33:33.212] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 2697ms or 53 ticks behind
-[27Dec2026 20:33:34.521] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:33:34.525] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:33:34.529] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:33:34.530] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:33:34.533] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:33:34.535] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:33:34.544] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Dev has made the advancement [The End?]
-[27Dec2026 20:33:34.546] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 36 advancements
-[27Dec2026 20:33:34.591] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:33:34.592] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:35:03.359] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:the_end
-[27Dec2026 20:35:03.439] [Render thread/INFO] [Iris/]: Profile: MEDIUM (+0 options changed by user)
-[27Dec2026 20:35:03.674] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
-[27Dec2026 20:35:03.674] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:the_end
-[27Dec2026 20:35:04.213] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
-[27Dec2026 20:35:04.216] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
-[27Dec2026 20:35:21.913] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Stopping!
-[27Dec2026 20:35:21.916] [Server thread/INFO] [net.minecraft.server.network.ServerGamePacketListenerImpl/]: Dev lost connection: Disconnected
-[27Dec2026 20:35:21.916] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev left the game
-[27Dec2026 20:35:21.929] [Server thread/INFO] [net.minecraft.server.network.ServerCommonPacketListenerImpl/]: Stopping singleplayer server as player logged out
-[27Dec2026 20:35:21.971] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
-[27Dec2026 20:35:21.973] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
-[27Dec2026 20:35:21.973] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
-[27Dec2026 20:35:22.665] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[yt]'/minecraft:overworld
-[27Dec2026 20:35:22.700] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[yt]'/minecraft:the_nether
-[27Dec2026 20:35:22.711] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[yt]'/minecraft:the_end
-[27Dec2026 20:35:22.741] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (yt1798402976832): All chunks are saved
-[27Dec2026 20:35:22.742] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[27Dec2026 20:35:22.742] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[27Dec2026 20:35:22.742] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage: All dimensions are saved
-[27Dec2026 20:35:22.816] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:44:35.238] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
+[27Dec2026 20:44:35.259] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[27Dec2026 20:44:35.259] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[27Dec2026 20:44:35.260] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[27Dec2026 20:44:35.261] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[27Dec2026 20:44:35.266] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[27Dec2026 20:44:35.267] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[27Dec2026 20:44:35.267] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[27Dec2026 20:44:35.268] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[27Dec2026 20:44:35.453] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[27Dec2026 20:44:35.455] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[27Dec2026 20:44:35.456] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[27Dec2026 20:44:35.457] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[27Dec2026 20:44:35.457] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[27Dec2026 20:44:35.514] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[27Dec2026 20:44:35.645] [Render thread/INFO] [net.neoforged.neoforge.client.entity.animation.json.AnimationLoader/]: Loaded 0 entity animations
+[27Dec2026 20:44:35.677] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
+[27Dec2026 20:44:38.525] [Render thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1290 recipes
+[27Dec2026 20:44:38.667] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1399 advancements
+[27Dec2026 20:44:39.107] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Starting integrated minecraft server version 1.21.1
+[27Dec2026 20:44:39.107] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[27Dec2026 20:44:39.788] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
+[27Dec2026 20:44:40.004] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 2%
+[27Dec2026 20:44:40.164] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[27Dec2026 20:44:40.213] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing view distance to 7, from 10
+[27Dec2026 20:44:40.213] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing simulation distance to 5, from 0
+[27Dec2026 20:44:40.557] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 20%
+[27Dec2026 20:44:40.559] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 764 ms
+[27Dec2026 20:44:41.097] [Server thread/INFO] [net.minecraft.server.players.PlayerList/]: Dev[local:E:05672a19] logged in with entity id 1 at (4.5, -60.0, 6.5)
+[27Dec2026 20:44:41.181] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev joined the game
+[27Dec2026 20:44:41.526] [Render thread/INFO] [Iris/]: Reloading pipeline on dimension change: minecraft:overworld => minecraft:overworld
+[27Dec2026 20:44:41.529] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
+[27Dec2026 20:44:41.530] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
+[27Dec2026 20:44:41.707] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:44:41.825] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 2 advancements
+[27Dec2026 20:44:47.086] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
+[27Dec2026 20:44:47.217] [Render thread/INFO] [Iris/]: Profile: MEDIUM (+0 options changed by user)
+[27Dec2026 20:44:47.843] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
+[27Dec2026 20:44:47.843] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
+[27Dec2026 20:44:52.395] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:44:52.405] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:44:52.432] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:44:52.436] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:45:15.338] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
+[27Dec2026 20:45:15.427] [Render thread/INFO] [Iris/]: Profile: LOW (+0 options changed by user)
+[27Dec2026 20:45:15.741] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
+[27Dec2026 20:45:15.742] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
+[27Dec2026 20:45:18.485] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:45:18.488] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:45:18.516] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:45:18.518] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:45:28.674] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
+[27Dec2026 20:45:28.747] [Render thread/INFO] [Iris/]: Profile: MEDIUM (+0 options changed by user)
+[27Dec2026 20:45:28.960] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
+[27Dec2026 20:45:28.961] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
+[27Dec2026 20:45:29.517] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:45:29.521] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:45:46.905] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
+[27Dec2026 20:45:46.953] [Render thread/INFO] [Iris/]: Profile: PHOTO (+0 options changed by user)
+[27Dec2026 20:45:47.129] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
+[27Dec2026 20:45:47.130] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
+[27Dec2026 20:45:50.982] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:45:50.984] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:46:46.307] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
+[27Dec2026 20:46:46.396] [Render thread/INFO] [Iris/]: Profile: HIGH (+0 options changed by user)
+[27Dec2026 20:46:46.575] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
+[27Dec2026 20:46:46.576] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
+[27Dec2026 20:46:50.244] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:46:50.247] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:46:50.267] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:46:50.269] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:48:41.358] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
+[27Dec2026 20:48:41.441] [Render thread/INFO] [Iris/]: Profile: HIGH (+0 options changed by user)
+[27Dec2026 20:48:41.573] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
+[27Dec2026 20:48:41.573] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:overworld
+[27Dec2026 20:48:42.188] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:48:42.191] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:50:02.391] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev has made the advancement [We Need to Go Deeper]
+[27Dec2026 20:50:03.880] [Render thread/INFO] [Iris/]: Reloading pipeline on dimension change: minecraft:overworld => minecraft:the_nether
+[27Dec2026 20:50:03.880] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:overworld
+[27Dec2026 20:50:03.921] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:the_nether
+[27Dec2026 20:50:04.550] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 2130ms or 42 ticks behind
+[27Dec2026 20:50:07.194] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:50:07.198] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:50:07.208] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:50:07.210] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:50:07.242] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Dev has made the advancement [We Need to Go Deeper]
+[27Dec2026 20:50:07.253] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 30 advancements
+[27Dec2026 20:50:07.259] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 30 advancements
+[27Dec2026 20:50:07.376] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:50:07.379] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:50:07.430] [Render thread/WARN] [Sodium-VertexConsumerTracker/]: Class com.mojang.blaze3d.vertex.BufferBuilder does not support optimized vertex writing code paths, which may cause reduced rendering performance
+[27Dec2026 20:51:55.359] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:the_nether
+[27Dec2026 20:51:55.424] [Render thread/INFO] [Iris/]: Profile: MEDIUM (+0 options changed by user)
+[27Dec2026 20:51:55.562] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
+[27Dec2026 20:51:55.562] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:the_nether
+[27Dec2026 20:51:57.565] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:51:57.566] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:52:10.344] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev has made the advancement [The End?]
+[27Dec2026 20:52:10.358] [Render thread/INFO] [Iris/]: Reloading pipeline on dimension change: minecraft:the_nether => minecraft:the_end
+[27Dec2026 20:52:10.358] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:the_nether
+[27Dec2026 20:52:10.420] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:the_end
+[27Dec2026 20:52:11.720] [Server thread/INFO] [net.minecraft.world.level.dimension.end.EndDragonFight/]: Scanning for legacy world dragon fight...
+[27Dec2026 20:52:11.728] [Server thread/INFO] [net.minecraft.world.level.dimension.end.EndDragonFight/]: Found that the dragon has not yet been killed in this world.
+[27Dec2026 20:52:13.510] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:52:13.512] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:52:13.516] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:52:13.518] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:52:13.523] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:52:13.526] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:52:13.533] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Dev has made the advancement [The End?]
+[27Dec2026 20:52:13.536] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 36 advancements
+[27Dec2026 20:52:13.572] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:52:13.575] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:53:18.706] [Render thread/INFO] [Iris/]: Destroying pipeline minecraft:the_end
+[27Dec2026 20:53:18.764] [Render thread/INFO] [Iris/]: Profile: MEDIUM (+0 options changed by user)
+[27Dec2026 20:53:18.924] [Render thread/INFO] [Iris/]: Using shaderpack: Yoiyami.zip
+[27Dec2026 20:53:18.924] [Render thread/INFO] [Iris/]: Creating pipeline for dimension minecraft:the_end
+[27Dec2026 20:53:19.336] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
+[27Dec2026 20:53:19.338] [Render thread/INFO] [ChunkBuilder/]: Started 1 worker threads
+[27Dec2026 20:53:33.270] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Stopping!
+[27Dec2026 20:53:33.272] [Netty Server IO #1/ERROR] [net.minecraft.network.Connection/]: Exception caught in connection
+java.nio.channels.ClosedChannelException: null
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.local.LocalChannel.doWrite(LocalChannel.java:368) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.AbstractChannel$AbstractUnsafe.flush0(AbstractChannel.java:931) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.AbstractChannel$AbstractUnsafe.flush(AbstractChannel.java:895) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.DefaultChannelPipeline$HeadContext.flush(DefaultChannelPipeline.java:1372) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.AbstractChannelHandlerContext.invokeFlush0(AbstractChannelHandlerContext.java:921) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.AbstractChannelHandlerContext.invokeFlush(AbstractChannelHandlerContext.java:907) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.AbstractChannelHandlerContext.access$2200(AbstractChannelHandlerContext.java:61) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.AbstractChannelHandlerContext$Tasks$4.run(AbstractChannelHandlerContext.java:1300) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.common@4.1.97.Final/io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:174) ~[netty-common-4.1.97.Final.jar%23117!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.common@4.1.97.Final/io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:167) ~[netty-common-4.1.97.Final.jar%23117!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.common@4.1.97.Final/io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:470) ~[netty-common-4.1.97.Final.jar%23117!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.common@4.1.97.Final/io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997) ~[netty-common-4.1.97.Final.jar%23117!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.common@4.1.97.Final/io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74) ~[netty-common-4.1.97.Final.jar%23117!/:4.1.97.Final]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+[27Dec2026 20:53:33.276] [Netty Server IO #1/ERROR] [net.minecraft.network.Connection/]: Exception caught in connection
+java.nio.channels.ClosedChannelException: null
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.local.LocalChannel.doWrite(LocalChannel.java:368) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.AbstractChannel$AbstractUnsafe.flush0(AbstractChannel.java:931) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.AbstractChannel$AbstractUnsafe.flush(AbstractChannel.java:895) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.DefaultChannelPipeline$HeadContext.flush(DefaultChannelPipeline.java:1372) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.AbstractChannelHandlerContext.invokeFlush0(AbstractChannelHandlerContext.java:921) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.AbstractChannelHandlerContext.invokeFlush(AbstractChannelHandlerContext.java:907) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.AbstractChannelHandlerContext.access$2200(AbstractChannelHandlerContext.java:61) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.AbstractChannelHandlerContext$Tasks$4.run(AbstractChannelHandlerContext.java:1300) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.common@4.1.97.Final/io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:174) ~[netty-common-4.1.97.Final.jar%23117!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.common@4.1.97.Final/io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:167) ~[netty-common-4.1.97.Final.jar%23117!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.common@4.1.97.Final/io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:470) ~[netty-common-4.1.97.Final.jar%23117!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.transport@4.1.97.Final/io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:569) ~[netty-transport-4.1.97.Final.jar%23124!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.common@4.1.97.Final/io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997) ~[netty-common-4.1.97.Final.jar%23117!/:4.1.97.Final]
+	at MC-BOOTSTRAP/io.netty.common@4.1.97.Final/io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74) ~[netty-common-4.1.97.Final.jar%23117!/:4.1.97.Final]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+[27Dec2026 20:53:33.323] [Server thread/INFO] [net.minecraft.server.network.ServerGamePacketListenerImpl/]: Dev lost connection: Internal Exception: java.nio.channels.ClosedChannelException
+[27Dec2026 20:53:33.323] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev left the game
+[27Dec2026 20:53:33.334] [Server thread/INFO] [net.minecraft.server.network.ServerCommonPacketListenerImpl/]: Stopping singleplayer server as player logged out
+[27Dec2026 20:53:33.374] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
+[27Dec2026 20:53:33.375] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
+[27Dec2026 20:53:33.375] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
+[27Dec2026 20:53:33.892] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[yt]'/minecraft:overworld
+[27Dec2026 20:53:33.912] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[yt]'/minecraft:the_nether
+[27Dec2026 20:53:33.921] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[yt]'/minecraft:the_end
+[27Dec2026 20:53:33.998] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (yt1798404277686): All chunks are saved
+[27Dec2026 20:53:33.998] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[27Dec2026 20:53:33.998] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[27Dec2026 20:53:33.998] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage: All dimensions are saved
+[27Dec2026 20:53:34.059] [Render thread/INFO] [ChunkBuilder/]: Stopping worker threads
