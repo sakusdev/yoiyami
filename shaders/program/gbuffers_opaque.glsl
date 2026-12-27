@@ -214,6 +214,7 @@ void main() {
     float close01 = 1.0 - smoothstep(0.45, 1.5, max(fw.x, fw.y));    // texels large enough to show relief
     float viewDist = length(vScene);
     vec3 gT = normalize(vTangent.xyz - gN * dot(vTangent.xyz, gN)), gB = cross(gT, gN) * vTangent.w;
+    bool turf = vMat == MAT_SOIL && min(glcolor.r, glcolor.g) - glcolor.b > 0.06;      // the grown top of a grass block
     bool solidLook = !matIsFoliage(vMat) && vMat < MAT_LIGHT0 && vSprite.z > 0.0;
 
     // Does the resource pack describe this block? Judged per tile, not per texel.
@@ -232,7 +233,7 @@ void main() {
         vec3 V = -vScene / max(viewDist, 1e-4);
         vec3 vt = vec3(dot(V, gT), dot(V, gB), max(dot(V, gN), 0.10));
         float depth = 0.055;
-        if (vMat == MAT_SOIL) depth = 0.080;
+        if (vMat == MAT_SOIL) depth = turf ? 0.045 : 0.080;
         else if (vMat >= MAT_SILVER && vMat <= MAT_GEM) depth = 0.016;
         else if (vMat == MAT_WOOD) depth = 0.040;
         if (hasHeight) depth = 0.22;
@@ -372,6 +373,7 @@ void main() {
     vec3 N = flatN;
     int m = vMat;
     vec3 lin = toLinear(albedo.rgb);
+    if (m == MAT_ICE) lin = iceAlbedo(lin);
     Material mt = autoMaterial(m, lin);
     float ao = vao;
 #if defined GB_TERRAIN && defined WORLD_OVERWORLD
@@ -394,12 +396,12 @@ void main() {
     if (m == MAT_PLANT || m == MAT_PLANT_L || m == MAT_CROP) {
         // stems sit in each other's shade near the ground
         float root = sat((texcoord.y - vSprite.y + vSprite.w) / max(vSprite.w * 2.0, 1e-6));
-        ao *= mix(0.92, 0.30, root * root);
-        lin *= mix(0.88, 0.62, root);
+        ao *= mix(0.95, 0.46, root * root);
+        lin *= mix(0.96, 0.76, root);
     }
     if (m == MAT_LEAVES) {
         float cl = texture(noisetex, (vScene.xz + cameraPosition.xz + (vScene.y + cameraPosition.y) * vec2(0.7, 0.3)) * (1.0 / 6.1)).g;
-        ao *= mix(0.45, 1.0, smoothstep(0.30, 0.62, cl));       // clumps and gaps in the crown
+        ao *= mix(0.60, 1.0, smoothstep(0.30, 0.62, cl));       // clumps and gaps in the crown
         lin *= mix(vec3(0.74, 0.80, 0.80), vec3(1.18, 1.08, 0.86), cl);
     }
 #endif
@@ -445,7 +447,7 @@ void main() {
         }
         float amp = 0.120;
         if (m == MAT_LEAVES) amp = 0.200;
-        else if (m == MAT_SOIL) amp = 0.160;
+        else if (m == MAT_SOIL) amp = turf ? 0.085 : 0.160;
         else if (m == MAT_WOOD) amp = 0.120;
         else if (m >= MAT_SILVER && m <= MAT_GEM) amp = 0.030;
         else if (m == MAT_ICE) amp = 0.020;
@@ -537,10 +539,10 @@ void main() {
     #endif
     #ifdef WET_SHORES
                         if (needShore && (side & 255u) == 1u) {
-                            shore = max(shore, smoothstep(0.95, 0.10, e + (wob - 0.5) * 0.9));
+                            shore = max(shore, smoothstep(0.95, 0.10, e + (wob - 0.5) * 0.9) * (turf ? 0.45 : 1.0));
       #ifdef SHORE_WAVES
                             // a thin sheet of water runs up the bank and slides back
-                            if (lmcoord.y > 0.5) {
+                            if (lmcoord.y > 0.5 && !turf) {
                                 vec2 r = swashReach(world.xz);
                                 float ed = e + (texture(noisetex, world.xz * 0.9).g - 0.5) * 0.16;
                                 float sheet = smoothstep(0.03, -0.03, ed - r.x) * step(0.01, r.x);

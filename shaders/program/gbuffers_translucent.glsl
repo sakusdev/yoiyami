@@ -215,7 +215,7 @@ void main() {
         // ───── water ─────
         vec3 N = fN;
         if (fN.y > 0.5) {
-            N = waterNormal(world.xz, dist);
+            N = waterNormal(world.xz, dist, V, 2.0 / (gbufferProjection[1].y * viewSize.y));
             if (rainStrength > 0.01 && lmcoord.y > 0.86 && dist < 40.0) {
                 vec2 r = rainRipples(world.xz) * 0.16 * rainStrength * (1.0 - dist * (1.0 / 40.0));
                 N = normalize(N + vec3(r.x, 0.0, r.y));
@@ -349,7 +349,7 @@ void main() {
         vec3 Rs = dirToScene(Rv);
         vec3 refl;
         if (below) {
-            refl = env.py * skyL * vec3(0.02, 0.065, 0.070);
+            refl = env.py * diveLight(lmcoord.y) * vec3(0.050, 0.125, 0.135);
             vec3 h = traceSSR(depthtex1, view, Rv, dither, SSR_STEPS / 2);
             if (h.z > 0.0) refl = mix(refl, textureLod(colortex4, rt(h.xy), 0.0).rgb * 0.7, h.z);
         } else {
@@ -374,6 +374,7 @@ void main() {
     c.a = tex.a;                              // vertex alpha holds the block AO
 #endif
     vec3 albedo = toLinear(c.rgb);
+    if (m == MAT_ICE) albedo = iceAlbedo(albedo);
     vec3 N = below ? -fN : fN;
     Material mt = autoMaterial(m, albedo);
     if (matIsGlass(m)) { mt.smoothness = 0.94; mt.f0 = 0.04; }
@@ -402,7 +403,11 @@ void main() {
 #else
     float skyL = 1.0;
 #endif
-    vec3 amb = ambientFrom(env, N) * skyL + vec3(0.6, 0.74, 1.0) * (0.00016 * CAVE_BRIGHTNESS + 0.10 * nightVision);
+    vec3 amb = ambientFrom(env, N);
+#ifdef WORLD_OVERWORLD
+    amb *= isEyeInWater == 1 ? diveLight(lmcoord.y) : vec3(skyL);
+#endif
+    amb += vec3(0.6, 0.74, 1.0) * (0.00016 * CAVE_BRIGHTNESS) + NIGHT_VISION * nightVision;
     float nl = dot(N, L);
     vec3 lit = amb + env.direct * sh * (sat(nl) * 0.65 + sat(-nl) * 0.35) * (1.0 / PI);
     lit += blockLight(lmcoord.x, vScene, N) * (2.1 / PI);

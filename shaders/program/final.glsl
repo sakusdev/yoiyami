@@ -94,6 +94,7 @@ void main() {
     vec2 uv = gl_FragCoord.xy * pixelSize;
     vec3 orig = texelFetch(colortex0, px, 0).rgb;
     vec3 c = orig;
+    float around = -1.0;                 // how bright this part of the picture is, blurred
 
 #if defined TAA
     // contrast-limited sharpening
@@ -121,7 +122,9 @@ void main() {
 
     if (BLOOM_STRENGTH > 0.0) {
         vec3 b0 = bloomSample(uv, 0), b1 = bloomSample(uv, 1);
-        vec3 b = b0 * 0.30 + b1 * 0.24 + bloomSample(uv, 2) * 0.18 + bloomSample(uv, 3) * 0.13 + bloomSample(uv, 4) * 0.09 + bloomSample(uv, 5) * 0.06;
+        vec3 b3 = bloomSample(uv, 3), b4 = bloomSample(uv, 4), b5 = bloomSample(uv, 5);
+        vec3 b = b0 * 0.30 + b1 * 0.24 + bloomSample(uv, 2) * 0.18 + b3 * 0.13 + b4 * 0.09 + b5 * 0.06;
+        around = luma(b3) * 0.40 + luma(b4) * 0.40 + luma(b5) * 0.20;
         float k = (0.055 + 0.05 * rainStrength + (isEyeInWater == 1 ? 0.10 : 0.0)) * BLOOM_STRENGTH;
 #ifdef WORLD_NETHER
         k += 0.04 * BLOOM_STRENGTH;
@@ -134,13 +137,26 @@ void main() {
   #endif
     }
 
+#ifdef WORLD_OVERWORLD
+    // The eye adapts to each part of a bright day on its own: shade opens up, glaring clouds calm down.
+    // Works on real brightness, so caves and nights stay as dark as they are.
+    if (SHADOW_LIFT > 0.0) {
+        float own = luma(orig);
+        if (around < 0.0) around = own;
+        float open = smoothstep(0.004, 0.045, around) * vMood.x;
+        float base = log2(max(mix(around, own, 0.35), 1e-5) * vExposure);
+        float up = clamp((-1.55 - base) * 0.42, 0.0, 1.35), down = clamp((base - 0.6) * 0.16, 0.0, 0.5);
+        c *= exp2((up - down) * open * SHADOW_LIFT);
+    }
+#endif
     c *= vExposure;
     c *= mix(vec3(1.0), vec3(0.945, 1.000, 1.075), vMood.x * (0.35 + 0.65 * vMood.y) * (1.0 - 0.8 * sat(vMood.z)));   // cold daylight
 
     // rod vision: colours drain toward blue-grey where it is really dark
     float l = luma(c);
-    float rod = (1.0 - smoothstep(0.004, 0.11, l)) * NIGHT_DESATURATION;
-    c = mix(c, l * vec3(0.80, 1.00, 1.24), rod * 0.62);
+    float rod = (1.0 - smoothstep(0.004, 0.13, l)) * NIGHT_DESATURATION;
+    float warm = sat((c.r - c.b) / max(maxOf(c), 1e-6) - 0.45);                  // the last glow of a fire is brown, not blood red
+    c = mix(c, l * mix(vec3(0.80, 1.00, 1.24), vec3(1.16, 0.98, 0.74), sat(warm * 2.0)), rod * mix(0.62, 0.70, warm));
 
     // vignette before the curve, so it behaves like a lens
     vec2 vc = (uv - 0.5) * vec2(mix(1.0, aspectRatio, 0.35), 1.0);

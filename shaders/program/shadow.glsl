@@ -77,7 +77,7 @@ void main() {
   #ifdef VOXEL_LIGHT
     ivec3 v = ivec3(floor(sceneToVoxel(scene + at_midBlock.xyz / 64.0)));
     if (all(greaterThanEqual(v, ivec3(0))) && all(lessThan(v, VOXEL_SIZE))) {
-        uint bits = vMat > 0 ? uint(min(vMat, 253)) : 254u;
+        uint bits = vMat == MAT_PORTAL ? 123u : vMat > 0 ? uint(min(vMat, 253)) : 254u;
         bool autoLight = false;
     #ifdef AUTO_LIGHTS
         // blocks of other mods: lamps tell their light level, glass and leaves show in their texture

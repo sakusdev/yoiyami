@@ -87,7 +87,8 @@ void main() {
     L *= 2.4;
 #else
     vec3 sd = vSunD;
-    L = atmScatter(dir, sd, vMoonD) * vSkyParams.x;
+    vec3 dirH = dir.y < 0.004 ? normalize(vec3(dir.x, 0.004, dir.z)) : dir;
+    L = atmScatter(dirH, sd, vMoonD) * vSkyParams.x;
     float dusk = vSkyParams.y;
     if (dusk > 0.0) {
         float az = dot(normalize(dir.xz + 1e-5), normalize(sd.xz + 1e-5));
@@ -122,6 +123,7 @@ void main() {
         L = mix(L, rc, rainStrength * 0.93);
     }
     L += vec3(0.30, 0.42, 0.62) * 0.00016 * NIGHT_BRIGHTNESS; // airglow
+    if (dir.y < 0.0) L *= mix(vec3(1.0), vec3(0.34, 0.37, 0.40), smoothstep(0.0, -0.45, dir.y));
 #endif
     outSky = vec4(max(L, vec3(0.0)), 1.0);
 }

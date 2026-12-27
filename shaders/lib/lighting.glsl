@@ -37,6 +37,7 @@ float openSky(float l, float a, float b) {
 }
 float skyLightCurve(float l) { return l * l * (0.35 + 0.65 * l * l); }
 
+const vec3 NIGHT_VISION = vec3(0.50, 0.62, 0.58) * 0.85;     // what the potion adds to the ambient light
 const vec3 BLOCKLIGHT_TINT = vec3(1.00, 0.50, 0.20);
 const float BLOCKLIGHT_POWER = 3.60;
 

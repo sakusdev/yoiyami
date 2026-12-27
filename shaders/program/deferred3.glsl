@@ -212,12 +212,12 @@ void main() {
     vec3 amb = ambientFrom(env, N);
 #if defined WORLD_OVERWORLD
     float skyL = skyLightCurve(lm.y);
-    amb *= skyL;
+    if (isEyeInWater == 1) amb *= max(diveLight(lm.y), vec3(skyL * 0.5)); else amb *= skyL;
 #else
     float skyL = 1.0;
 #endif
     vec3 floorL = vec3(0.60, 0.74, 1.00) * 0.00016 * CAVE_BRIGHTNESS;
-    floorL += vec3(0.60, 0.80, 1.00) * 0.10 * nightVision;
+    floorL += NIGHT_VISION * nightVision;
     vec3 indirect = (amb + floorL) * ao + gi.rgb * GI_STRENGTH;
 #ifdef VOXEL_GI
     indirect = max(indirect, (amb * 0.05 + floorL) * ao);      // the bounce buffer also carries what covers the sky
@@ -251,7 +251,10 @@ void main() {
                 if (zw < s.z - 0.0002 && textureLod(shadowcolor0, s.xy, 0.0).a < 0.02) {
                     float waterPath = (s.z - zw) * 8.0 / abs(shadowProjection[2].z);
                     if (waterPath > 0.02) {
-                        sh *= exp(-waterExtinction() * waterPath * 0.8);
+                        vec3 through = exp(-(isEyeInWater == 1 ? diveExtinction() : waterExtinction()) * waterPath * 0.8);
+                        // deep down the game knows no skylight, but where the sun gets, the sky gets too
+                        if (isEyeInWater == 1) indirect += env.py * through * sh * (0.40 * ao * smoothstep(0.35, 0.0, lm.y) * (0.6 + 0.4 * N.y));
+                        sh *= through;
                         sh *= waterCaustics(scene + cameraPosition, L, waterPath);
                     }
                 }

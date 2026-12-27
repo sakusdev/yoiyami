@@ -293,8 +293,11 @@ public class Shots implements FabricClientGameTest {
 				double[] v = vantage(q[0], q[2], Double.parseDouble(q[4]), q[5].equals("w"));
 				say(String.format(java.util.Locale.ROOT, "%s at %.1f %.1f %.1f yaw %.0f score %.1f", name, v[0], v[1], v[2], v[3], v[5]));
 				cmd(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", v[0], v[1] - 1.62, v[2], v[3], v[4]));
+				boolean cave = q[2].equals("cave");
+				if (cave) { cmd("gamemode creative @a"); hand("torch", "air"); cmd(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", v[0], v[1] - 1.62, v[2], v[3], v[4])); }
 				ctx.waitTicks(10);
 				shot(name, q[3], Map.of("CLOUD_SPEED", "0.0"), 30);
+				if (cave) { hand("air", "air"); cmd("gamemode spectator @a"); }
 			} catch (Throwable t) { say(name + " FAILED " + t); }
 		}
 	}
@@ -403,7 +406,7 @@ public class Shots implements FabricClientGameTest {
 
 		// special blocks
 		fill(-16, -1, 20, 16, -1, 40, "smooth_stone");
-		String[] row1 = {"chest[facing=north]", "ender_chest[facing=north]", "enchanting_table", "anvil[facing=west]", "brewing_stand", "bell[facing=north]", "lectern[facing=north]", "decorated_pot", "shulker_box[facing=up]", "conduit", "end_rod", "campfire", "soul_campfire", "candle[candles=4,lit=true]", "oak_sign[rotation=8]{front_text:{has_glowing_text:1b,color:\"cyan\",messages:[\"Yoiyami\",\"glow\",\"\",\"\"]}}", "white_banner[rotation=8]", "skeleton_skull[rotation=8]", "flower_pot", "amethyst_cluster", "sculk_sensor"};
+		String[] row1 = {"chest[facing=north]", "ender_chest[facing=north]", "enchanting_table", "anvil[facing=west]", "brewing_stand", "bell[facing=north]", "lectern[facing=north]", "decorated_pot", "shulker_box[facing=up]", "conduit[waterlogged=false]", "end_rod", "campfire", "soul_campfire", "candle[candles=4,lit=true]", "oak_sign[rotation=8]{front_text:{has_glowing_text:1b,color:\"cyan\",messages:[\"Yoiyami\",\"glow\",\"\",\"\"]}}", "white_banner[rotation=8]", "skeleton_skull[rotation=8]", "flower_pot", "amethyst_cluster", "sculk_sensor"};
 		for (int i = 0; i < row1.length; i++) set(-10 + i, 0, 25, row1[i]);
 		String[] row2 = {"ice", "blue_ice", "slime_block", "honey_block", "tinted_glass", "red_stained_glass", "yellow_stained_glass", "green_stained_glass", "blue_stained_glass", "purple_stained_glass", "glass", "sea_lantern", "glowstone", "shroomlight", "magma_block", "crying_obsidian", "copper_bulb[lit=true]", "redstone_block", "diamond_block", "lapis_block"};
 		for (int i = 0; i < row2.length; i++) set(-10 + i, 0, 28, row2[i]);
@@ -426,7 +429,8 @@ public class Shots implements FabricClientGameTest {
 		for (int i = 0; i < 3; i++) { set(8 + i, 0, 44, "end_portal_frame[facing=south,eye=true]"); set(8 + i, 0, 48, "end_portal_frame[facing=north,eye=true]"); set(7, 0, 45 + i, "end_portal_frame[facing=east,eye=true]"); set(11, 0, 45 + i, "end_portal_frame[facing=west,eye=true]"); }
 		fill(8, 0, 45, 10, 0, 47, "end_portal");
 		stand(0, 39, 0.5, 2.2, 48, "spectator"); ctx.waitTicks(100); shot("t08_portals_night", "MEDIUM", Map.of(), 25);
-		time(4000); shot("t09_portals_day", null, Map.of(), 10);
+		view(x0 + 9.5, y0 + 4.5, z0 + 41, 0, 40); shot("t08b_end_portal", null, Map.of(), 10);
+		stand(0, 39, 0.5, 2.2, 48, "spectator"); time(4000); shot("t09_portals_day", null, Map.of(), 10);
 
 		// the hand, on foot, with the hotbar showing
 		client("hud", mc -> mc.options.hideGui = false);
@@ -444,7 +448,7 @@ public class Shots implements FabricClientGameTest {
 		client("camera", mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 
 		// water: from above, on it, and below
-		fill(-12, -9, -40, 12, -1, -16, "sand"); fill(-11, -8, -39, 11, -1, -17, "water"); fill(-12, 0, -40, 12, 6, -16, "air");
+		fill(-12, -9, -40, 12, -1, -16, "sandstone"); fill(-11, -8, -39, 11, -1, -17, "water"); fill(-12, 0, -40, 12, 6, -16, "air");
 		for (int i = 0; i < 12; i++) set(-8 + i * 7 % 17, -8, -36 + i * 5 % 17, i % 3 == 0 ? "sea_pickle[pickles=4,waterlogged=true]" : "seagrass");
 		set(4, -7, -30, "sea_lantern"); set(-3, -1, -20, "lily_pad"); set(-3, 0, -20, "lily_pad"); set(-2, 0, -21, "lily_pad");
 		hand("air", "air");

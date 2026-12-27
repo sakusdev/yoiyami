@@ -68,9 +68,10 @@ const int GLOW_STEPS = 9;
 
 // Lamp light scattered by the air on the way to the eye. Only lamps that the
 // sampled spot can see count, so beams fall out of windows and stop at walls.
-vec3 airGlow(vec3 dir, float dist, float dither, FogParams fp) {
+vec3 airGlow(vec3 dir, float dist, float dither, FogParams fp, bool wet) {
     vec3 S = vec3(0.0);
-    float maxD = min(dist, 44.0), prev = 0.0;
+    float maxD = min(dist, wet ? 26.0 : 44.0), prev = 0.0;
+    vec3 ext = diveExtinction();
     const float INV_STEPS = 1.0 / float(GLOW_STEPS);
     int pageZ = (frameCounter & 1) * VOXEL_SIZE.z;
     for (int i = 0; i < GLOW_STEPS; i++) {
@@ -108,8 +109,11 @@ vec3 airGlow(vec3 dir, float dist, float dither, FogParams fp) {
             I += c;
         }
         if (I.r + I.g + I.b > 0.0) {
-            float dens = 0.0032 + 0.010 * rainStrength + fogDensityAtFast(p + cameraPosition, fp) * 1.6;
-            S += I * (dens * dt * exp2(-prev * (0.012 * INV_LN2)));
+            if (wet) S += I * exp(-ext * prev) * (0.034 * dt);
+            else {
+                float dens = 0.0032 + 0.010 * rainStrength + fogDensityAtFast(p + cameraPosition, fp) * 1.6;
+                S += I * (dens * dt * exp2(-prev * (0.012 * INV_LN2)));
+            }
         }
     }
     return S * (AIR_GLOW * BLOCKLIGHT_BRIGHTNESS * 2.2);
@@ -155,13 +159,15 @@ void main() {
 
     if (isEyeInWater == 1) {
         // ── inside water ──
-        vec3 ext = waterExtinction();
-        float maxD = min(dist, 90.0);
+        vec3 ext = diveExtinction();
+        float maxD = min(dist, 110.0);
         float ph = mix(phaseHG(mu, 0.72), phaseHG(mu, 0.10), 0.35);
         float dt = maxD * (1.0 / float(VL_STEPS));
         vec3 st = exp(-ext * dt);
-        vec3 scatStep = (WATER_SCATTER * 2.3 / (ext * WATER_CLARITY)) * (1.0 - st);
-        vec3 waterAmb = env.py * (eyeSky * eyeSky * mix(0.05, 0.34, sq(sat(dir.y * 0.55 + 0.5))));
+        vec3 scatStep = DIVE_SCATTER / (ext * WATER_CLARITY) * (1.0 - st);
+        float upward = mix(0.10, 0.62, sq(sat(dir.y * 0.55 + 0.5)));
+        vec3 waterAmb = env.py * diveLight(eyeSky) * upward;
+        vec3 deepAmb = env.py * (upward * smoothstep(0.35, 0.0, eyeSky));   // below the reach of the game's skylight
         vec3 ndc0 = sceneToShadow(vec3(0.0));
         vec3 ndcD = sceneToShadow(dir) - ndc0;
         float invProjZ = 8.0 / abs(shadowProjection[2].z);
@@ -174,7 +180,9 @@ void main() {
                 if (solid > 0.0) {
                     float zw = textureLod(shadowtex0, s.xy, 0.0).r;
                     float path = max(s.z - zw, 0.0) * invProjZ;
-                    vec3 sun = env.direct * exp(-ext * path);
+                    vec3 down = exp(-ext * path);
+                    vec3 sun = env.direct * down;
+                    I += deepAmb * down;
                     sun *= mix(1.0, waterCaustics(dir * t + cameraPosition, L, clamp(path, 0.5, 6.0)), 0.75);
                     I += sun * (ph * SHAFT_STRENGTH);
                 }
@@ -266,7 +274,7 @@ void main() {
     }
 
 #ifdef VOXEL_LIGHT
-    if (AIR_GLOW > 0.0 && isEyeInWater == 0) S += airGlow(dir, dist, dither, fp);
+    if (AIR_GLOW > 0.0 && isEyeInWater < 2) S += airGlow(dir, dist, dither, fp, isEyeInWater == 1);
 #endif
 
     // blindness and the warden's darkness

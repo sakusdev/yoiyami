@@ -110,7 +110,7 @@ void main() {
     if (isEyeInWater == 1) {
         vec2 uv = (vec2(px) + 0.5) * pixelSize;
         float dist = length(screenToView(uv, depth));
-        T = exp(-waterExtinction() * min(dist, 200.0));
+        T = exp(-diveExtinction() * min(dist, 200.0));
         float dark = max(blindness, darknessFactor * 0.85);
         if (dark > 0.0) T *= exp(-dist * 0.28 * dark);
     }
@@ -133,11 +133,12 @@ void main() {
     }
 #endif
 #if defined WORLD_OVERWORLD && defined VOXEL_LIGHT
-    if (vFly > 0.01 && isEyeInWater == 0) {
+    float blind = 1.0 - sat(max(blindness, darknessFactor));
+    if (vFly * blind > 0.01 && isEyeInWater == 0) {
         vec2 uv = (vec2(px) + 0.5) * pixelSize;
         vec3 sc = viewToScene(screenToView(uv, depth));
         float len = length(sc);
-        col += fireflies(sc / max(len, 1e-3), len, vFly);
+        col += fireflies(sc / max(len, 1e-3), len, vFly) * blind;
     }
 #endif
 #ifdef WORLD_NETHER
@@ -145,7 +146,7 @@ void main() {
         vec2 uv = (vec2(px) + 0.5) * pixelSize;
         vec3 sc = viewToScene(screenToView(uv, depth));
         float len = length(sc);
-        col += embers(sc / max(len, 1e-3), len);
+        col += embers(sc / max(len, 1e-3), len) * (1.0 - sat(max(blindness, darknessFactor)));
     }
 #endif
     outScene = vec4(max(col, vec3(0.0)), 1.0);
