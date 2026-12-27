@@ -115,7 +115,8 @@ void main() {
             c = mix(c, vec4(mix(sm.rgb, vec3(0.80) * glcolor.rgb, 0.80), a), grey);
             // the haze is laid over the picture by depth: where the puff is thin, keep the depth of what shows through,
             // otherwise the far haze is missing there and the rim turns dark
-            if (zb > gl_FragCoord.z && zb > 0.56 && c.a < ignT(gl_FragCoord.xy, frameCounter) * 0.60) gl_FragDepth = zb;
+            float fine = fract(texelFetch(noisetex, ivec2(gl_FragCoord.xy) & 255, 0).b + 0.61803399 * float(frameCounter & 255));
+            if (zb > gl_FragCoord.z && zb > 0.56 && c.a < fine * 0.60) gl_FragDepth = zb;
             if (lamp) dim = 1.0 - 0.85 * grey;
             shade = mix(1.0, 0.78 + 0.44 * vCorner.y, grey);
         }
