@@ -1,45 +1,45 @@
 GL llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
-overworld generated in 14 s
+overworld generated in 9 s
 chunks loaded: 473
 nc01_forest at 48.5 87.6 18.5 yaw 23 score 97.8
-nc01_forest: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 5 s, 911 ms per tick
+nc01_forest: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 4 s, 695 ms per tick
 nc02_forest at 48.5 87.6 18.5 yaw 23 score 97.8
-nc02_forest: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 649 ms per tick
-overworld generated in 21 s
+nc02_forest: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 484 ms per tick
+overworld generated in 16 s
 chunks loaded: 697
 nc03_meadow at -639.5 114.6 576.5 yaw 23 score 103.9
-nc03_meadow: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 444 ms per tick
-overworld generated in 22 s
+nc03_meadow: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 348 ms per tick
+overworld generated in 17 s
 chunks loaded: 718
 nc04_snowy_plains at 784.5 72.6 1008.5 yaw 90 score 101.7
-nc04_snowy_plains: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 428 ms per tick
-overworld generated in 14 s
-chunks loaded: 710
-nc05_mangrove_swamp at -155.5 65.6 -203.5 yaw 248 score 121.6
-nc05_mangrove_swamp: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 623 ms per tick
-overworld generated in 2 s
-chunks loaded: 616
-nc06_windswept_hills at -25.5 96.6 -159.5 yaw 203 score 86.9
-nc06_windswept_hills: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 399 ms per tick
+nc04_snowy_plains: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 328 ms per tick
 overworld generated in 11 s
+chunks loaded: 710
+nc05_mangrove_swamp at -155.5 64.6 -227.5 yaw 270 score 118.8
+nc05_mangrove_swamp: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 480 ms per tick
+overworld generated in 2 s
+chunks loaded: 624
+nc06_windswept_hills at -25.5 96.6 -159.5 yaw 203 score 86.9
+nc06_windswept_hills: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 298 ms per tick
+overworld generated in 8 s
 chunks loaded: 684
 nc07_sunflower_plains at -777.5 72.6 780.5 yaw 338 score 101.4
-nc07_sunflower_plains: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 3 s, 397 ms per tick
+nc07_sunflower_plains: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 3 s, 308 ms per tick
 nc08_sunflower_plains at -777.5 72.6 780.5 yaw 338 score 101.4
-nc08_sunflower_plains: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 341 ms per tick
+nc08_sunflower_plains: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 258 ms per tick
 nc09_sunflower_plains at -777.5 72.6 780.5 yaw 338 score 101.4
-nc09_sunflower_plains: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 4 s, 1077 ms per tick
-overworld generated in 21 s
+nc09_sunflower_plains: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 3 s, 801 ms per tick
+overworld generated in 15 s
 chunks loaded: 684
 nc10_badlands at -1225.5 68.6 -479.5 yaw 158 score 99.5
-nc10_badlands: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 355 ms per tick
+nc10_badlands: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 259 ms per tick
 nc11_badlands at -1225.5 68.6 -479.5 yaw 158 score 99.5
-nc11_badlands: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 333 ms per tick
-overworld generated in 20 s
+nc11_badlands: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 240 ms per tick
+overworld generated in 14 s
 chunks loaded: 676
 nc12_taiga at 422.5 64.6 460.5 yaw 0 score 89.6
-nc12_taiga: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 477 ms per tick
-overworld generated in 18 s
+nc12_taiga: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 345 ms per tick
+overworld generated in 13 s
 chunks loaded: 729
 nc13_deep_ocean at 576.0 120.0 -608.0 yaw 0 score -1000000000.0
-nc13_deep_ocean: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 344 ms per tick
+nc13_deep_ocean: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 245 ms per tick
