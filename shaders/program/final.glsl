@@ -10,7 +10,9 @@ uniform sampler2D colortex3;
 #ifdef VSH
 flat out float vExposure;
 flat out vec3 vMood;
+flat out float vEyeSky;
 void main() {
+    vEyeSky = smoothstep(0.25, 0.80, float(eyeBrightnessSmooth.y) * (1.0 / 240.0));
     gl_Position = ftransform();
 #ifdef WORLD_OVERWORLD
     vMood = vec3(dayAmount(), max(overcastBase(), rainStrength), duskAmount() * SUNSET_COLOR);
@@ -22,6 +24,7 @@ void main() {
 #endif
 #ifdef FSH
 flat in float vExposure;
+flat in float vEyeSky;
 flat in vec3 vMood;    // x: daylight, y: overcast, z: dusk
 uniform sampler2D colortex0, colortex10;
 uniform sampler2D noisetex;
@@ -143,9 +146,9 @@ void main() {
     if (SHADOW_LIFT > 0.0) {
         float own = luma(orig);
         if (around < 0.0) around = own;
-        float open = smoothstep(0.004, 0.045, around) * vMood.x;
-        float base = log2(max(mix(around, own, 0.35), 1e-5) * vExposure);
-        float up = clamp((-1.55 - base) * 0.42, 0.0, 1.35), down = clamp((base - 0.6) * 0.16, 0.0, 0.5);
+        float open = max(smoothstep(0.010, 0.060, around), vEyeSky) * vMood.x;
+        float base = 0.5 * log2(max(around, 2e-4) * max(own, 2e-4)) + log2(vExposure);
+        float up = clamp((-1.25 - base) * 0.48, 0.0, 1.75), down = clamp((base - 0.7) * 0.16, 0.0, 0.5);
         c *= exp2((up - down) * open * SHADOW_LIFT);
     }
 #endif

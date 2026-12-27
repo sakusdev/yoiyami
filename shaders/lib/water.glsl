@@ -6,7 +6,7 @@ const vec3 WATER_SCATTER = vec3(0.0078, 0.0094, 0.0090);
 
 vec3 waterExtinction() { return (WATER_ABSORB + WATER_SCATTER) / WATER_CLARITY; }
 // The same water for an eye that is in it: it has adapted, and sees far
-const vec3 DIVE_EXT = vec3(0.105, 0.046, 0.040);
+const vec3 DIVE_EXT = vec3(0.115, 0.052, 0.042);
 const vec3 DIVE_SCATTER = vec3(0.0150, 0.0190, 0.0185);
 vec3 diveExtinction() { return DIVE_EXT / WATER_CLARITY; }
 // Skylight left at a light level: the game takes one level per block of water, real water takes far less

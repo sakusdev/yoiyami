@@ -296,6 +296,20 @@ void main() {
 
 #ifdef VOXEL_LIGHT
     vec3 block = lod ? BLOCKLIGHT_TINT * blockLightCurve(lm.x) * BLOCKLIGHT_POWER * BLOCKLIGHT_BRIGHTNESS : texelFetch(colortex12, px, 0).rgb;
+  #if BLOCKLIGHT_RAYS < 4
+    if (lm.x > 0.01 && !lod && !isHand(depth)) {
+        float ws = 1.0, inv = -30.0 * INV_LN2 / dist;
+        vec2 d = vogelStart(ignT(gl_FragCoord.xy, frameCounter)) * 1.35;
+        for (int i = 0; i < 6; i++) {
+            ivec2 q = clamp(px + ivec2(round(d * (1.0 + float(i) * 0.42))), ivec2(0), ivec2(viewSize) - 1);
+            d = GOLDEN_ROT * d;
+            float w = exp2(abs(linearDepth(texelFetch(depthtex1, q, 0).r) - dist) * inv) * pow4(sat(dot(decodeNormal(texelFetch(colortex2, q, 0).xy), N)));
+            block += texelFetch(colortex12, q, 0).rgb * w;
+            ws += w;
+        }
+        block /= ws;
+    }
+  #endif
 #else
     vec3 block = blockLight(lm.x, scene, fN);
 #endif

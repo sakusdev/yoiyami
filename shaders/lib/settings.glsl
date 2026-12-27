@@ -43,6 +43,10 @@ const float shadowDistance      = 112.0;    // [64.0 80.0 96.0 112.0 128.0 160.0
 #define AURORA 1                 // [0 1 2]
 #define AURORA_BRIGHTNESS 1.0    // [0.25 0.50 0.75 1.0 1.5 2.0 3.0]
 #define FIREFLIES 1.0            // [0.0 0.5 1.0 1.5 2.0 3.0]
+#define CLIMATE_AIR
+#define SANDSTORM 1.0            // [0.0 0.5 1.0 1.5 2.0]
+#define DIAMOND_DUST
+#define FALLING_LEAVES
 #define SNOW_TRACKS
 //#define RAINY_WINDOWS
 
@@ -180,6 +184,12 @@ const vec4 shadowcolor0ClearColor = vec4(1.0, 1.0, 1.0, 1.0);
 #ifdef AUTO_LIGHTS
 #endif
 #ifdef SNOW_TRACKS
+#endif
+#ifdef CLIMATE_AIR
+#endif
+#ifdef DIAMOND_DUST
+#endif
+#ifdef FALLING_LEAVES
 #endif
 #ifdef RAINY_WINDOWS
 #endif

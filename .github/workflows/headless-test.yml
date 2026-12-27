@@ -19,6 +19,7 @@ jobs:
         include:
           - { name: 'nature1', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: nature1 }
           - { name: 'nature2', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: nature2 }
+          - { name: 'nature3', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: nature3 }
           - { name: 'things', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: things }
     env:
       SCENES: ${{ matrix.scenes }}

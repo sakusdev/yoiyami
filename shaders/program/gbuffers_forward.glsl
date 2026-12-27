@@ -55,6 +55,7 @@ uniform sampler2D gtexture;
 uniform sampler2D noisetex;
 #include "/lib/lighting.glsl"
 #include "/lib/shadow.glsl"
+#include "/lib/water.glsl"
 #define VOXEL_SAMPLING
 #include "/lib/voxel.glsl"
 #include "/lib/blocklight.glsl"
@@ -100,6 +101,7 @@ void main() {
     vec4 sm;
     if (!lamp && smoothSprite(sm)) {
         sm *= glcolor;
+        if (sm.b > 0.2 && sm.b - max(sm.r, sm.g * 0.8) > 0.45 * sm.b) c = vec4(sm.rgb, sm.a * 0.8);      // a drop, not a square
         float grey = 1.0 - smoothstep(0.16, 0.34, (maxOf(sm.rgb) - minOf(sm.rgb)) / max(maxOf(sm.rgb), 0.02));
         if (grey > 0.0 && sm.a > 0.002) {
             // a puff: thin at the rim, uneven inside, round in the light, and no hard line where it meets the ground
@@ -107,13 +109,13 @@ void main() {
             float a = sm.a * smoothstep(0.10, 0.85, sm.a / max(glcolor.a, 0.05) + (nz - 0.5) * 0.7) * 0.62;
             float zb = texelFetch(depthtex1, ivec2(gl_FragCoord.xy), 0).r;
             if (zb > 0.56) a *= sat((linearDepth(zb) - linearDepth(gl_FragCoord.z)) * 2.6);
-            c = mix(c, vec4(sm.rgb, a), grey);
+            c = mix(c, vec4(mix(sm.rgb, vec3(0.80) * glcolor.rgb, 0.45), a), grey);
             shade = mix(1.0, 0.78 + 0.44 * vCorner.y, grey);
         }
     }
   #endif
     // splashes and drips are drawn in paint blue: make them clear water
-    float wtr = lamp ? 0.0 : smoothstep(0.34, 0.60, (c.b - max(c.r, c.g * 0.8)) / max(c.b, 0.02)) * step(0.2, c.b);
+    float wtr = isEyeInWater == 1 ? 1.0 : lamp ? 0.0 : smoothstep(0.34, 0.60, (c.b - max(c.r, c.g * 0.8)) / max(c.b, 0.02)) * step(0.2, c.b);
     clear = wtr;
 #endif
     if (c.a < 0.004) discard;
@@ -126,7 +128,7 @@ void main() {
 #else
     float skyL = 1.0;
 #endif
-    vec3 lit = vAmbAvg * skyL + vec3(0.00016) * CAVE_BRIGHTNESS;
+    vec3 lit = vAmbAvg * (isEyeInWater == 1 ? max(diveLight(lmcoord.y), vec3(0.06)) : vec3(skyL)) + vec3(0.00016) * CAVE_BRIGHTNESS;
     lit += blockLight(lmcoord.x, vScene, vec3(0.0, 1.0, 0.0)) * (2.1 / PI);
 #ifndef WORLD_NETHER
     if (dot(vDirect, vec3(1.0)) > 1e-6) {
@@ -148,7 +150,7 @@ void main() {
     float glow = smoothstep(0.985, 1.0, lmcoord.x) * smoothstep(0.12, 0.55, maxOf(albedo));
     vec3 col = albedo * lit * shade + albedo * glow * 2.2 * EMISSION_STRENGTH;
     col = mix(col, lit * vec3(0.80, 0.88, 0.92), clear);
-    outScene = vec4(col, c.a * mix(1.0, 0.42, clear));
+    outScene = vec4(col, c.a * mix(1.0, 0.34, clear));
 #endif
 }
 #endif

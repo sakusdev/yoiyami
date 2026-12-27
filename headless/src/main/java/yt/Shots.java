@@ -278,10 +278,16 @@ public class Shots implements FabricClientGameTest {
 			{"cherry_grove", "1000", "", "MEDIUM", "2", ""}, {"jagged_peaks", "1500", "", "MEDIUM", "2", ""}, {"badlands", "12000", "", "MEDIUM", "2", ""}, {"river", "9000", "", "MEDIUM", "1", "w"},
 			{"warm_ocean", "5000", "under", "MEDIUM", "0", "w"}, {"ocean", "3000", "under", "MEDIUM", "0", "w"}, {"lush_caves", "5000", "cave", "MEDIUM", "0", ""}, {"dripstone_caves", "5000", "cave", "MEDIUM", "0", ""},
 			{"village", "13300", "", "MEDIUM", "5", ""}, {"village", "18000", "", "MEDIUM", "1", ""}, {"village", "4000", "", "HIGH", "3", ""}, {"savanna", "10500", "", "MEDIUM", "1", ""}};
+		String[][] C = {
+			{"forest", "2500", "", "MEDIUM", "0", "", "SEASONS=4"}, {"forest", "1200", "after", "MEDIUM", "0", ""}, {"meadow", "3500", "", "MEDIUM", "0", ""}, {"snowy_plains", "1200", "", "MEDIUM", "0", ""},
+			{"mangrove_swamp", "800", "", "MEDIUM", "0", "w"}, {"windswept_hills", "10800", "", "MEDIUM", "1", ""}, {"sunflower_plains", "2000", "", "LOW", "0", ""}, {"sunflower_plains", "2000", "", "MEDIUM", "0", ""}, {"sunflower_plains", "2000", "", "ULTRA", "0", ""},
+			{"desert", "3000", "rain", "MEDIUM", "0", ""}, {"badlands", "5000", "", "MEDIUM", "1", ""}, {"taiga", "300", "", "MEDIUM", "0", ""}, {"deep_ocean", "12600", "", "MEDIUM", "14", "w"}};
 		int n = 0; String last = "";
-		for (String[] q : which.equals("nature2") ? B : A) {
+		for (String[] q : which.equals("nature3") ? C : which.equals("nature2") ? B : A) {
 			n++;
-			String name = String.format("n%s%02d_%s", which.equals("nature2") ? "b" : "a", n, q[0]);
+			String name = String.format("n%s%02d_%s", which.equals("nature3") ? "c" : which.equals("nature2") ? "b" : "a", n, q[0]);
+			Map<String, String> more = new LinkedHashMap<>(Map.of("CLOUD_SPEED", "0.0"));
+			for (int i = 6; i < q.length; i++) more.put(q[i].split("=")[0], q[i].split("=")[1]);
 			try {
 				if (!q[0].equals(last)) {
 					bare();
@@ -289,6 +295,7 @@ public class Shots implements FabricClientGameTest {
 					last = q[0];
 				}
 				time(Integer.parseInt(q[1]));
+				if (q[2].equals("after")) { rain(1f); ctx.waitTicks(260); }
 				rain(q[2].equals("rain") ? 1f : 0f);
 				double[] v = vantage(q[0], q[2], Double.parseDouble(q[4]), q[5].equals("w"));
 				say(String.format(java.util.Locale.ROOT, "%s at %.1f %.1f %.1f yaw %.0f score %.1f", name, v[0], v[1], v[2], v[3], v[5]));
@@ -296,7 +303,7 @@ public class Shots implements FabricClientGameTest {
 				boolean cave = q[2].equals("cave");
 				if (cave) { cmd("gamemode creative @a"); hand("torch", "air"); cmd(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", v[0], v[1] - 1.62, v[2], v[3], v[4])); }
 				ctx.waitTicks(10);
-				shot(name, q[3], Map.of("CLOUD_SPEED", "0.0"), 30);
+				shot(name, q[3], more, 30);
 				if (cave) { hand("air", "air"); cmd("gamemode spectator @a"); }
 			} catch (Throwable t) { say(name + " FAILED " + t); }
 		}
@@ -455,7 +462,7 @@ public class Shots implements FabricClientGameTest {
 		cmd("summon minecraft:oak_boat " + (x0 + 1) + " " + y0 + " " + (z0 - 22)); mob("cod", 3, -26, 0, ""); mob("dolphin", -4, -27, 60, "");
 		ctx.waitTicks(20);
 		client("hud", mc -> mc.options.hideGui = true);
-		stand(-1, -14.5, 1, -1.0, -24, "creative"); shot("t16_water_boat", "MEDIUM", Map.of(), 25);
+		stand(-1, -14.5, 1, -1.0, -24, "spectator"); shot("t16_water_boat", "MEDIUM", Map.of(), 25);
 		cmd("gamemode spectator @a"); view(x0 - 6, y0 - 4, z0 - 20, 205, -8); shot("t17_under_water", null, Map.of(), 14);
 		view(x0 + 0, y0 - 6, z0 - 34, 0, -48); shot("t18_under_water_up", null, Map.of(), 8);
 		time(15000); view(x0 - 6, y0 - 4, z0 - 20, 205, 8); shot("t19_under_water_night", null, Map.of(), 14);

@@ -93,7 +93,7 @@ void main() {
     }
   #endif
   #ifdef WORLD_OVERWORLD
-    float wet = biome_precipitation == 2 ? 0.0 : wetness * smoothstep(0.80, 0.97, lmcoord.y);
+    float wet = biome_precipitation != 1 ? 0.0 : wetness * smoothstep(0.80, 0.97, lmcoord.y);
     lin *= mix(1.0, 0.62, wet);
     mt.smoothness = mix(mt.smoothness, 0.55, wet * smoothstep(0.5, 0.9, N.y));
     #ifdef SNOW_COVER

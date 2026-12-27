@@ -61,7 +61,7 @@ vec3 naturalAlbedo(vec3 lin, float own) {
     return mix(lin, q * mix(vec3(0.82), vec3(0.80, 0.72, 0.62), g), own);
 }
 // Ice is nearly colourless, the blue comes with thickness
-vec3 iceAlbedo(vec3 lin) { return mix(vec3(luma(lin)), lin, 0.30) * vec3(0.93, 1.00, 1.03); }
+vec3 iceAlbedo(vec3 lin) { return mix(vec3(luma(lin)), lin, 0.17) * vec3(0.94, 1.00, 1.02); }
 int matBase(int m) { return m == MAT_EVERGREEN ? MAT_LEAVES : m == MAT_SNOW ? MAT_SOIL : m; }
 bool matIsFoliage(int m) { return m >= 10 && m <= 16; }
 
@@ -105,6 +105,7 @@ vec3 lightSourceColor(int m) {
     if (m == 120) return vec3(0.08, 0.62, 0.72); // sculk
     if (m == 121) return vec3(0.42, 1.00, 0.52); // copper torch and lantern
     if (m == 122) return vec3(0.60, 0.30, 1.00); // enchanting table, brewing
+    if (m == 124) return vec3(0.42, 0.62, 1.00); // the window into the End
     if (m == 123) return vec3(0.52, 0.20, 1.00); // nether portal
     if (m >= MAT_AUTO0) {                        // found by itself, see autoLightId
         int i = (m - MAT_AUTO0) & 31;

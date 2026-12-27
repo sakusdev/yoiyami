@@ -7,11 +7,13 @@
 #include "/lib/skymap.glsl"
 #include "/lib/lighting.glsl"
 #include "/lib/weather.glsl"
+#include "/lib/climate.glsl"
 #ifdef VSH
 flat out vec3 vDirect, vCloud, vPX, vNX, vPY, vNY, vPZ, vNZ;
 flat out vec3 vLightDir;
 flat out vec4 vFogP;    // x: base, y: rain, z: mist, w: oc
 flat out vec2 vFogWind;
+flat out vec4 vAir;     // rgb: colour of the haze, a: sandstorm
 flat out vec4 vCloudP;  // xy: wind, z: covThresh, w: oc
 void main() {
     gl_Position = regionQuad(ftransform());
@@ -25,16 +27,21 @@ void main() {
 #if defined WORLD_OVERWORLD
     float day = sunDirScene().y;
     float tod = mix(2.0, 1.0, smoothstep(-0.05, 0.55, day)) * mix(1.0, 0.85, smoothstep(0.0, -0.3, day));
+    vec3 cl = climate();
+    float rising = sat((wetness - rainStrength) * 1.5) * smoothstep(0.02, 0.25, day) * (1.0 - cl.x) * (1.0 - cl.z);       // the sun is out again, the ground steams
     vFogP = vec4(
-        0.00072 * tod * (1.0 + 1.5 * oc),
-        0.0085 * rainStrength * 0.55,
-        0.0105 * max(smoothstep(0.62, 0.02, day), oc * 0.42) * (1.0 - rainStrength * 0.6),
+        0.00072 * tod * (1.0 + 1.5 * oc) * (1.0 + 1.7 * cl.x + 0.8 * cl.y - 0.45 * cl.z * (1.0 - rainStrength)),
+        0.0085 * rainStrength * 0.55 * (1.0 - cl.x) * (1.0 + 0.9 * cl.z),
+        0.0105 * (max(max(smoothstep(0.62, 0.02, day), oc * 0.42), cl.y * 0.50) * (1.0 + 0.7 * cl.y) * (1.0 - rainStrength * 0.6) + rising) * (1.0 - cl.x),
         oc
     );
+    float storm = cl.x * rainStrength * SANDSTORM;
+    vAir = vec4(mix(mix(vec3(1.0), DUST_TINT, cl.x), STORM_TINT, sat(storm)), storm * 0.0125);
     vFogWind = vec2(0.9, 0.35) * frameTimeCounter * 0.9;
 #else
     vFogP = vec4(0.0, 0.0, 0.0, oc);
     vFogWind = vec2(frameTimeCounter * 0.8, frameTimeCounter * 0.5);
+    vAir = vec4(1.0, 1.0, 1.0, 0.0);
 #endif
 }
 #endif
@@ -43,6 +50,7 @@ flat in vec3 vDirect, vCloud, vPX, vNX, vPY, vNY, vPZ, vNZ;
 flat in vec3 vLightDir;
 flat in vec4 vFogP;
 flat in vec2 vFogWind;
+flat in vec4 vAir;
 flat in vec4 vCloudP;
 uniform sampler2D depthtex0, depthtex1;
 #include "/lib/seendepth.glsl"
@@ -147,7 +155,7 @@ void main() {
     float dist = length(P);
     vec3 dir = P / max(dist, 1e-4);
     LightEnv env = LightEnv(vDirect, vCloud, vPX, vNX, vPY, vNY, vPZ, vNZ);
-    FogParams fp = FogParams(vFogP.x, vFogP.y, vFogP.z, vFogWind);
+    FogParams fp = FogParams(vFogP.x, vFogP.y, vFogP.z, vFogWind, vAir.a);
     CloudParams cp = CloudParams(vCloudP.xy, vCloudP.z, vCloudP.w, frameTimeCounter * 1.2 * CLOUD_SPEED);
     vec3 L = vLightDir;
     float mu = dot(dir, L);
@@ -206,7 +214,7 @@ void main() {
             vec3 ambF = (env.px + env.nx + env.pz + env.nz + env.py) * 0.2;
   #if defined WORLD_OVERWORLD
             vec3 hor = skyClear(normalize(vec3(dir.x, max(dir.y, 0.03), dir.z)));
-            ambF = mix(ambF, hor, 0.55);
+            ambF = mix(ambF, hor, 0.55) * vAir.rgb;
             float indoor = mix(eyeSky, 1.0, 0.04);
   #elif defined WORLD_NETHER
             vec3 netherSky = skyClear(dir) * 1.15;
@@ -219,7 +227,7 @@ void main() {
             ph *= 0.22;                    // keep the thin haze from washing out the black hole
             ambF *= 0.6;
   #endif
-            vec3 directPh = env.direct * (ph * SHAFT_STRENGTH * 1.15);
+            vec3 directPh = env.direct * vAir.rgb * (ph * SHAFT_STRENGTH * 1.15);
             vec3 defSh = vec3(mix(0.15, 1.0, openSky(eyeSky, 0.0, 1.0)));
             vec3 ndc0 = sceneToShadow(vec3(0.0));
             vec3 ndcD = sceneToShadow(dir) - ndc0;

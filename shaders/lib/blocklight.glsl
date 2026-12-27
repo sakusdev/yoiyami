@@ -12,8 +12,8 @@ vec3 heldLight(vec3 scene, vec3 n) {
     float d2 = dot(d, d);
     if (d2 >= hl * hl) return vec3(0.0);
     float dist = sqrt(d2);
-    float nl = dist < 0.9 ? 0.8 : sat(dot(n, -d / dist)) * 0.9 + 0.1;
-    return heldTint(heldBlockLightValue >= heldBlockLightValue2 ? heldItemId : heldItemId2) * blockLightCurve((hl - dist) * (1.0 / 15.0)) * nl * BLOCKLIGHT_POWER * BLOCKLIGHT_BRIGHTNESS;
+    float nl = dist < 0.9 ? 0.8 : sat(dot(n, -d / dist)) * 0.80 + 0.20;
+    return heldTint(heldBlockLightValue >= heldBlockLightValue2 ? heldItemId : heldItemId2) * blockLightCurve((hl - dist) * (1.0 / 15.0)) * nl * 1.5 * BLOCKLIGHT_POWER * BLOCKLIGHT_BRIGHTNESS;
 }
 
 vec3 blockLight(float level, vec3 scene, vec3 n) {

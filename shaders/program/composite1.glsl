@@ -13,15 +13,25 @@
 #include "/lib/voxel.glsl"
 uniform usampler3D voxelIds;
 #include "/lib/fireflies.glsl"
+#include "/lib/airborne.glsl"
+#include "/lib/climate.glsl"
   #endif
 #endif
 #ifdef VSH
 flat out float vFly;
+flat out vec2 vAirborne;      // x: ice crystals, y: falling leaves
 void main() {
+    vAirborne = vec2(0.0);
     gl_Position = regionQuad(ftransform());
     vFly = 0.0;
 #if defined WORLD_OVERWORLD && defined VOXEL_LIGHT
     vFly = fireflyAmount();
+  #ifdef DIAMOND_DUST
+    vAirborne.x = smoothstep(0.35, 0.9, climate().z) * (biome_precipitation == 2 ? 1.0 : 0.0) * sat(1.0 - rainStrength * 4.0) * smoothstep(0.04, 0.20, sunDirScene().y) * smoothstep(0.55, 0.9, float(eyeBrightnessSmooth.y) * (1.0 / 240.0));
+  #endif
+  #if defined FALLING_LEAVES && SEASONS != 0
+    vAirborne.y = seasonWeights(texelFetch(colortex7, ivec2(9, 0), 0).z).y;
+  #endif
 #endif
 }
 #endif
@@ -29,6 +39,7 @@ void main() {
 uniform sampler2D colortex0, colortex8;
 uniform sampler2D depthtex0, depthtex1;
 flat in float vFly;
+flat in vec2 vAirborne;
 uniform sampler2D noisetex;
 #include "/lib/seendepth.glsl"
 #include "/lib/water.glsl"
@@ -134,6 +145,20 @@ void main() {
 #endif
 #if defined WORLD_OVERWORLD && defined VOXEL_LIGHT
     float blind = 1.0 - sat(max(blindness, darknessFactor));
+    if (isEyeInWater == 0 && vAirborne.x + vAirborne.y > 0.01 && !isHand(depth)) {
+        vec2 uv = (vec2(px) + 0.5) * pixelSize;
+        vec3 sc = viewToScene(screenToView(uv, depth));
+        float len = length(sc);
+        vec3 dir = sc / max(len, 1e-3);
+        if (vAirborne.y > 0.01) {
+            vec4 lf = fallingLeaves(dir, len, vAirborne.y);
+            if (lf.a > 0.0) {
+                vec3 light = (skyTexel(3) * 0.9 + skyTexel(4) * 0.4) * 0.75 + skyTexel(0) * (0.055 + 0.10 * pow4(sat(dot(dir, lightDirScene()))));
+                col = mix(col, lf.rgb * light, lf.a);
+            }
+        }
+        if (vAirborne.x > 0.01) col += diamondDust(dir, len, vAirborne.x) * skyTexel(0) * (0.6 + 2.0 * pow4(sat(dot(dir, lightDirScene())))) * blind;
+    }
     if (vFly * blind > 0.01 && isEyeInWater == 0) {
         vec2 uv = (vec2(px) + 0.5) * pixelSize;
         vec3 sc = viewToScene(screenToView(uv, depth));

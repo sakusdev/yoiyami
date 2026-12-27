@@ -6,13 +6,16 @@
 #include "/lib/skymap.glsl"
 #include "/lib/weather.glsl"
 #include "/lib/season.glsl"
+#include "/lib/climate.glsl"
 #ifdef VSH
 flat out vec3 vSunD, vMoonD;
 flat out vec3 vSkyParams; // x: skyDeepen, y: dusk, z: overcast
 flat out int vFullUpdate;
+flat out float vDust;
 void main() {
     gl_Position = ftransform();
     vSunD = sunDirScene();
+    vDust = SANDSTORM > 0.0 ? climate().x : 0.0;
     vMoonD = moonDirScene();
     vSkyParams = vec3(skyDeepen(), duskAmount() * SUNSET_COLOR, overcastBase());
     vec4 st = texelFetch(colortex7, ivec2(8, 0), 0);
@@ -29,6 +32,7 @@ void main() {
 flat in vec3 vSunD, vMoonD;
 flat in vec3 vSkyParams;
 flat in int vFullUpdate;
+flat in float vDust;
 uniform sampler2D noisetex;
 /* RENDERTARGETS: 7 */
 layout(location = 0) out vec4 outSky;
@@ -66,6 +70,12 @@ void main() {
         return;
     }
 #endif
+    if (px.y == 0 && px.x == 10) {
+        vec4 s = texelFetch(colortex7, px, 0);
+        bool fresh = s.w < 0.5 || any(isnan(s));
+        outSky = vec4(mix(fresh ? climateHere() : s.xyz, climateHere(), 1.0 - exp(-min(frameTime, 0.2) / 5.0)), 1.0);
+        return;
+    }
     // a quarter per frame; everything at once on load, time jumps and while the weather turns
     if (vFullUpdate == 0 && skyBlockIdle(px)) {
         outSky = texelFetch(colortex7, px, 0);
@@ -120,10 +130,11 @@ void main() {
         vec3 day = SUN_ILLUMINANCE * 0.046 * smoothstep(-0.10, 0.45, sun);
         vec3 nit = MOON_ILLUMINANCE * NIGHT_BRIGHTNESS * 0.022;
         vec3 rc = (day * vec3(0.86, 0.97, 1.08) + nit) * (0.55 + 0.45 * sat(dir.y * 1.2 + 0.2));
+        rc *= mix(vec3(1.0), STORM_TINT * 1.25, vDust);
         L = mix(L, rc, rainStrength * 0.93);
     }
     L += vec3(0.30, 0.42, 0.62) * 0.00016 * NIGHT_BRIGHTNESS; // airglow
-    if (dir.y < 0.0) L *= mix(vec3(1.0), vec3(0.34, 0.37, 0.40), smoothstep(0.0, -0.45, dir.y));
+    if (dir.y < 0.0) L *= mix(vec3(1.0), vec3(0.34, 0.41, 0.50), smoothstep(-0.004, -0.26, dir.y));
 #endif
     outSky = vec4(max(L, vec3(0.0)), 1.0);
 }

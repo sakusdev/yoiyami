@@ -57,7 +57,7 @@ void main() {
     vTangent = vec4(normalize(dirToScene(gl_NormalMatrix * at_tangent.xyz) + vec3(1e-6)), at_tangent.w < 0.0 ? -1.0 : 1.0);
     vPane = 0.0;
 #if defined RAINY_WINDOWS && defined GB_TERRAIN && defined WORLD_OVERWORLD
-    if (wetness > 0.01 && matIsGlass(vMat) && biome_precipitation != 2 && dot(vScene, vScene) < 2304.0) {
+    if (wetness > 0.01 && matIsGlass(vMat) && biome_precipitation == 1 && dot(vScene, vScene) < 2304.0) {
         vPane = smoothstep(0.80, 0.95, lmcoord.y);
   #ifdef VOXEL_LIGHT
         vec3 v = sceneToVoxel(vScene + at_midBlock.xyz / 64.0);
@@ -216,7 +216,7 @@ void main() {
         vec3 N = fN;
         if (fN.y > 0.5) {
             N = waterNormal(world.xz, dist, V, 2.0 / (gbufferProjection[1].y * viewSize.y));
-            if (rainStrength > 0.01 && lmcoord.y > 0.86 && dist < 40.0) {
+            if (rainStrength > 0.01 && lmcoord.y > 0.86 && dist < 40.0 && biome_precipitation == 1) {
                 vec2 r = rainRipples(world.xz) * 0.16 * rainStrength * (1.0 - dist * (1.0 / 40.0));
                 N = normalize(N + vec3(r.x, 0.0, r.y));
             }

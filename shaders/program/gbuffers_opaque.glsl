@@ -9,8 +9,10 @@
 #include "/lib/season.glsl"
 #endif
 
-#ifdef VSH
+#ifdef GB_TERRAIN
 #include "/lib/waving.glsl"
+#endif
+#ifdef VSH
 
 out vec2 texcoord;
 out vec2 lmcoord;
@@ -115,6 +117,33 @@ uniform sampler2D noisetex;
 #ifdef GB_ENTITY
 uniform vec4 entityColor;
 uniform int entityId;
+#endif
+#ifdef GB_BLOCK
+uniform int blockEntityId;
+// The window into the End: layers of stars that slide against each other, over a slow nebula
+vec3 endWindow(vec3 dir, vec3 n, vec3 world) {
+    vec3 S = vec3(0.0);
+    vec3 a = abs(n);
+    float dn = max(abs(dot(dir, n)), 0.08);
+    for (int i = 0; i < 7; i++) {
+        float z = 0.6 + float(i) * (0.9 + 0.5 * float(i)), ang = 0.7 + float(i) * 1.9;
+        vec3 p = world + dir * (z / dn);
+        vec2 q = a.y > 0.5 ? p.xz : a.x > 0.5 ? p.zy : p.xy;
+        q = mat2(cos(ang), sin(ang), -sin(ang), cos(ang)) * q + vec2(0.0, frameTimeCounter * (0.03 + 0.01 * float(i)));
+        q *= 3.4 / (1.0 + float(i) * 0.55);
+        vec2 id = floor(q), h = hash22(id + float(i) * 17.0);
+        vec2 f = fract(q) - 0.25 - 0.5 * h;
+        float mag = hash12(id * 1.3 + float(i) * 5.0);
+        float r = 0.035 + 0.05 * pow4(mag);
+        vec3 c = mix(vec3(0.30, 0.95, 0.85), mix(vec3(0.62, 0.42, 1.00), vec3(0.95, 0.98, 1.0), h.x), h.y);
+        S += c * exp(-dot(f, f) / (r * r)) * (0.25 + 2.6 * pow4(mag)) * (0.75 + 0.25 * sin(frameTimeCounter * (1.0 + 2.0 * h.x) + mag * 40.0)) / (1.0 + float(i) * 0.16);
+        if (i == 5) {
+            float n1 = texture(noisetex, q * 0.012).r, n2 = texture(noisetex, q * 0.031 + n1 * 0.2).g;
+            S += mix(vec3(0.020, 0.090, 0.085), vec3(0.090, 0.040, 0.150), n2) * sq(smoothstep(0.30, 0.75, n1 * 0.6 + n2 * 0.4)) * 1.6;
+        }
+    }
+    return S * 0.42 + vec3(0.0025, 0.0030, 0.0060);
+}
 #endif
 
 /* RENDERTARGETS: 0,1,2,11 */
@@ -399,6 +428,10 @@ void main() {
         ao *= mix(0.95, 0.46, root * root);
         lin *= mix(0.96, 0.76, root);
     }
+  #if defined WAVING_PLANTS && defined WORLD_OVERWORLD
+    // bent grass shows its pale side: gusts run over a meadow as waves of light
+    if (turf || m == MAT_PLANT || m == MAT_PLANT_U || m == MAT_PLANT_L || m == MAT_CROP) lin *= 0.96 + 0.24 * windGust(vScene.xz + cameraPosition.xz) * smoothstep(0.75, 0.97, lmcoord.y);
+  #endif
     if (m == MAT_LEAVES) {
         float cl = texture(noisetex, (vScene.xz + cameraPosition.xz + (vScene.y + cameraPosition.y) * vec2(0.7, 0.3)) * (1.0 / 6.1)).g;
         ao *= mix(0.60, 1.0, smoothstep(0.30, 0.62, cl));       // clumps and gaps in the crown
@@ -648,9 +681,9 @@ void main() {
 #if defined GB_TERRAIN && !defined WORLD_NETHER && !defined WORLD_END
     // rain: darken porous blocks, pool water in the hollows
   #ifdef SNOW_COVER
-    float wet = biome_precipitation == 2 ? 0.0 : wetness * smoothstep(0.86, 0.97, lmcoord.y);
+    float wet = biome_precipitation != 1 ? 0.0 : wetness * smoothstep(0.86, 0.97, lmcoord.y);
   #else
-    float wet = wetness * smoothstep(0.86, 0.97, lmcoord.y);
+    float wet = biome_precipitation == 0 ? 0.0 : wetness * smoothstep(0.86, 0.97, lmcoord.y);
   #endif
     if (wet > 0.001 && !isMetal(mt.f0)) {
         float porous = mt.porosity * (1.0 - mt.smoothness * 0.7);
@@ -737,6 +770,15 @@ void main() {
     float aoRelief = floor(sat(relShadow) * 15.0 + 0.5) + sat(ao) * 0.98;
 #else
     float aoRelief = 15.0 + sat(ao) * 0.98;
+#endif
+#ifdef GB_BLOCK
+    if (blockEntityId == 10124) {
+        outScene = vec4(endWindow(normalize(vScene), gN, vScene + cameraPosition), aoRelief);
+        outAlbedo = vec4(0.0, 0.0, 0.0, 0.25 / 255.0);
+        outNormal = vec4(encodeNormal(flatN), pack2x8(encodeNormal(flatN)), pack2x8(light));
+        outMaterial = vec4(0.0, 0.04, 0.0, 0.0);
+        return;
+    }
 #endif
     outScene = vec4(0.0, 0.0, 0.0, aoRelief);
     outAlbedo = vec4(toSRGB(lin), (float(m) + 0.25) / 255.0);
