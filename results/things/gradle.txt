@@ -32,9 +32,9 @@ Cannot remap modifiers because it does not exist in any of the targets [] or the
 > Task :remapJar
 
 > Task :shots
-[18:19:10] [main/INFO]: Loading Minecraft 1.21.11 with Fabric Loader 0.20.1
-[18:19:10] [main/INFO]: Fabric is preparing JARs on first launch, this may take a few seconds...
-[18:19:10] [main/INFO]: Loading 56 mods:
+[18:48:14] [main/INFO]: Loading Minecraft 1.21.11 with Fabric Loader 0.20.1
+[18:48:14] [main/INFO]: Fabric is preparing JARs on first launch, this may take a few seconds...
+[18:48:14] [main/INFO]: Loading 56 mods:
 	- fabric-api 0.141.7+1.21.11
 	- fabric-api-base 1.0.5+4ebb5c083e
 	- fabric-api-lookup-api-v1 1.6.114+20dc27073e
@@ -91,28 +91,28 @@ Cannot remap modifiers because it does not exist in any of the targets [] or the
 	- minecraft 1.21.11
 	- sodium 0.8.14+mc1.21.11
 	- yoiyami_headless 1.0.0
-[18:19:10] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
-[18:19:10] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.json could not be read. If this is a development environment you can ignore this message
-[18:19:10] [main/WARN]: Reference map 'iris-fabric.refmap.json' for mixins.iris.fabric.json could not be read. If this is a development environment you can ignore this message
-[18:19:10] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.fantastic.json could not be read. If this is a development environment you can ignore this message
-[18:19:10] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.vertexformat.json could not be read. If this is a development environment you can ignore this message
-[18:19:10] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.bettermipmaps.json could not be read. If this is a development environment you can ignore this message
-[18:19:10] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.compat.sodium.json could not be read. If this is a development environment you can ignore this message
-[18:19:10] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.fixes.maxfpscrash.json could not be read. If this is a development environment you can ignore this message
-[18:19:10] [main/INFO]: Loaded configuration file for Sodium: 36 options available, 1 override(s) found
-[18:19:11] [main/WARN]: Force-disabling mixin 'features.render.world.sky.LevelRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
-[18:19:11] [main/INFO]: Searching for graphics cards...
-[18:19:11] [main/WARN]: Could not find any graphics adapters! Probably the device is not on a bus we can probe, or there are no devices supporting 3D acceleration.
-[18:19:11] [main/WARN]: Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
-[18:19:11] [main/WARN]: This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
-[18:19:11] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-[18:19:12] [Datafixer Bootstrap/INFO]: 287 Datafixer optimizations took 425 milliseconds
-[18:19:16] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
-[18:19:16] [Render thread/INFO]: Setting user: Player388
-[18:19:16] [Render thread/INFO]: [Indigo] Different rendering plugin detected; not applying Indigo.
-[18:19:17] [Render thread/ERROR]: Illegal option value 0 for Anisotropic Filtering
-[18:19:17] [Render thread/INFO]: Backend library: LWJGL version 3.3.3-snapshot
-[18:19:17] [Download-2/ERROR]: Failed to fetch user properties
+[18:48:14] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[18:48:15] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.json could not be read. If this is a development environment you can ignore this message
+[18:48:15] [main/WARN]: Reference map 'iris-fabric.refmap.json' for mixins.iris.fabric.json could not be read. If this is a development environment you can ignore this message
+[18:48:15] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.fantastic.json could not be read. If this is a development environment you can ignore this message
+[18:48:15] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.vertexformat.json could not be read. If this is a development environment you can ignore this message
+[18:48:15] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.bettermipmaps.json could not be read. If this is a development environment you can ignore this message
+[18:48:15] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.compat.sodium.json could not be read. If this is a development environment you can ignore this message
+[18:48:15] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.fixes.maxfpscrash.json could not be read. If this is a development environment you can ignore this message
+[18:48:15] [main/INFO]: Loaded configuration file for Sodium: 36 options available, 1 override(s) found
+[18:48:15] [main/WARN]: Force-disabling mixin 'features.render.world.sky.LevelRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[18:48:15] [main/INFO]: Searching for graphics cards...
+[18:48:15] [main/WARN]: Could not find any graphics adapters! Probably the device is not on a bus we can probe, or there are no devices supporting 3D acceleration.
+[18:48:15] [main/WARN]: Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
+[18:48:15] [main/WARN]: This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
+[18:48:16] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[18:48:17] [Datafixer Bootstrap/INFO]: 287 Datafixer optimizations took 473 milliseconds
+[18:48:21] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[18:48:21] [Render thread/INFO]: Setting user: Player680
+[18:48:21] [Render thread/INFO]: [Indigo] Different rendering plugin detected; not applying Indigo.
+[18:48:21] [Render thread/ERROR]: Illegal option value 0 for Anisotropic Filtering
+[18:48:21] [Render thread/INFO]: Backend library: LWJGL version 3.3.3-snapshot
+[18:48:21] [Download-2/ERROR]: Failed to fetch user properties
 com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
 	at knot//com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:59)
 	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:150)
@@ -126,27 +126,18 @@ Caused by: com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 4
 	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:56)
 	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:121)
 	... 5 more
-[18:19:17] [Render thread/INFO]: Debug functionality is disabled.
-[18:19:17] [Render thread/INFO]: OpenGL 4.5 detected, enabling DSA.
-[18:19:17] [Render thread/INFO]: Shaders are disabled because enableShaders is set to false in iris.properties
-[18:19:17] [Render thread/INFO]: OpenGL Vendor: Mesa
-[18:19:17] [Render thread/INFO]: OpenGL Renderer: llvmpipe (LLVM 20.1.2, 256 bits)
-[18:19:17] [Render thread/INFO]: OpenGL Version: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
-[18:19:17] [Render thread/INFO]: Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
-[18:19:17] [Render thread/INFO]: Hardware information:
-[18:19:17] [Render thread/INFO]: CPU: 4x AMD EPYC 9V45 96-Core Processor
-[18:19:17] [Render thread/INFO]: GPU: llvmpipe (LLVM 20.1.2, 256 bits) (Supports OpenGL 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5)
-[18:19:17] [Render thread/INFO]: OS: Linux (7.0.0-1020-azure)
-[18:19:17] [Download-2/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
-[18:19:17] [Download-2/ERROR]: Failed to fetch Realms feature flags
-net.minecraft.class_4355: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
-	at knot//net.minecraft.class_4341.method_20998(class_4341.java:526)
-	at knot//net.minecraft.class_4341.method_68466(class_4341.java:186)
-	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
-	at java.base/java.lang.Thread.run(Thread.java:1583)
-[18:19:17] [Render thread/ERROR]: Error while loading the narrator
+[18:48:22] [Render thread/INFO]: Debug functionality is disabled.
+[18:48:22] [Render thread/INFO]: OpenGL 4.5 detected, enabling DSA.
+[18:48:22] [Render thread/INFO]: Shaders are disabled because enableShaders is set to false in iris.properties
+[18:48:22] [Render thread/INFO]: OpenGL Vendor: Mesa
+[18:48:22] [Render thread/INFO]: OpenGL Renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+[18:48:22] [Render thread/INFO]: OpenGL Version: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+[18:48:22] [Render thread/INFO]: Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[18:48:22] [Render thread/INFO]: Hardware information:
+[18:48:22] [Render thread/INFO]: CPU: 4x AMD EPYC 9V74 80-Core Processor
+[18:48:22] [Render thread/INFO]: GPU: llvmpipe (LLVM 20.1.2, 256 bits) (Supports OpenGL 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5)
+[18:48:22] [Render thread/INFO]: OS: Linux (7.0.0-1020-azure)
+[18:48:22] [Render thread/ERROR]: Error while loading the narrator
 com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
 	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:81)
 	at knot//com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18)
@@ -178,10 +169,19 @@ Native library (linux-x86-64/libflite.so) not found in resource path (/home/runn
 		at knot//com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
 		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
 		... 11 more
-[18:19:17] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, iris, sodium
-[18:19:18] [Worker-Main-2/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
-[18:19:18] [Worker-Main-1/INFO]: Found unifont_pua-17.0.01.hex, loading
-[18:19:18] [Worker-Main-2/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+[18:48:22] [Download-2/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[18:48:22] [Download-2/ERROR]: Failed to fetch Realms feature flags
+net.minecraft.class_4355: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
+	at knot//net.minecraft.class_4341.method_20998(class_4341.java:526)
+	at knot//net.minecraft.class_4341.method_68466(class_4341.java:186)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[18:48:22] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, iris, sodium
+[18:48:23] [Worker-Main-3/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[18:48:23] [Worker-Main-2/INFO]: Found unifont_pua-17.0.01.hex, loading
+[18:48:23] [Worker-Main-3/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
 ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
 ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
 ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
@@ -198,7 +198,7 @@ ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
 ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
 ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
 ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
-[18:19:20] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+[18:48:24] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
 	at knot//net.minecraft.class_4225.method_38501(class_4225.java:292)
 	at knot//net.minecraft.class_4225.method_19661(class_4225.java:150)
@@ -223,24 +223,24 @@ java.lang.IllegalStateException: Failed to open OpenAL device
 	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
 	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
 	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
-[18:19:20] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
-[18:19:20] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
-[18:19:20] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
-[18:19:20] [IO-Worker-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
-[18:19:20] [IO-Worker-1/ERROR]: Couldn't connect to realms
+[18:48:24] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[18:48:24] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[18:48:24] [Render thread/INFO]: Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[18:48:24] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[18:48:24] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[18:48:24] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[18:48:25] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[18:48:25] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[18:48:25] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[18:48:25] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
+[18:48:25] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[18:48:25] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[18:48:25] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[18:48:25] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
+[18:48:25] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[18:48:25] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
+[18:48:25] [IO-Worker-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[18:48:25] [IO-Worker-1/ERROR]: Couldn't connect to realms
 net.minecraft.class_4355: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
 	at knot//net.minecraft.class_4341.method_20998(class_4341.java:526)
 	at knot//net.minecraft.class_4341.method_21027(class_4341.java:307)
@@ -249,186 +249,181 @@ net.minecraft.class_4355: Realms authentication error with message 'java.lang.Ru
 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
 	at java.base/java.lang.Thread.run(Thread.java:1583)
-[18:19:23] [Test thread/INFO]: [STDOUT]: [yoiyami] GL llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
-[18:19:24] [Render thread/INFO]: Loaded 1470 recipes
-[18:19:24] [Render thread/INFO]: Loaded 1584 advancements
-[18:19:24] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_424@79cf1f1a
-[18:19:24] [Render thread/INFO]: Applied 0 biome modifications to 0 of 65 new biomes in 973.0 μs
-[18:19:24] [Server thread/INFO]: Starting integrated minecraft server version 1.21.11
-[18:19:24] [Server thread/INFO]: Generating keypair
-[18:19:24] [Server thread/INFO]: Selecting global world spawn...
-[18:19:25] [Server thread/INFO]: Loading 0 persistent chunks...
-[18:19:25] [Server thread/INFO]: Preparing spawn area: 16%
-[18:19:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:26] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:26] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:26] [Server thread/INFO]: Loading 47 chunks for player spawn...
-[18:19:26] [Server thread/INFO]: Preparing spawn area: 16%
-[18:19:26] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:26] [Server thread/INFO]: Preparing spawn area: 16%
-[18:19:26] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:26] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:26] [Server thread/INFO]: Preparing spawn area: 16%
-[18:19:26] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:26] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:26] [Server thread/INFO]: Time elapsed: 1710 ms
-[18:19:26] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:26] [Server thread/INFO]: Player388[local:E:245481db] logged in with entity id 1 at (-6.5, -60.0, 6.5)
-[18:19:26] [Server thread/INFO]: Player388 joined the game
-[18:19:26] [Server thread/INFO]: Changing view distance to 7, from 10
-[18:19:26] [Server thread/INFO]: Changing simulation distance to 5, from 0
-[18:19:26] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@34d522ab
-[18:19:27] [Render thread/INFO]: Started 1 worker threads
-[18:19:27] [Render thread/INFO]: Loaded 2 advancements
-[18:19:27] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@34d522ab
-[18:19:27] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
-[18:19:27] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@34d522ab
-[18:19:27] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
-[18:19:27] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@34d522ab
-[18:19:27] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@34d522ab
-[18:19:28] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@34d522ab
-[18:19:28] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@34d522ab
-[18:19:28] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@34d522ab
-[18:19:28] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@34d522ab
-[18:19:28] [Render thread/INFO]: World loading finished: ClientLevel screen: null
-[18:19:28] [Server thread/INFO]: Incorrect argument for command
-[18:19:28] [Server thread/INFO]: gamerule doDaylightCycle false<--[HERE]
-[18:19:28] [Server thread/INFO]: Incorrect argument for command
-[18:19:28] [Server thread/INFO]: gamerule doWeatherCycle false<--[HERE]
-[18:19:28] [Server thread/INFO]: Incorrect argument for command
-[18:19:28] [Server thread/INFO]: gamerule doMobSpawning false<--[HERE]
-[18:19:28] [Server thread/INFO]: Incorrect argument for command
-[18:19:28] [Server thread/INFO]: gamerule sendCommandFeedback false<--[HERE]
-[18:19:28] [Server thread/INFO]: Incorrect argument for command
-[18:19:28] [Server thread/INFO]: gamerule randomTickSpeed 0<--[HERE]
-[18:19:28] [Server thread/INFO]: Incorrect argument for command
-[18:19:28] [Server thread/INFO]: gamerule doFireTick false<--[HERE]
-[18:19:28] [Server thread/INFO]: Gamerule advance_time is now set to: false
-[18:19:28] [Server thread/INFO]: Gamerule advance_weather is now set to: false
-[18:19:28] [Server thread/INFO]: Gamerule spawn_mobs is now set to: false
-[18:19:28] [Server thread/INFO]: Gamerule send_command_feedback is now set to: false
-[18:19:28] [Server thread/INFO]: Gamerule random_tick_speed is now set to: 0
-[18:19:28] [Server thread/INFO]: Set Player388's game mode to Spectator Mode
-[18:19:28] [Server thread/INFO]: Set the weather to clear
-[18:19:28] [Server thread/INFO]: Set the time to 1500
-[18:19:28] [Server thread/INFO]: Teleported Player388 to 0.000000, 70.380000, -18.000000
-[18:19:28] [Render thread/INFO]: Destroying pipeline minecraft:overworld
-[18:19:28] [Render thread/INFO]: Shaders are disabled because enableShaders is set to false in iris.properties
-[18:19:28] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
-[18:19:28] [Test thread/INFO]: [STDOUT]: [yoiyami] overworld generated in 0 s
-[18:19:34] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2102ms or 42 ticks behind
-[18:19:50] [Test thread/INFO]: [STDOUT]: [yoiyami] chunks loaded: 265
-[18:19:50] [Server thread/INFO]: Successfully filled 2187 block(s)
-[18:19:50] [Server thread/INFO]: Successfully filled 729 block(s)
-[18:19:50] [Server thread/INFO]: No blocks were filled
-[18:19:50] [Server thread/INFO]: Successfully filled 49 block(s)
-[18:19:50] [Server thread/INFO]: Successfully filled 196 block(s)
-[18:19:50] [Server thread/INFO]: Successfully filled 49 block(s)
-[18:19:50] [Server thread/INFO]: Successfully filled 100 block(s)
-[18:19:50] [Server thread/INFO]: Successfully filled 81 block(s)
-[18:19:50] [Server thread/INFO]: Successfully filled 49 block(s)
-[18:19:50] [Server thread/INFO]: Successfully filled 4 block(s)
-[18:19:50] [Server thread/INFO]: Successfully filled 4 block(s)
-[18:19:50] [Server thread/INFO]: Successfully filled 6 block(s)
-[18:19:50] [Server thread/INFO]: Successfully filled 2 block(s)
-[18:19:50] [Server thread/INFO]: Changed the block at 0, 66, 0
-[18:19:50] [Server thread/INFO]: Changed the block at -2, 63, 2
-[18:19:50] [Server thread/INFO]: Changed the block at -6, 63, -6
-[18:19:50] [Server thread/INFO]: Changed the block at 6, 63, -7
-[18:19:50] [Server thread/INFO]: Changed the block at 5, 63, 2
-[18:19:50] [Server thread/INFO]: Changed the block at 6, 63, 2
-[18:19:50] [Server thread/INFO]: Changed the block at 7, 63, 2
-[18:19:50] [Server thread/INFO]: Successfully filled 2205 block(s)
-[18:19:50] [Server thread/INFO]: Too many blocks in the specified area (maximum 32768, but specified 33075)
-[18:19:50] [Server thread/INFO]: Set the time to 3000
-[18:19:50] [Server thread/INFO]: Summoned new Cow
-[18:19:50] [Server thread/INFO]: Summoned new Sheep
-[18:19:50] [Server thread/INFO]: Summoned new Pig
-[18:19:50] [Server thread/INFO]: Summoned new Librarian
-[18:19:50] [Server thread/INFO]: Summoned new Iron Golem
-[18:19:50] [Server thread/INFO]: Summoned new Horse
-[18:19:50] [Server thread/INFO]: Summoned new Wolf
-[18:19:50] [Server thread/INFO]: Summoned new Slime
-[18:19:50] [Server thread/INFO]: Summoned new Zombie
-[18:19:50] [Server thread/INFO]: Summoned new Skeleton
-[18:19:50] [Server thread/INFO]: Summoned new Creeper
-[18:19:50] [Server thread/INFO]: Summoned new Enderman
-[18:19:50] [Server thread/INFO]: Summoned new Spider
-[18:19:50] [Server thread/INFO]: Summoned new Blaze
-[18:19:50] [Server thread/INFO]: Summoned new Allay
-[18:19:50] [Server thread/INFO]: Summoned new Glow Squid
-[18:19:50] [Server thread/INFO]: Teleported Cow to -7.000000, -17.000000, 26.000000
-[18:19:50] [Server thread/INFO]: Teleported Sheep to -5.000000, -17.000000, 25.000000
-[18:19:50] [Server thread/INFO]: Teleported Pig to -3.000000, -17.000000, 26.000000
-[18:19:50] [Server thread/INFO]: Teleported Librarian to -1.000000, -17.000000, 25.000000
-[18:19:50] [Server thread/INFO]: Teleported Iron Golem to 1.400000, -17.000000, 26.400000
-[18:19:50] [Server thread/INFO]: Teleported Horse to 4.000000, -17.000000, 26.000000
-[18:19:50] [Server thread/INFO]: Teleported Wolf to 5.600000, -17.000000, 24.600000
-[18:19:50] [Server thread/INFO]: Teleported Slime to 7.400000, -17.000000, 25.600000
-[18:19:50] [Server thread/INFO]: Teleported Zombie to -6.000000, -17.000000, 29.000000
-[18:19:50] [Server thread/INFO]: Teleported Skeleton to -4.000000, -17.000000, 29.000000
-[18:19:50] [Server thread/INFO]: Teleported Creeper to -2.000000, -17.000000, 29.000000
-[18:19:50] [Server thread/INFO]: Teleported Enderman to 0.000000, -17.000000, 30.000000
-[18:19:50] [Server thread/INFO]: Teleported Spider to 3.000000, -17.000000, 29.500000
-[18:19:50] [Server thread/INFO]: Teleported Blaze to 5.400000, -17.000000, 29.000000
-[18:19:50] [Server thread/INFO]: Teleported Allay to 7.000000, -17.000000, 29.000000
-[18:19:50] [Server thread/INFO]: Teleported Glow Squid to 9.000000, -17.000000, 28.000000
-[18:19:50] [Server thread/INFO]: Villager class_1646['Librarian'/6, l='ServerLevel[New World]', x=-1.00, y=-17.00, z=25.00] died, message: 'Librarian was killed'
-[18:19:50] [Server thread/INFO]: Killed 16 entities
-[18:19:50] [Render thread/INFO]: Villager class_1646['Librarian'/6, l='ClientLevel', x=-1.00, y=63.00, z=25.00] died, message: 'Librarian died'
-[18:19:51] [Server thread/INFO]: Summoned new Cow
-[18:19:51] [Server thread/INFO]: Summoned new Sheep
-[18:19:51] [Server thread/INFO]: Summoned new Pig
-[18:19:51] [Server thread/INFO]: Summoned new Librarian
-[18:19:51] [Server thread/INFO]: Summoned new Iron Golem
-[18:19:51] [Server thread/INFO]: Summoned new Horse
-[18:19:51] [Server thread/INFO]: Summoned new Wolf
-[18:19:51] [Server thread/INFO]: Summoned new Slime
-[18:19:51] [Server thread/INFO]: Summoned new Zombie
-[18:19:51] [Server thread/INFO]: Summoned new Skeleton
-[18:19:51] [Server thread/INFO]: Summoned new Creeper
-[18:19:51] [Server thread/INFO]: Summoned new Enderman
-[18:19:51] [Server thread/INFO]: Summoned new Spider
-[18:19:51] [Server thread/INFO]: Summoned new Blaze
-[18:19:51] [Server thread/INFO]: Summoned new Allay
-[18:19:51] [Server thread/INFO]: Summoned new Glow Squid
-[18:19:51] [Server thread/INFO]: Summoned new Armor Stand
-[18:19:51] [Server thread/INFO]: Replaced a slot on Armor Stand with [Diamond Helmet]
-[18:19:51] [Server thread/INFO]: Replaced a slot on Armor Stand with [Diamond Chestplate]
-[18:19:51] [Server thread/INFO]: Replaced a slot on Armor Stand with [Netherite Leggings]
-[18:19:51] [Server thread/INFO]: Replaced a slot on Armor Stand with [Golden Boots]
-[18:19:51] [Server thread/INFO]: Teleported Player388 to 0.000000, 63.000000, 17.500000
-[18:19:51] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
-[18:19:51] [Render thread/INFO]: Destroying pipeline minecraft:overworld
-[18:19:51] [Render thread/INFO]: Profile: MEDIUM (+0 options changed by user)
-[18:19:52] [Render thread/INFO]: Using shaderpack: Yoiyami.zip
-[18:19:52] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
-[18:19:56] [Render thread/INFO]: Stopping worker threads
-[18:19:56] [Render thread/INFO]: Started 1 worker threads
-[18:19:56] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 5786ms or 115 ticks behind
-[18:19:56] [Render thread/INFO]: Stopping worker threads
-[18:19:56] [Render thread/INFO]: Started 1 worker threads
-[18:20:04] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
-[18:20:11] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
-[18:20:11] [Test thread/INFO]: [STDOUT]: [yoiyami] t01_mobs_day: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 4 s, 562 ms per tick
-[18:20:11] [Server thread/INFO]: Set the time to 15000
-[18:20:11] [Render thread/INFO]: Destroying pipeline minecraft:overworld
-[18:20:11] [Render thread/INFO]: Profile: MEDIUM (+0 options changed by user)
-[18:20:12] [Render thread/INFO]: Using shaderpack: Yoiyami.zip
-[18:20:12] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
-[18:20:12] [Render thread/INFO]: Stopping worker threads
-[18:20:12] [Render thread/INFO]: Started 1 worker threads
-[18:20:12] [Render thread/INFO]: Stopping worker threads
-[18:20:12] [Render thread/INFO]: Started 1 worker threads
-[18:20:22] [Test thread/INFO]: [STDOUT]: [yoiyami] t02_mobs_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 356 ms per tick
-[18:20:22] [Server thread/INFO]: Applied effect Glowing to 33 targets
-[18:20:22] [Server thread/INFO]: Set the time to 3000
-[18:20:22] [Render thread/ERROR]: Missing program minecraft:pipeline/outline_no_cull in override list. This is likely an Iris bug!!!
+[18:48:27] [Test thread/INFO]: [STDOUT]: [yoiyami] GL llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+[18:48:29] [Render thread/INFO]: Loaded 1470 recipes
+[18:48:29] [Render thread/INFO]: Loaded 1584 advancements
+[18:48:29] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_424@13a43292
+[18:48:29] [Render thread/INFO]: Applied 0 biome modifications to 0 of 65 new biomes in 1.132 ms
+[18:48:29] [Server thread/INFO]: Starting integrated minecraft server version 1.21.11
+[18:48:29] [Server thread/INFO]: Generating keypair
+[18:48:29] [Server thread/INFO]: Selecting global world spawn...
+[18:48:30] [Server thread/INFO]: Loading 0 persistent chunks...
+[18:48:30] [Server thread/INFO]: Preparing spawn area: 16%
+[18:48:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5fb3f263
+[18:48:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5fb3f263
+[18:48:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5fb3f263
+[18:48:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5fb3f263
+[18:48:30] [Server thread/INFO]: Loading 48 chunks for player spawn...
+[18:48:30] [Server thread/INFO]: Preparing spawn area: 16%
+[18:48:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5fb3f263
+[18:48:30] [Server thread/INFO]: Preparing spawn area: 16%
+[18:48:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5fb3f263
+[18:48:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5fb3f263
+[18:48:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5fb3f263
+[18:48:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5fb3f263
+[18:48:31] [Server thread/INFO]: Preparing spawn area: 100%
+[18:48:31] [Server thread/INFO]: Time elapsed: 1529 ms
+[18:48:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5fb3f263
+[18:48:31] [Server thread/INFO]: Player680[local:E:d4b61db6] logged in with entity id 1 at (10.5, -60.0, 3.5)
+[18:48:31] [Server thread/INFO]: Player680 joined the game
+[18:48:31] [Server thread/INFO]: Changing view distance to 7, from 10
+[18:48:31] [Server thread/INFO]: Changing simulation distance to 5, from 0
+[18:48:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@5fb3f263
+[18:48:31] [Render thread/INFO]: Started 1 worker threads
+[18:48:31] [Render thread/INFO]: Loaded 2 advancements
+[18:48:31] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5fb3f263
+[18:48:32] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[18:48:32] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5fb3f263
+[18:48:32] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[18:48:32] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5fb3f263
+[18:48:32] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5fb3f263
+[18:48:32] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5fb3f263
+[18:48:32] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5fb3f263
+[18:48:32] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5fb3f263
+[18:48:33] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@5fb3f263
+[18:48:33] [Render thread/INFO]: World loading finished: ClientLevel screen: null
+[18:48:33] [Server thread/INFO]: Incorrect argument for command
+[18:48:33] [Server thread/INFO]: gamerule doDaylightCycle false<--[HERE]
+[18:48:33] [Server thread/INFO]: Incorrect argument for command
+[18:48:33] [Server thread/INFO]: gamerule doWeatherCycle false<--[HERE]
+[18:48:33] [Server thread/INFO]: Incorrect argument for command
+[18:48:33] [Server thread/INFO]: gamerule doMobSpawning false<--[HERE]
+[18:48:33] [Server thread/INFO]: Incorrect argument for command
+[18:48:33] [Server thread/INFO]: gamerule sendCommandFeedback false<--[HERE]
+[18:48:33] [Server thread/INFO]: Incorrect argument for command
+[18:48:33] [Server thread/INFO]: gamerule randomTickSpeed 0<--[HERE]
+[18:48:33] [Server thread/INFO]: Incorrect argument for command
+[18:48:33] [Server thread/INFO]: gamerule doFireTick false<--[HERE]
+[18:48:33] [Server thread/INFO]: Gamerule advance_time is now set to: false
+[18:48:33] [Server thread/INFO]: Gamerule advance_weather is now set to: false
+[18:48:33] [Server thread/INFO]: Gamerule spawn_mobs is now set to: false
+[18:48:33] [Server thread/INFO]: Gamerule send_command_feedback is now set to: false
+[18:48:33] [Server thread/INFO]: Gamerule random_tick_speed is now set to: 0
+[18:48:33] [Server thread/INFO]: Set Player680's game mode to Spectator Mode
+[18:48:33] [Server thread/INFO]: Set the weather to clear
+[18:48:33] [Server thread/INFO]: Set the time to 1500
+[18:48:33] [Server thread/INFO]: Teleported Player680 to 0.000000, 70.380000, -18.000000
+[18:48:33] [Render thread/INFO]: Destroying pipeline minecraft:overworld
+[18:48:33] [Render thread/INFO]: Shaders are disabled because enableShaders is set to false in iris.properties
+[18:48:33] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
+[18:48:33] [Test thread/INFO]: [STDOUT]: [yoiyami] overworld generated in 0 s
+[18:48:39] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2332ms or 46 ticks behind
+[18:48:55] [Test thread/INFO]: [STDOUT]: [yoiyami] chunks loaded: 265
+[18:48:55] [Server thread/INFO]: Successfully filled 2187 block(s)
+[18:48:55] [Server thread/INFO]: Successfully filled 729 block(s)
+[18:48:55] [Server thread/INFO]: No blocks were filled
+[18:48:55] [Server thread/INFO]: Successfully filled 49 block(s)
+[18:48:55] [Server thread/INFO]: Successfully filled 196 block(s)
+[18:48:55] [Server thread/INFO]: Successfully filled 49 block(s)
+[18:48:55] [Server thread/INFO]: Successfully filled 100 block(s)
+[18:48:55] [Server thread/INFO]: Successfully filled 81 block(s)
+[18:48:55] [Server thread/INFO]: Successfully filled 49 block(s)
+[18:48:55] [Server thread/INFO]: Successfully filled 4 block(s)
+[18:48:55] [Server thread/INFO]: Successfully filled 4 block(s)
+[18:48:55] [Server thread/INFO]: Successfully filled 6 block(s)
+[18:48:55] [Server thread/INFO]: Successfully filled 2 block(s)
+[18:48:55] [Server thread/INFO]: Changed the block at 0, 66, 0
+[18:48:55] [Server thread/INFO]: Changed the block at -2, 63, 2
+[18:48:55] [Server thread/INFO]: Changed the block at -6, 63, -6
+[18:48:55] [Server thread/INFO]: Changed the block at 6, 63, -7
+[18:48:55] [Server thread/INFO]: Changed the block at 5, 63, 2
+[18:48:55] [Server thread/INFO]: Changed the block at 6, 63, 2
+[18:48:55] [Server thread/INFO]: Changed the block at 7, 63, 2
+[18:48:55] [Server thread/INFO]: Successfully filled 2205 block(s)
+[18:48:55] [Server thread/INFO]: Too many blocks in the specified area (maximum 32768, but specified 33075)
+[18:48:55] [Server thread/INFO]: Set the time to 3000
+[18:48:55] [Server thread/INFO]: Summoned new Cow
+[18:48:55] [Server thread/INFO]: Summoned new Sheep
+[18:48:55] [Server thread/INFO]: Summoned new Pig
+[18:48:55] [Server thread/INFO]: Summoned new Librarian
+[18:48:55] [Server thread/INFO]: Summoned new Iron Golem
+[18:48:55] [Server thread/INFO]: Summoned new Horse
+[18:48:55] [Server thread/INFO]: Summoned new Wolf
+[18:48:55] [Server thread/INFO]: Summoned new Slime
+[18:48:55] [Server thread/INFO]: Summoned new Zombie
+[18:48:55] [Server thread/INFO]: Summoned new Skeleton
+[18:48:55] [Server thread/INFO]: Summoned new Creeper
+[18:48:55] [Server thread/INFO]: Summoned new Enderman
+[18:48:55] [Server thread/INFO]: Summoned new Spider
+[18:48:55] [Server thread/INFO]: Summoned new Blaze
+[18:48:55] [Server thread/INFO]: Summoned new Allay
+[18:48:55] [Server thread/INFO]: Summoned new Glow Squid
+[18:48:55] [Server thread/INFO]: Teleported Cow to -7.000000, -17.000000, 26.000000
+[18:48:55] [Server thread/INFO]: Teleported Sheep to -5.000000, -17.000000, 25.000000
+[18:48:55] [Server thread/INFO]: Teleported Pig to -3.000000, -17.000000, 26.000000
+[18:48:55] [Server thread/INFO]: Teleported Librarian to -1.000000, -17.000000, 25.000000
+[18:48:55] [Server thread/INFO]: Teleported Iron Golem to 1.400000, -17.000000, 26.400000
+[18:48:55] [Server thread/INFO]: Teleported Horse to 4.000000, -17.000000, 26.000000
+[18:48:55] [Server thread/INFO]: Teleported Wolf to 5.600000, -17.000000, 24.600000
+[18:48:55] [Server thread/INFO]: Teleported Slime to 7.400000, -17.000000, 25.600000
+[18:48:55] [Server thread/INFO]: Teleported Zombie to -6.000000, -17.000000, 29.000000
+[18:48:55] [Server thread/INFO]: Teleported Skeleton to -4.000000, -17.000000, 29.000000
+[18:48:55] [Server thread/INFO]: Teleported Creeper to -2.000000, -17.000000, 29.000000
+[18:48:55] [Server thread/INFO]: Teleported Enderman to 0.000000, -17.000000, 30.000000
+[18:48:55] [Server thread/INFO]: Teleported Spider to 3.000000, -17.000000, 29.500000
+[18:48:55] [Server thread/INFO]: Teleported Blaze to 5.400000, -17.000000, 29.000000
+[18:48:55] [Server thread/INFO]: Teleported Allay to 7.000000, -17.000000, 29.000000
+[18:48:55] [Server thread/INFO]: Teleported Glow Squid to 9.000000, -17.000000, 28.000000
+[18:48:55] [Server thread/INFO]: Villager class_1646['Librarian'/6, l='ServerLevel[New World]', x=-1.00, y=-17.00, z=25.00] died, message: 'Librarian was killed'
+[18:48:55] [Server thread/INFO]: Killed 16 entities
+[18:48:56] [Render thread/INFO]: Villager class_1646['Librarian'/6, l='ClientLevel', x=-1.00, y=63.00, z=25.00] died, message: 'Librarian died'
+[18:48:56] [Server thread/INFO]: Summoned new Cow
+[18:48:56] [Server thread/INFO]: Summoned new Sheep
+[18:48:56] [Server thread/INFO]: Summoned new Pig
+[18:48:56] [Server thread/INFO]: Summoned new Librarian
+[18:48:56] [Server thread/INFO]: Summoned new Iron Golem
+[18:48:56] [Server thread/INFO]: Summoned new Horse
+[18:48:56] [Server thread/INFO]: Summoned new Wolf
+[18:48:56] [Server thread/INFO]: Summoned new Slime
+[18:48:56] [Server thread/INFO]: Summoned new Zombie
+[18:48:56] [Server thread/INFO]: Summoned new Skeleton
+[18:48:56] [Server thread/INFO]: Summoned new Creeper
+[18:48:56] [Server thread/INFO]: Summoned new Enderman
+[18:48:56] [Server thread/INFO]: Summoned new Spider
+[18:48:56] [Server thread/INFO]: Summoned new Blaze
+[18:48:56] [Server thread/INFO]: Summoned new Allay
+[18:48:56] [Server thread/INFO]: Summoned new Glow Squid
+[18:48:56] [Server thread/INFO]: Summoned new Armor Stand
+[18:48:56] [Server thread/INFO]: Replaced a slot on Armor Stand with [Diamond Helmet]
+[18:48:56] [Server thread/INFO]: Replaced a slot on Armor Stand with [Diamond Chestplate]
+[18:48:56] [Server thread/INFO]: Replaced a slot on Armor Stand with [Netherite Leggings]
+[18:48:56] [Server thread/INFO]: Replaced a slot on Armor Stand with [Golden Boots]
+[18:48:56] [Server thread/INFO]: Teleported Player680 to 0.000000, 63.000000, 17.500000
+[18:48:56] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[18:48:56] [Render thread/INFO]: Destroying pipeline minecraft:overworld
+[18:48:56] [Render thread/INFO]: Profile: MEDIUM (+0 options changed by user)
+[18:48:57] [Render thread/INFO]: Using shaderpack: Yoiyami.zip
+[18:48:57] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
+[18:49:02] [Render thread/INFO]: Stopping worker threads
+[18:49:02] [Render thread/INFO]: Started 1 worker threads
+[18:49:02] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 6445ms or 128 ticks behind
+[18:49:02] [Render thread/INFO]: Stopping worker threads
+[18:49:02] [Render thread/INFO]: Started 1 worker threads
+[18:49:19] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[18:49:19] [Test thread/INFO]: [STDOUT]: [yoiyami] t01_mobs_day: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 5 s, 660 ms per tick
+[18:49:19] [Server thread/INFO]: Set the time to 15000
+[18:49:20] [Render thread/INFO]: Destroying pipeline minecraft:overworld
+[18:49:20] [Render thread/INFO]: Profile: MEDIUM (+0 options changed by user)
+[18:49:20] [Render thread/INFO]: Using shaderpack: Yoiyami.zip
+[18:49:20] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
+[18:49:21] [Render thread/INFO]: Stopping worker threads
+[18:49:21] [Render thread/INFO]: Started 1 worker threads
+[18:49:21] [Render thread/INFO]: Stopping worker threads
+[18:49:21] [Render thread/INFO]: Started 1 worker threads
+[18:49:32] [Test thread/INFO]: [STDOUT]: [yoiyami] t02_mobs_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 434 ms per tick
+[18:49:32] [Server thread/INFO]: Applied effect Glowing to 33 targets
+[18:49:32] [Server thread/INFO]: Set the time to 3000
+[18:49:33] [Render thread/ERROR]: Missing program minecraft:pipeline/outline_no_cull in override list. This is likely an Iris bug!!!
 java.lang.Throwable
 	at knot//net.minecraft.class_10865.handler$beh000$iris$redirectIrisProgram(class_10865.java:569)
 	at knot//net.minecraft.class_10865.method_68381(class_10865.java)
@@ -457,7 +452,7 @@ java.lang.Throwable
 	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
 	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
 	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
-[18:20:22] [Render thread/ERROR]: Missing program minecraft:entity_outline/0 in override list. This is likely an Iris bug!!!
+[18:49:33] [Render thread/ERROR]: Missing program minecraft:entity_outline/0 in override list. This is likely an Iris bug!!!
 java.lang.Throwable
 	at knot//net.minecraft.class_10865.handler$beh000$iris$redirectIrisProgram(class_10865.java:569)
 	at knot//net.minecraft.class_10865.method_68381(class_10865.java)
@@ -476,7 +471,7 @@ java.lang.Throwable
 	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
 	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
 	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
-[18:20:22] [Render thread/ERROR]: Missing program minecraft:entity_outline/1 in override list. This is likely an Iris bug!!!
+[18:49:33] [Render thread/ERROR]: Missing program minecraft:entity_outline/1 in override list. This is likely an Iris bug!!!
 java.lang.Throwable
 	at knot//net.minecraft.class_10865.handler$beh000$iris$redirectIrisProgram(class_10865.java:569)
 	at knot//net.minecraft.class_10865.method_68381(class_10865.java)
@@ -495,7 +490,7 @@ java.lang.Throwable
 	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
 	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
 	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
-[18:20:22] [Render thread/ERROR]: Missing program minecraft:entity_outline/2 in override list. This is likely an Iris bug!!!
+[18:49:33] [Render thread/ERROR]: Missing program minecraft:entity_outline/2 in override list. This is likely an Iris bug!!!
 java.lang.Throwable
 	at knot//net.minecraft.class_10865.handler$beh000$iris$redirectIrisProgram(class_10865.java:569)
 	at knot//net.minecraft.class_10865.method_68381(class_10865.java)
@@ -514,7 +509,7 @@ java.lang.Throwable
 	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
 	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
 	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
-[18:20:22] [Render thread/ERROR]: Missing program minecraft:entity_outline/3 in override list. This is likely an Iris bug!!!
+[18:49:33] [Render thread/ERROR]: Missing program minecraft:entity_outline/3 in override list. This is likely an Iris bug!!!
 java.lang.Throwable
 	at knot//net.minecraft.class_10865.handler$beh000$iris$redirectIrisProgram(class_10865.java:569)
 	at knot//net.minecraft.class_10865.method_68381(class_10865.java)
@@ -533,337 +528,337 @@ java.lang.Throwable
 	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
 	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
 	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
-[18:20:25] [Test thread/INFO]: [STDOUT]: [yoiyami] t03_mobs_glowing: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 260 ms per tick
-[18:20:25] [Server thread/INFO]: Teleported Raw Beef to -9.806254, -140.000000, 26.646813
-[18:20:25] [Server thread/INFO]: Teleported Raw Mutton to -4.381657, -140.000000, 26.019848
-[18:20:25] [Server thread/INFO]: Teleported Red Wool to -3.433170, -140.000000, 26.401811
-[18:20:25] [Server thread/INFO]: Teleported Raw Porkchop to -3.548727, -140.000000, 26.818488
-[18:20:25] [Server thread/INFO]: Teleported Iron Ingot to 2.347388, -140.000000, 29.500075
-[18:20:25] [Server thread/INFO]: Teleported Leather to 2.800948, -140.000000, 27.872362
-[18:20:25] [Server thread/INFO]: Teleported Rotten Flesh to -2.601817, -140.000000, 28.007745
-[18:20:25] [Server thread/INFO]: Teleported Arrow to -4.120070, -140.000000, 29.311245
-[18:20:25] [Server thread/INFO]: Teleported Bone to -1.041474, -140.000000, 29.246742
-[18:20:25] [Server thread/INFO]: Teleported Gunpowder to -1.776190, -140.000000, 29.490601
-[18:20:25] [Server thread/INFO]: Teleported Ender Pearl to -3.288085, -140.000000, 32.205431
-[18:20:25] [Server thread/INFO]: Teleported Glow Ink Sac to 12.296867, -140.000000, 26.278198
-[18:20:25] [Server thread/INFO]: Teleported Cow to -7.000000, -17.000000, 26.000000
-[18:20:25] [Server thread/INFO]: Teleported Sheep to -5.000000, -17.000000, 25.000000
-[18:20:25] [Server thread/INFO]: Teleported Pig to -3.000000, -17.000000, 26.000000
-[18:20:25] [Server thread/INFO]: Teleported Librarian to -1.000000, -17.000000, 25.000000
-[18:20:25] [Server thread/INFO]: Teleported Iron Golem to 1.400000, -17.000000, 26.400000
-[18:20:25] [Server thread/INFO]: Teleported Horse to 4.000000, -17.000000, 26.000000
-[18:20:25] [Server thread/INFO]: Teleported Wolf to 5.600000, -17.000000, 24.600000
-[18:20:25] [Server thread/INFO]: Teleported Slime to 7.400000, -17.000000, 25.600000
-[18:20:25] [Server thread/INFO]: Teleported Zombie to -6.000000, -17.000000, 29.000000
-[18:20:25] [Server thread/INFO]: Teleported Skeleton to -4.000000, -17.000000, 29.000000
-[18:20:25] [Server thread/INFO]: Teleported Creeper to -2.000000, -17.000000, 29.000000
-[18:20:25] [Server thread/INFO]: Teleported Enderman to 0.000000, -17.000000, 30.000000
-[18:20:25] [Server thread/INFO]: Teleported Spider to 3.000000, -17.000000, 29.500000
-[18:20:25] [Server thread/INFO]: Teleported Blaze to 5.400000, -17.000000, 29.000000
-[18:20:25] [Server thread/INFO]: Teleported Allay to 7.000000, -17.000000, 29.000000
-[18:20:25] [Server thread/INFO]: Teleported Glow Squid to 9.000000, -17.000000, 28.000000
-[18:20:25] [Server thread/INFO]: Teleported Armor Stand to -8.500000, -17.000000, 26.500000
-[18:20:25] [Server thread/INFO]: Teleported Slime to 7.010000, -96.500000, 25.210000
-[18:20:25] [Server thread/INFO]: Teleported Slime to 7.790000, -96.500000, 25.210000
-[18:20:25] [Server thread/INFO]: Teleported Slime to 7.010000, -96.500000, 25.990000
-[18:20:25] [Server thread/INFO]: Teleported Slime to 7.790000, -96.500000, 25.990000
-[18:20:25] [Server thread/INFO]: Villager class_1646['Librarian'/62, l='ServerLevel[New World]', x=-1.00, y=-17.00, z=25.00] died, message: 'Librarian was killed'
-[18:20:25] [Server thread/INFO]: Killed 33 entities
-[18:20:25] [Render thread/INFO]: Villager class_1646['Librarian'/62, l='ClientLevel', x=-1.00, y=63.00, z=25.00] died, message: 'Librarian died'
-[18:20:26] [Server thread/INFO]: No blocks were filled
-[18:20:26] [Server thread/INFO]: Changed the block at -10, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at -9, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at -8, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at -7, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at -6, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at -5, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at -4, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at -3, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at -2, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at -1, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at 0, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at 1, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at 2, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at 3, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at 4, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at 5, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at 6, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at 7, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at 8, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at 9, 63, 25
-[18:20:26] [Server thread/INFO]: Changed the block at -10, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at -9, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at -8, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at -7, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at -6, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at -5, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at -4, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at -3, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at -2, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at -1, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at 0, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at 1, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at 2, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at 3, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at 4, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at 5, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at 6, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at 7, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at 8, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at 9, 63, 28
-[18:20:26] [Server thread/INFO]: Changed the block at -10, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at -9, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at -8, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at -7, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at -6, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at -5, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at -4, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at -3, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at -2, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at -1, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at 0, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at 1, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at 2, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at 3, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at 4, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at 5, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at 6, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at 7, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at 8, 64, 31
-[18:20:26] [Server thread/INFO]: Changed the block at 9, 64, 31
-[18:20:26] [Server thread/ERROR]: Block-attached entity at invalid position: null
-[18:20:26] [Server thread/INFO]: Summoned new Glow Item Frame
-[18:20:26] [Server thread/INFO]: Summoned new Diamond Sword
-[18:20:26] [Server thread/INFO]: Summoned new Lantern
-[18:20:26] [Server thread/INFO]: Set the time to 3000
-[18:20:27] [Server thread/INFO]: Teleported Player388 to -4.500000, 63.000000, 20.500000
-[18:20:30] [Render thread/INFO]: Destroying pipeline minecraft:overworld
-[18:20:30] [Render thread/INFO]: Profile: MEDIUM (+0 options changed by user)
-[18:20:31] [Render thread/INFO]: Using shaderpack: Yoiyami.zip
-[18:20:31] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
-[18:20:31] [Render thread/INFO]: Stopping worker threads
-[18:20:31] [Render thread/INFO]: Started 1 worker threads
-[18:20:39] [Test thread/INFO]: [STDOUT]: [yoiyami] t04_blocks_left: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 292 ms per tick
-[18:20:39] [Server thread/INFO]: Teleported Player388 to 5.000000, 63.000000, 20.500000
-[18:20:44] [Test thread/INFO]: [STDOUT]: [yoiyami] t05_blocks_right: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 260 ms per tick
-[18:20:44] [Server thread/INFO]: Set the time to 15000
-[18:20:44] [Server thread/INFO]: Teleported Player388 to -4.500000, 63.000000, 20.500000
-[18:20:50] [Test thread/INFO]: [STDOUT]: [yoiyami] t06_blocks_left_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 276 ms per tick
-[18:20:50] [Server thread/INFO]: Teleported Player388 to 5.000000, 63.000000, 20.500000
-[18:20:55] [Test thread/INFO]: [STDOUT]: [yoiyami] t07_blocks_right_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 284 ms per tick
-[18:20:55] [Server thread/INFO]: No blocks were filled
-[18:20:55] [Server thread/INFO]: Successfully filled 20 block(s)
-[18:20:55] [Server thread/INFO]: Successfully filled 6 block(s)
-[18:20:55] [Server thread/INFO]: Successfully filled 9 block(s)
-[18:20:55] [Server thread/INFO]: Changed the block at 3, 62, 47
-[18:20:55] [Server thread/INFO]: Could not set the block
-[18:20:55] [Server thread/INFO]: Changed the block at 8, 63, 44
-[18:20:55] [Server thread/INFO]: Changed the block at 8, 63, 48
-[18:20:55] [Server thread/INFO]: Changed the block at 7, 63, 45
-[18:20:55] [Server thread/INFO]: Changed the block at 11, 63, 45
-[18:20:55] [Server thread/INFO]: Changed the block at 9, 63, 44
-[18:20:55] [Server thread/INFO]: Changed the block at 9, 63, 48
-[18:20:55] [Server thread/INFO]: Changed the block at 7, 63, 46
-[18:20:55] [Server thread/INFO]: Changed the block at 11, 63, 46
-[18:20:55] [Server thread/INFO]: Changed the block at 10, 63, 44
-[18:20:55] [Server thread/INFO]: Changed the block at 10, 63, 48
-[18:20:55] [Server thread/INFO]: Changed the block at 7, 63, 47
-[18:20:55] [Server thread/INFO]: Changed the block at 11, 63, 47
-[18:20:55] [Server thread/INFO]: Successfully filled 9 block(s)
-[18:20:55] [Server thread/INFO]: Teleported Player388 to 0.000000, 63.000000, 39.000000
-[18:21:24] [Render thread/INFO]: Destroying pipeline minecraft:overworld
-[18:21:24] [Render thread/INFO]: Profile: MEDIUM (+0 options changed by user)
-[18:21:24] [Render thread/INFO]: Using shaderpack: Yoiyami.zip
-[18:21:24] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
-[18:21:25] [Render thread/INFO]: Stopping worker threads
-[18:21:25] [Render thread/INFO]: Started 1 worker threads
-[18:21:32] [Test thread/INFO]: [STDOUT]: [yoiyami] t08_portals_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 242 ms per tick
-[18:21:32] [Server thread/INFO]: Teleported Player388 to 9.500000, 65.880000, 41.000000
-[18:21:35] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 83564ms or 1671 ticks behind
-[18:21:36] [Test thread/INFO]: [STDOUT]: [yoiyami] t08b_end_portal: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 286 ms per tick
-[18:21:36] [Server thread/INFO]: Teleported Player388 to 0.000000, 63.000000, 39.000000
-[18:21:38] [Server thread/INFO]: Set the time to 4000
-[18:21:42] [Test thread/INFO]: [STDOUT]: [yoiyami] t09_portals_day: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 251 ms per tick
-[18:21:42] [Server thread/INFO]: Set the time to 16500
-[18:21:42] [Server thread/INFO]: Set Player388's game mode to Creative Mode
-[18:21:42] [Server thread/INFO]: Teleported Player388 to -9.000000, 63.000000, -9.000000
-[18:21:44] [Server thread/INFO]: Replaced a slot on Player388 with [Torch]
-[18:21:44] [Server thread/INFO]: Replaced a slot on Player388 with [Air]
-[18:21:47] [Render thread/INFO]: Destroying pipeline minecraft:overworld
-[18:21:47] [Render thread/INFO]: Profile: MEDIUM (+0 options changed by user)
-[18:21:47] [Render thread/INFO]: Using shaderpack: Yoiyami.zip
-[18:21:47] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
-[18:21:48] [Render thread/INFO]: Stopping worker threads
-[18:21:48] [Render thread/INFO]: Started 1 worker threads
-[18:21:55] [Test thread/INFO]: [STDOUT]: [yoiyami] t10_hand_torch_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 267 ms per tick
-[18:21:55] [Server thread/INFO]: Replaced a slot on Player388 with [Diamond Sword]
-[18:21:55] [Server thread/INFO]: Replaced a slot on Player388 with [Shield]
-[18:21:59] [Server thread/INFO]: Set the time to 3000
-[18:22:03] [Test thread/INFO]: [STDOUT]: [yoiyami] t11_hand_sword_day: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 279 ms per tick
-[18:22:03] [Server thread/INFO]: Replaced a slot on Player388 with [Map]
-[18:22:03] [Server thread/INFO]: Replaced a slot on Player388 with [Red Stained Glass]
-[18:22:04] [Render thread/INFO]: Loaded 3 advancements
-[18:22:11] [Test thread/INFO]: [STDOUT]: [yoiyami] t12_hand_map_glass: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 276 ms per tick
-[18:22:11] [Server thread/INFO]: Replaced a slot on Player388 with [Lantern]
-[18:22:11] [Server thread/INFO]: Replaced a slot on Player388 with [Soul Torch]
-[18:22:11] [Render thread/INFO]: Loaded 4 advancements
-[18:22:14] [Server thread/INFO]: Set the time to 16500
-[18:22:15] [Server thread/INFO]: Teleported Player388 to 5.000000, 63.000000, -5.000000
-[18:22:21] [Test thread/INFO]: [STDOUT]: [yoiyami] t13_hand_two_lamps: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 290 ms per tick
-[18:22:21] [Server thread/INFO]: Replaced a slot on Player388 with [Diamond Sword]
-[18:22:21] [Server thread/INFO]: Replaced a slot on Player388 with [Torch]
-[18:22:24] [Server thread/INFO]: Player388 has made the advancement [Suit Up]
-[18:22:24] [Server thread/INFO]: Replaced a slot on Player388 with [Iron Chestplate]
-[18:22:24] [Server thread/INFO]: Replaced a slot on Player388 with [Golden Helmet]
-[18:22:25] [Render thread/INFO]: [System] [CHAT] Player388 has made the advancement [Suit Up]
-[18:22:25] [Render thread/INFO]: Loaded 14 advancements
-[18:22:29] [Test thread/INFO]: [STDOUT]: [yoiyami] t14_third_person_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 301 ms per tick
-[18:22:29] [Server thread/INFO]: Set the time to 2500
-[18:22:33] [Test thread/INFO]: [STDOUT]: [yoiyami] t15_third_person_day: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 279 ms per tick
-[18:22:33] [Server thread/INFO]: Successfully filled 5625 block(s)
-[18:22:33] [Server thread/INFO]: Successfully filled 4232 block(s)
-[18:22:33] [Server thread/INFO]: No blocks were filled
-[18:22:33] [Server thread/INFO]: Changed the block at -8, 55, -36
-[18:22:33] [Server thread/INFO]: Changed the block at -1, 55, -31
-[18:22:33] [Server thread/INFO]: Changed the block at 6, 55, -26
-[18:22:33] [Server thread/INFO]: Changed the block at -4, 55, -21
-[18:22:33] [Server thread/INFO]: Changed the block at 3, 55, -33
-[18:22:33] [Server thread/INFO]: Changed the block at -7, 55, -28
-[18:22:33] [Server thread/INFO]: Changed the block at 0, 55, -23
-[18:22:33] [Server thread/INFO]: Changed the block at 7, 55, -35
-[18:22:33] [Server thread/INFO]: Changed the block at -3, 55, -30
-[18:22:33] [Server thread/INFO]: Changed the block at 4, 55, -25
-[18:22:33] [Server thread/INFO]: Changed the block at -6, 55, -20
-[18:22:33] [Server thread/INFO]: Changed the block at 1, 55, -32
-[18:22:33] [Server thread/INFO]: Changed the block at 4, 56, -30
-[18:22:33] [Server thread/INFO]: Changed the block at -3, 62, -20
-[18:22:33] [Server thread/INFO]: Changed the block at -3, 63, -20
-[18:22:33] [Server thread/INFO]: Changed the block at -2, 63, -21
-[18:22:33] [Server thread/INFO]: Replaced a slot on Player388 with [Air]
-[18:22:33] [Server thread/INFO]: Replaced a slot on Player388 with [Air]
-[18:22:37] [Server thread/INFO]: Summoned new Oak Boat
-[18:22:37] [Server thread/INFO]: Summoned new Cod
-[18:22:37] [Server thread/INFO]: Summoned new Dolphin
-[18:22:43] [Server thread/INFO]: Teleported Player388 to -1.000000, 63.000000, -14.500000
-[18:22:45] [Render thread/INFO]: Destroying pipeline minecraft:overworld
-[18:22:45] [Render thread/INFO]: Profile: MEDIUM (+0 options changed by user)
-[18:22:45] [Render thread/INFO]: Using shaderpack: Yoiyami.zip
-[18:22:45] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
-[18:22:46] [Render thread/INFO]: Stopping worker threads
-[18:22:46] [Render thread/INFO]: Started 1 worker threads
-[18:22:52] [Test thread/INFO]: [STDOUT]: [yoiyami] t16_water_boat: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 221 ms per tick
-[18:22:52] [Server thread/INFO]: Set Player388's game mode to Spectator Mode
-[18:22:52] [Server thread/INFO]: Teleported Player388 to -6.000000, 57.380000, -20.000000
-[18:22:57] [Test thread/INFO]: [STDOUT]: [yoiyami] t17_under_water: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 290 ms per tick
-[18:22:57] [Server thread/INFO]: Teleported Player388 to 0.000000, 55.380000, -34.000000
-[18:23:01] [Test thread/INFO]: [STDOUT]: [yoiyami] t18_under_water_up: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 261 ms per tick
-[18:23:01] [Server thread/INFO]: Set the time to 15000
-[18:23:02] [Server thread/INFO]: Teleported Player388 to -6.000000, 57.380000, -20.000000
-[18:23:04] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 74741ms or 1494 ticks behind
-[18:23:08] [Test thread/INFO]: [STDOUT]: [yoiyami] t19_under_water_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 307 ms per tick
-[18:23:08] [Server thread/INFO]: Teleported Leather to -4.178368, -140.000000, 28.426462
-[18:23:08] [Server thread/INFO]: Teleported Raw Beef to -3.806849, -140.000000, 25.603044
-[18:23:08] [Server thread/INFO]: Teleported Raw Mutton to -6.924893, -140.000000, 25.389706
-[18:23:08] [Server thread/INFO]: Teleported Red Wool to -7.867232, -140.000000, 26.602915
-[18:23:08] [Server thread/INFO]: Teleported Raw Porkchop to -3.656938, -140.000000, 24.308582
-[18:23:08] [Server thread/INFO]: Teleported Iron Ingot to 3.275224, -140.000000, 23.703177
-[18:23:08] [Server thread/INFO]: Teleported Rotten Flesh to -6.691019, -140.000000, 32.391230
-[18:23:08] [Server thread/INFO]: Teleported Arrow to -0.838877, -140.000000, 31.320752
-[18:23:08] [Server thread/INFO]: Teleported Gunpowder to 0.399996, -140.000000, 27.546742
-[18:23:08] [Server thread/INFO]: Teleported Ender Pearl to -1.314627, -140.000000, 29.765081
-[18:23:08] [Server thread/INFO]: Teleported String to 4.613986, -140.000000, 28.658206
-[18:23:08] [Server thread/INFO]: Teleported Glow Ink Sac to 10.456980, -140.000000, 26.283628
-[18:23:08] [Server thread/INFO]: Teleported Glow Item Frame to -5.500000, -15.500000, 30.968750
-[18:23:08] [Server thread/INFO]: Teleported Diamond Sword to 2.500000, -17.000000, 23.500000
-[18:23:08] [Server thread/INFO]: Teleported Lantern to -1.500000, -17.000000, 23.500000
-[18:23:08] [Server thread/INFO]: Teleported Slime to 7.010000, -96.500000, 25.210000
-[18:23:08] [Server thread/INFO]: Teleported Slime to 7.790000, -96.500000, 25.210000
-[18:23:08] [Server thread/INFO]: Teleported Slime to 7.010000, -96.500000, 25.990000
-[18:23:08] [Server thread/INFO]: Teleported Slime to 7.790000, -96.500000, 25.990000
-[18:23:08] [Server thread/INFO]: Teleported Lily Pad to -1.629497, -17.412487, -17.540815
-[18:23:08] [Server thread/INFO]: Teleported Oak Boat to 1.500000, -17.476736, -21.500000
-[18:23:08] [Server thread/INFO]: Teleported Cod to 3.000000, -17.000000, -26.000000
-[18:23:08] [Server thread/INFO]: Teleported Dolphin to -4.000000, -17.000000, -27.000000
-[18:23:08] [Server thread/INFO]: Killed 23 entities
-[18:23:09] [Server thread/INFO]: Set the time to 16500
-[18:23:10] [Server thread/INFO]: Set Player388's game mode to Creative Mode
-[18:23:10] [Server thread/INFO]: Teleported Player388 to -9.000000, 63.000000, -9.000000
-[18:23:11] [Server thread/INFO]: Applied effect Night Vision to Player388
-[18:23:21] [Test thread/INFO]: [STDOUT]: [yoiyami] t20_night_vision: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 282 ms per tick
-[18:23:21] [Server thread/INFO]: Removed every effect from Player388
-[18:23:28] [Server thread/INFO]: Applied effect Blindness to Player388
-[18:23:37] [Test thread/INFO]: [STDOUT]: [yoiyami] t21_blindness: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 282 ms per tick
-[18:23:37] [Server thread/INFO]: Removed every effect from Player388
-[18:23:44] [Server thread/INFO]: Applied effect Darkness to Player388
-[18:23:54] [Test thread/INFO]: [STDOUT]: [yoiyami] t22_darkness: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 280 ms per tick
-[18:23:54] [Server thread/INFO]: Removed every effect from Player388
-[18:24:01] [Server thread/INFO]: Set the time to 3000
-[18:24:02] [Server thread/INFO]: Changed the block at -9, 63, -9
-[18:24:02] [Server thread/INFO]: Changed the block at -9, 64, -9
-[18:24:02] [Server thread/INFO]: Set Player388's game mode to Spectator Mode
-[18:24:02] [Server thread/INFO]: Teleported Player388 to -8.500000, 63.000000, -8.500000
-[18:24:06] [Test thread/INFO]: [STDOUT]: [yoiyami] t23_powder_snow: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 242 ms per tick
-[18:24:06] [Server thread/INFO]: Changed the block at -9, 63, -9
-[18:24:06] [Server thread/INFO]: Changed the block at -9, 64, -9
-[18:24:09] [Test thread/INFO]: [STDOUT]: [yoiyami] t24_in_lava: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 268 ms per tick
-[18:24:09] [Server thread/INFO]: Changed the block at -9, 63, -9
-[18:24:09] [Server thread/INFO]: Changed the block at -9, 64, -9
-[18:24:09] [Server thread/INFO]: Set Player388's game mode to Creative Mode
-[18:24:09] [Server thread/INFO]: Teleported Player388 to -9.000000, 63.000000, -9.000000
-[18:24:10] [Server thread/INFO]: Displaying particle minecraft:explosion
-[18:24:10] [Server thread/INFO]: Displaying particle minecraft:witch
-[18:24:10] [Server thread/INFO]: Displaying particle minecraft:campfire_signal_smoke
-[18:24:10] [Server thread/INFO]: Displaying particle minecraft:end_rod
-[18:24:10] [Server thread/INFO]: Displaying particle minecraft:flame
-[18:24:11] [Server thread/INFO]: Displaying particle minecraft:explosion
-[18:24:11] [Server thread/INFO]: Displaying particle minecraft:witch
-[18:24:11] [Server thread/INFO]: Displaying particle minecraft:campfire_signal_smoke
-[18:24:11] [Server thread/INFO]: Displaying particle minecraft:end_rod
-[18:24:11] [Server thread/INFO]: Displaying particle minecraft:flame
-[18:24:13] [Test thread/INFO]: [STDOUT]: [yoiyami] t25_particles_day: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 275 ms per tick
-[18:24:13] [Server thread/INFO]: Set the time to 16500
-[18:24:31] [Server thread/INFO]: Displaying particle minecraft:witch
-[18:24:31] [Server thread/INFO]: Displaying particle minecraft:campfire_signal_smoke
-[18:24:31] [Server thread/INFO]: Displaying particle minecraft:end_rod
-[18:24:31] [Server thread/INFO]: Displaying particle minecraft:flame
-[18:24:32] [Server thread/INFO]: Displaying particle minecraft:witch
-[18:24:32] [Server thread/INFO]: Displaying particle minecraft:campfire_signal_smoke
-[18:24:32] [Server thread/INFO]: Displaying particle minecraft:end_rod
-[18:24:32] [Server thread/INFO]: Displaying particle minecraft:flame
-[18:24:33] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 73698ms or 1473 ticks behind
-[18:24:34] [Test thread/INFO]: [STDOUT]: [yoiyami] t26_particles_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 299 ms per tick
-[18:24:34] [Server thread/INFO]: Set the weather to rain & thunder
-[18:24:41] [Server thread/INFO]: Summoned new Lightning Bolt
-[18:24:43] [Test thread/INFO]: [STDOUT]: [yoiyami] t27_lightning: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 310 ms per tick
-[18:24:43] [Server thread/INFO]: Set the weather to clear
-[18:24:44] [Server thread/INFO]: Set the time to 3000
-[18:24:45] [Server thread/INFO]: Teleported Player388 to -3.000000, 63.000000, -6.000000
-[18:24:53] [Test thread/INFO]: [STDOUT]: [yoiyami] t28_block_outline: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 310 ms per tick
-[18:24:54] [Server thread/INFO]: Saving and pausing game...
-[18:24:54] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
-[18:24:54] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
-[18:24:54] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
-[18:24:58] [Test thread/INFO]: [STDOUT]: [yoiyami] t29_menu: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 361 ms per tick
-[18:24:58] [Server thread/INFO]: Set Player388's game mode to Spectator Mode
-[18:24:58] [Server thread/INFO]: Player388 lost connection: Disconnected
-[18:24:58] [Server thread/INFO]: Player388 left the game
-[18:24:58] [Server thread/INFO]: Stopping singleplayer server as player logged out
-[18:24:58] [Server thread/INFO]: Stopping server
-[18:24:58] [Server thread/INFO]: Saving players
-[18:24:58] [Server thread/INFO]: Saving worlds
-[18:24:58] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
-[18:24:58] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
-[18:24:58] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
-[18:24:58] [Server thread/INFO]: ThreadedAnvilChunkStorage (New World): All chunks are saved
-[18:24:58] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[18:24:58] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[18:24:58] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
-[18:24:59] [Render thread/INFO]: Stopping worker threads
-[18:24:59] [Render thread/ERROR]: ########## GL ERROR ##########
-[18:24:59] [Render thread/ERROR]: @ Render
-[18:24:59] [Render thread/ERROR]: 65547: X11: Standard cursor shape unavailable
-[18:24:59] [Render thread/INFO]: Stopping!
+[18:49:36] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[18:49:36] [Test thread/INFO]: [STDOUT]: [yoiyami] t03_mobs_glowing: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 316 ms per tick
+[18:49:36] [Server thread/INFO]: Teleported Raw Beef to -8.039193, -140.000000, 26.609976
+[18:49:36] [Server thread/INFO]: Teleported Raw Mutton to -4.665324, -140.000000, 27.420299
+[18:49:36] [Server thread/INFO]: Teleported Red Wool to -4.379673, -140.000000, 22.140280
+[18:49:36] [Server thread/INFO]: Teleported Raw Porkchop to -1.055448, -140.000000, 22.627487
+[18:49:36] [Server thread/INFO]: Teleported Iron Ingot to 2.122539, -140.000000, 26.452406
+[18:49:36] [Server thread/INFO]: Teleported Leather to 0.864954, -140.000000, 28.728846
+[18:49:36] [Server thread/INFO]: Teleported Rotten Flesh to -3.969021, -140.000000, 28.797231
+[18:49:36] [Server thread/INFO]: Teleported Arrow to -6.250227, -140.000000, 30.795189
+[18:49:36] [Server thread/INFO]: Teleported Bone to -2.829589, -140.000000, 31.307208
+[18:49:36] [Server thread/INFO]: Teleported Gunpowder to -4.142644, -140.000000, 27.532502
+[18:49:36] [Server thread/INFO]: Teleported Ender Pearl to -1.033723, -140.000000, 32.418382
+[18:49:36] [Server thread/INFO]: Teleported Glow Ink Sac to 7.289067, -140.000000, 31.488081
+[18:49:36] [Server thread/INFO]: Teleported Cow to -7.000000, -17.000000, 26.000000
+[18:49:36] [Server thread/INFO]: Teleported Sheep to -5.000000, -17.000000, 25.000000
+[18:49:36] [Server thread/INFO]: Teleported Pig to -3.000000, -17.000000, 26.000000
+[18:49:36] [Server thread/INFO]: Teleported Librarian to -1.000000, -17.000000, 25.000000
+[18:49:36] [Server thread/INFO]: Teleported Iron Golem to 1.400000, -17.000000, 26.400000
+[18:49:36] [Server thread/INFO]: Teleported Horse to 4.000000, -17.000000, 26.000000
+[18:49:36] [Server thread/INFO]: Teleported Wolf to 5.600000, -17.000000, 24.600000
+[18:49:36] [Server thread/INFO]: Teleported Slime to 7.400000, -17.000000, 25.600000
+[18:49:36] [Server thread/INFO]: Teleported Zombie to -6.000000, -17.000000, 29.000000
+[18:49:36] [Server thread/INFO]: Teleported Skeleton to -4.000000, -17.000000, 29.000000
+[18:49:36] [Server thread/INFO]: Teleported Creeper to -2.000000, -17.000000, 29.000000
+[18:49:36] [Server thread/INFO]: Teleported Enderman to 0.000000, -17.000000, 30.000000
+[18:49:36] [Server thread/INFO]: Teleported Spider to 3.000000, -17.000000, 29.500000
+[18:49:36] [Server thread/INFO]: Teleported Blaze to 5.400000, -17.000000, 29.000000
+[18:49:36] [Server thread/INFO]: Teleported Allay to 7.000000, -17.000000, 29.000000
+[18:49:36] [Server thread/INFO]: Teleported Glow Squid to 9.000000, -17.000000, 28.000000
+[18:49:36] [Server thread/INFO]: Teleported Armor Stand to -8.500000, -17.000000, 26.500000
+[18:49:36] [Server thread/INFO]: Teleported Slime to 7.010000, -96.500000, 25.210000
+[18:49:36] [Server thread/INFO]: Teleported Slime to 7.790000, -96.500000, 25.210000
+[18:49:36] [Server thread/INFO]: Teleported Slime to 7.010000, -96.500000, 25.990000
+[18:49:36] [Server thread/INFO]: Teleported Slime to 7.790000, -96.500000, 25.990000
+[18:49:36] [Server thread/INFO]: Villager class_1646['Librarian'/62, l='ServerLevel[New World]', x=-1.00, y=-17.00, z=25.00] died, message: 'Librarian was killed'
+[18:49:36] [Server thread/INFO]: Killed 33 entities
+[18:49:37] [Render thread/INFO]: Villager class_1646['Librarian'/62, l='ClientLevel', x=-1.00, y=63.00, z=25.00] died, message: 'Librarian died'
+[18:49:37] [Server thread/INFO]: No blocks were filled
+[18:49:37] [Server thread/INFO]: Changed the block at -10, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at -9, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at -8, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at -7, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at -6, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at -5, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at -4, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at -3, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at -2, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at -1, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at 0, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at 1, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at 2, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at 3, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at 4, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at 5, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at 6, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at 7, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at 8, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at 9, 63, 25
+[18:49:37] [Server thread/INFO]: Changed the block at -10, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at -9, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at -8, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at -7, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at -6, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at -5, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at -4, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at -3, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at -2, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at -1, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at 0, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at 1, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at 2, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at 3, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at 4, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at 5, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at 6, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at 7, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at 8, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at 9, 63, 28
+[18:49:37] [Server thread/INFO]: Changed the block at -10, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at -9, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at -8, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at -7, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at -6, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at -5, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at -4, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at -3, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at -2, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at -1, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at 0, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at 1, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at 2, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at 3, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at 4, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at 5, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at 6, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at 7, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at 8, 64, 31
+[18:49:37] [Server thread/INFO]: Changed the block at 9, 64, 31
+[18:49:37] [Server thread/ERROR]: Block-attached entity at invalid position: null
+[18:49:37] [Server thread/INFO]: Summoned new Glow Item Frame
+[18:49:37] [Server thread/INFO]: Summoned new Diamond Sword
+[18:49:37] [Server thread/INFO]: Summoned new Lantern
+[18:49:37] [Server thread/INFO]: Set the time to 3000
+[18:49:38] [Server thread/INFO]: Teleported Player680 to -4.500000, 63.000000, 20.500000
+[18:49:43] [Render thread/INFO]: Destroying pipeline minecraft:overworld
+[18:49:43] [Render thread/INFO]: Profile: MEDIUM (+0 options changed by user)
+[18:49:43] [Render thread/INFO]: Using shaderpack: Yoiyami.zip
+[18:49:43] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
+[18:49:44] [Render thread/INFO]: Stopping worker threads
+[18:49:44] [Render thread/INFO]: Started 1 worker threads
+[18:49:54] [Test thread/INFO]: [STDOUT]: [yoiyami] t04_blocks_left: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 362 ms per tick
+[18:49:54] [Server thread/INFO]: Teleported Player680 to 5.000000, 63.000000, 20.500000
+[18:50:00] [Test thread/INFO]: [STDOUT]: [yoiyami] t05_blocks_right: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 341 ms per tick
+[18:50:00] [Server thread/INFO]: Set the time to 15000
+[18:50:01] [Server thread/INFO]: Teleported Player680 to -4.500000, 63.000000, 20.500000
+[18:50:08] [Test thread/INFO]: [STDOUT]: [yoiyami] t06_blocks_left_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 359 ms per tick
+[18:50:08] [Server thread/INFO]: Teleported Player680 to 5.000000, 63.000000, 20.500000
+[18:50:15] [Test thread/INFO]: [STDOUT]: [yoiyami] t07_blocks_right_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 358 ms per tick
+[18:50:15] [Server thread/INFO]: No blocks were filled
+[18:50:15] [Server thread/INFO]: Successfully filled 20 block(s)
+[18:50:15] [Server thread/INFO]: Successfully filled 6 block(s)
+[18:50:15] [Server thread/INFO]: Successfully filled 9 block(s)
+[18:50:15] [Server thread/INFO]: Changed the block at 3, 62, 47
+[18:50:15] [Server thread/INFO]: Could not set the block
+[18:50:15] [Server thread/INFO]: Changed the block at 8, 63, 44
+[18:50:15] [Server thread/INFO]: Changed the block at 8, 63, 48
+[18:50:15] [Server thread/INFO]: Changed the block at 7, 63, 45
+[18:50:15] [Server thread/INFO]: Changed the block at 11, 63, 45
+[18:50:15] [Server thread/INFO]: Changed the block at 9, 63, 44
+[18:50:15] [Server thread/INFO]: Changed the block at 9, 63, 48
+[18:50:15] [Server thread/INFO]: Changed the block at 7, 63, 46
+[18:50:15] [Server thread/INFO]: Changed the block at 11, 63, 46
+[18:50:15] [Server thread/INFO]: Changed the block at 10, 63, 44
+[18:50:15] [Server thread/INFO]: Changed the block at 10, 63, 48
+[18:50:15] [Server thread/INFO]: Changed the block at 7, 63, 47
+[18:50:15] [Server thread/INFO]: Changed the block at 11, 63, 47
+[18:50:15] [Server thread/INFO]: Successfully filled 9 block(s)
+[18:50:15] [Server thread/INFO]: Teleported Player680 to 0.000000, 63.000000, 39.000000
+[18:50:51] [Render thread/INFO]: Destroying pipeline minecraft:overworld
+[18:50:51] [Render thread/INFO]: Profile: MEDIUM (+0 options changed by user)
+[18:50:51] [Render thread/INFO]: Using shaderpack: Yoiyami.zip
+[18:50:51] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
+[18:50:52] [Render thread/INFO]: Stopping worker threads
+[18:50:52] [Render thread/INFO]: Started 1 worker threads
+[18:51:00] [Test thread/INFO]: [STDOUT]: [yoiyami] t08_portals_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 298 ms per tick
+[18:51:00] [Server thread/INFO]: Teleported Player680 to 9.500000, 65.880000, 41.000000
+[18:51:04] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 107423ms or 2148 ticks behind
+[18:51:06] [Test thread/INFO]: [STDOUT]: [yoiyami] t08b_end_portal: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 357 ms per tick
+[18:51:06] [Server thread/INFO]: Teleported Player680 to 0.000000, 63.000000, 39.000000
+[18:51:08] [Server thread/INFO]: Set the time to 4000
+[18:51:12] [Test thread/INFO]: [STDOUT]: [yoiyami] t09_portals_day: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 309 ms per tick
+[18:51:12] [Server thread/INFO]: Set the time to 16500
+[18:51:13] [Server thread/INFO]: Set Player680's game mode to Creative Mode
+[18:51:13] [Server thread/INFO]: Teleported Player680 to -9.000000, 63.000000, -9.000000
+[18:51:15] [Server thread/INFO]: Replaced a slot on Player680 with [Torch]
+[18:51:15] [Server thread/INFO]: Replaced a slot on Player680 with [Air]
+[18:51:19] [Render thread/INFO]: Destroying pipeline minecraft:overworld
+[18:51:19] [Render thread/INFO]: Profile: MEDIUM (+0 options changed by user)
+[18:51:20] [Render thread/INFO]: Using shaderpack: Yoiyami.zip
+[18:51:20] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
+[18:51:20] [Render thread/INFO]: Stopping worker threads
+[18:51:20] [Render thread/INFO]: Started 1 worker threads
+[18:51:29] [Test thread/INFO]: [STDOUT]: [yoiyami] t10_hand_torch_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 322 ms per tick
+[18:51:29] [Server thread/INFO]: Replaced a slot on Player680 with [Diamond Sword]
+[18:51:29] [Server thread/INFO]: Replaced a slot on Player680 with [Shield]
+[18:51:33] [Server thread/INFO]: Set the time to 3000
+[18:51:39] [Test thread/INFO]: [STDOUT]: [yoiyami] t11_hand_sword_day: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 325 ms per tick
+[18:51:39] [Server thread/INFO]: Replaced a slot on Player680 with [Map]
+[18:51:39] [Server thread/INFO]: Replaced a slot on Player680 with [Red Stained Glass]
+[18:51:39] [Render thread/INFO]: Loaded 3 advancements
+[18:51:48] [Test thread/INFO]: [STDOUT]: [yoiyami] t12_hand_map_glass: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 342 ms per tick
+[18:51:48] [Server thread/INFO]: Replaced a slot on Player680 with [Lantern]
+[18:51:48] [Server thread/INFO]: Replaced a slot on Player680 with [Soul Torch]
+[18:51:49] [Render thread/INFO]: Loaded 4 advancements
+[18:51:52] [Server thread/INFO]: Set the time to 16500
+[18:51:53] [Server thread/INFO]: Teleported Player680 to 5.000000, 63.000000, -5.000000
+[18:52:00] [Test thread/INFO]: [STDOUT]: [yoiyami] t13_hand_two_lamps: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 357 ms per tick
+[18:52:00] [Server thread/INFO]: Replaced a slot on Player680 with [Diamond Sword]
+[18:52:00] [Server thread/INFO]: Replaced a slot on Player680 with [Torch]
+[18:52:05] [Server thread/INFO]: Player680 has made the advancement [Suit Up]
+[18:52:05] [Server thread/INFO]: Replaced a slot on Player680 with [Iron Chestplate]
+[18:52:05] [Server thread/INFO]: Replaced a slot on Player680 with [Golden Helmet]
+[18:52:05] [Render thread/INFO]: [System] [CHAT] Player680 has made the advancement [Suit Up]
+[18:52:05] [Render thread/INFO]: Loaded 14 advancements
+[18:52:10] [Test thread/INFO]: [STDOUT]: [yoiyami] t14_third_person_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 358 ms per tick
+[18:52:10] [Server thread/INFO]: Set the time to 2500
+[18:52:15] [Test thread/INFO]: [STDOUT]: [yoiyami] t15_third_person_day: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 345 ms per tick
+[18:52:15] [Server thread/INFO]: Successfully filled 5625 block(s)
+[18:52:16] [Server thread/INFO]: Successfully filled 4232 block(s)
+[18:52:16] [Server thread/INFO]: No blocks were filled
+[18:52:16] [Server thread/INFO]: Changed the block at -8, 55, -36
+[18:52:16] [Server thread/INFO]: Changed the block at -1, 55, -31
+[18:52:16] [Server thread/INFO]: Changed the block at 6, 55, -26
+[18:52:16] [Server thread/INFO]: Changed the block at -4, 55, -21
+[18:52:16] [Server thread/INFO]: Changed the block at 3, 55, -33
+[18:52:16] [Server thread/INFO]: Changed the block at -7, 55, -28
+[18:52:16] [Server thread/INFO]: Changed the block at 0, 55, -23
+[18:52:16] [Server thread/INFO]: Changed the block at 7, 55, -35
+[18:52:16] [Server thread/INFO]: Changed the block at -3, 55, -30
+[18:52:16] [Server thread/INFO]: Changed the block at 4, 55, -25
+[18:52:16] [Server thread/INFO]: Changed the block at -6, 55, -20
+[18:52:16] [Server thread/INFO]: Changed the block at 1, 55, -32
+[18:52:16] [Server thread/INFO]: Changed the block at 4, 56, -30
+[18:52:16] [Server thread/INFO]: Changed the block at -3, 62, -20
+[18:52:16] [Server thread/INFO]: Changed the block at -3, 63, -20
+[18:52:16] [Server thread/INFO]: Changed the block at -2, 63, -21
+[18:52:16] [Server thread/INFO]: Replaced a slot on Player680 with [Air]
+[18:52:16] [Server thread/INFO]: Replaced a slot on Player680 with [Air]
+[18:52:20] [Server thread/INFO]: Summoned new Oak Boat
+[18:52:20] [Server thread/INFO]: Summoned new Cod
+[18:52:20] [Server thread/INFO]: Summoned new Dolphin
+[18:52:28] [Server thread/INFO]: Set Player680's game mode to Spectator Mode
+[18:52:28] [Server thread/INFO]: Teleported Player680 to -1.000000, 63.000000, -14.500000
+[18:52:30] [Render thread/INFO]: Destroying pipeline minecraft:overworld
+[18:52:30] [Render thread/INFO]: Profile: MEDIUM (+0 options changed by user)
+[18:52:31] [Render thread/INFO]: Using shaderpack: Yoiyami.zip
+[18:52:31] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
+[18:52:31] [Render thread/INFO]: Stopping worker threads
+[18:52:31] [Render thread/INFO]: Started 1 worker threads
+[18:52:41] [Test thread/INFO]: [STDOUT]: [yoiyami] t16_water_boat: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 348 ms per tick
+[18:52:41] [Server thread/INFO]: Teleported Player680 to -6.000000, 57.380000, -20.000000
+[18:52:48] [Test thread/INFO]: [STDOUT]: [yoiyami] t17_under_water: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 364 ms per tick
+[18:52:48] [Server thread/INFO]: Teleported Player680 to 0.000000, 55.380000, -34.000000
+[18:52:53] [Test thread/INFO]: [STDOUT]: [yoiyami] t18_under_water_up: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 326 ms per tick
+[18:52:53] [Server thread/INFO]: Set the time to 15000
+[18:52:54] [Server thread/INFO]: Teleported Player680 to -6.000000, 57.380000, -20.000000
+[18:52:57] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 97705ms or 1954 ticks behind
+[18:53:02] [Test thread/INFO]: [STDOUT]: [yoiyami] t19_under_water_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 394 ms per tick
+[18:53:02] [Server thread/INFO]: Teleported Leather to -9.290476, -140.000000, 23.129246
+[18:53:02] [Server thread/INFO]: Teleported Raw Beef to -10.536353, -140.000000, 25.532066
+[18:53:02] [Server thread/INFO]: Teleported Raw Mutton to -5.700071, -140.000000, 24.676727
+[18:53:02] [Server thread/INFO]: Teleported Red Wool to -8.168337, -140.000000, 22.967573
+[18:53:02] [Server thread/INFO]: Teleported Raw Porkchop to -2.367149, -140.000000, 27.013843
+[18:53:02] [Server thread/INFO]: Teleported Iron Ingot to 4.813326, -140.000000, 26.723809
+[18:53:02] [Server thread/INFO]: Teleported Rotten Flesh to -7.819331, -140.000000, 31.109186
+[18:53:02] [Server thread/INFO]: Teleported Arrow to -1.298953, -140.000000, 28.690092
+[18:53:02] [Server thread/INFO]: Teleported Gunpowder to -3.704190, -140.000000, 26.279586
+[18:53:02] [Server thread/INFO]: Teleported Ender Pearl to 2.662990, -140.000000, 29.884558
+[18:53:02] [Server thread/INFO]: Teleported String to 0.813804, -140.000000, 29.371261
+[18:53:02] [Server thread/INFO]: Teleported Glow Ink Sac to 12.040854, -140.000000, 26.886144
+[18:53:02] [Server thread/INFO]: Teleported Glow Item Frame to -5.500000, -15.500000, 30.968750
+[18:53:02] [Server thread/INFO]: Teleported Diamond Sword to 2.500000, -17.000000, 23.500000
+[18:53:02] [Server thread/INFO]: Teleported Lantern to -1.500000, -17.000000, 23.500000
+[18:53:02] [Server thread/INFO]: Teleported Slime to 7.010000, -96.500000, 25.210000
+[18:53:02] [Server thread/INFO]: Teleported Slime to 7.790000, -96.500000, 25.210000
+[18:53:02] [Server thread/INFO]: Teleported Slime to 7.010000, -96.500000, 25.990000
+[18:53:02] [Server thread/INFO]: Teleported Lily Pad to -0.592984, -17.443416, -17.439651
+[18:53:02] [Server thread/INFO]: Teleported Oak Boat to 1.500000, -17.476736, -21.500000
+[18:53:02] [Server thread/INFO]: Teleported Cod to 3.000000, -17.000000, -26.000000
+[18:53:02] [Server thread/INFO]: Teleported Dolphin to -4.000000, -17.000000, -27.000000
+[18:53:02] [Server thread/INFO]: Killed 22 entities
+[18:53:03] [Server thread/INFO]: Set the time to 16500
+[18:53:03] [Server thread/INFO]: Set Player680's game mode to Creative Mode
+[18:53:03] [Server thread/INFO]: Teleported Player680 to -9.000000, 63.000000, -9.000000
+[18:53:06] [Server thread/INFO]: Applied effect Night Vision to Player680
+[18:53:18] [Test thread/INFO]: [STDOUT]: [yoiyami] t20_night_vision: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 367 ms per tick
+[18:53:18] [Server thread/INFO]: Removed every effect from Player680
+[18:53:27] [Server thread/INFO]: Applied effect Blindness to Player680
+[18:53:40] [Test thread/INFO]: [STDOUT]: [yoiyami] t21_blindness: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 364 ms per tick
+[18:53:40] [Server thread/INFO]: Removed every effect from Player680
+[18:53:49] [Server thread/INFO]: Applied effect Darkness to Player680
+[18:54:01] [Test thread/INFO]: [STDOUT]: [yoiyami] t22_darkness: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 361 ms per tick
+[18:54:01] [Server thread/INFO]: Removed every effect from Player680
+[18:54:11] [Server thread/INFO]: Set the time to 3000
+[18:54:11] [Server thread/INFO]: Changed the block at -9, 63, -9
+[18:54:11] [Server thread/INFO]: Changed the block at -9, 64, -9
+[18:54:11] [Server thread/INFO]: Set Player680's game mode to Spectator Mode
+[18:54:11] [Server thread/INFO]: Teleported Player680 to -8.500000, 63.000000, -8.500000
+[18:54:17] [Test thread/INFO]: [STDOUT]: [yoiyami] t23_powder_snow: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 321 ms per tick
+[18:54:17] [Server thread/INFO]: Changed the block at -9, 63, -9
+[18:54:17] [Server thread/INFO]: Changed the block at -9, 64, -9
+[18:54:20] [Test thread/INFO]: [STDOUT]: [yoiyami] t24_in_lava: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 340 ms per tick
+[18:54:20] [Server thread/INFO]: Changed the block at -9, 63, -9
+[18:54:20] [Server thread/INFO]: Changed the block at -9, 64, -9
+[18:54:20] [Server thread/INFO]: Set Player680's game mode to Creative Mode
+[18:54:20] [Server thread/INFO]: Teleported Player680 to -9.000000, 63.000000, -9.000000
+[18:54:22] [Server thread/INFO]: Displaying particle minecraft:explosion
+[18:54:22] [Server thread/INFO]: Displaying particle minecraft:witch
+[18:54:22] [Server thread/INFO]: Displaying particle minecraft:campfire_signal_smoke
+[18:54:22] [Server thread/INFO]: Displaying particle minecraft:end_rod
+[18:54:22] [Server thread/INFO]: Displaying particle minecraft:flame
+[18:54:23] [Server thread/INFO]: Displaying particle minecraft:explosion
+[18:54:23] [Server thread/INFO]: Displaying particle minecraft:witch
+[18:54:23] [Server thread/INFO]: Displaying particle minecraft:campfire_signal_smoke
+[18:54:23] [Server thread/INFO]: Displaying particle minecraft:end_rod
+[18:54:23] [Server thread/INFO]: Displaying particle minecraft:flame
+[18:54:26] [Test thread/INFO]: [STDOUT]: [yoiyami] t25_particles_day: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 355 ms per tick
+[18:54:26] [Server thread/INFO]: Set the time to 16500
+[18:54:49] [Server thread/INFO]: Displaying particle minecraft:witch
+[18:54:49] [Server thread/INFO]: Displaying particle minecraft:campfire_signal_smoke
+[18:54:49] [Server thread/INFO]: Displaying particle minecraft:end_rod
+[18:54:49] [Server thread/INFO]: Displaying particle minecraft:flame
+[18:54:50] [Server thread/INFO]: Displaying particle minecraft:witch
+[18:54:50] [Server thread/INFO]: Displaying particle minecraft:campfire_signal_smoke
+[18:54:50] [Server thread/INFO]: Displaying particle minecraft:end_rod
+[18:54:50] [Server thread/INFO]: Displaying particle minecraft:flame
+[18:54:51] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 99298ms or 1985 ticks behind
+[18:54:53] [Test thread/INFO]: [STDOUT]: [yoiyami] t26_particles_night: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 379 ms per tick
+[18:54:53] [Server thread/INFO]: Set the weather to rain & thunder
+[18:55:01] [Server thread/INFO]: Summoned new Lightning Bolt
+[18:55:03] [Test thread/INFO]: [STDOUT]: [yoiyami] t27_lightning: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 402 ms per tick
+[18:55:03] [Server thread/INFO]: Set the weather to clear
+[18:55:05] [Server thread/INFO]: Set the time to 3000
+[18:55:06] [Server thread/INFO]: Teleported Player680 to -3.000000, 63.000000, -6.000000
+[18:55:17] [Test thread/INFO]: [STDOUT]: [yoiyami] t28_block_outline: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 406 ms per tick
+[18:55:18] [Server thread/INFO]: Saving and pausing game...
+[18:55:18] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[18:55:18] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[18:55:18] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[18:55:23] [Test thread/INFO]: [STDOUT]: [yoiyami] t29_menu: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 467 ms per tick
+[18:55:23] [Server thread/INFO]: Set Player680's game mode to Spectator Mode
+[18:55:23] [Server thread/INFO]: Player680 lost connection: Disconnected
+[18:55:23] [Server thread/INFO]: Player680 left the game
+[18:55:23] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[18:55:23] [Server thread/INFO]: Stopping server
+[18:55:23] [Server thread/INFO]: Saving players
+[18:55:23] [Server thread/INFO]: Saving worlds
+[18:55:23] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[18:55:24] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[18:55:24] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[18:55:24] [Server thread/INFO]: ThreadedAnvilChunkStorage (New World): All chunks are saved
+[18:55:24] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[18:55:24] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[18:55:24] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[18:55:24] [Render thread/INFO]: Stopping worker threads
+[18:55:24] [Render thread/ERROR]: ########## GL ERROR ##########
+[18:55:24] [Render thread/ERROR]: @ Render
+[18:55:24] [Render thread/ERROR]: 65547: X11: Standard cursor shape unavailable
+[18:55:24] [Render thread/INFO]: Stopping!
 
-BUILD SUCCESSFUL in 6m 51s
+BUILD SUCCESSFUL in 8m 16s
 7 actionable tasks: 7 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
