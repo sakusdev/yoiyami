@@ -1,39 +1,39 @@
 GL llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
-overworld generated in 12 s
+overworld generated in 17 s
 chunks loaded: 473
-na01_forest at 42.5 86.6 48.5 yaw 68 score 98.1
-na01_forest: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 5 s, 854 ms per tick
-overworld generated in 1 s
+na01_forest at 42.5 86.6 48.5 yaw 90 score 97.9
+na01_forest: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 7 s, 1078 ms per tick
+overworld generated in 2 s
 chunks loaded: 477
 na02_plains at 28.5 72.6 -47.5 yaw 180 score 89.8
-na02_plains: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 513 ms per tick
+na02_plains: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 680 ms per tick
 overworld generated in 8 s
-chunks loaded: 613
+chunks loaded: 620
 na03_beach at -161.5 65.6 64.5 yaw 90 score 123.5
-na03_beach: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 529 ms per tick
-overworld generated in 20 s
-chunks loaded: 685
+na03_beach: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 675 ms per tick
+overworld generated in 25 s
+chunks loaded: 691
 na04_desert at -533.5 65.6 -465.5 yaw 225 score 58.5
-na04_desert: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 449 ms per tick
+na04_desert: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 601 ms per tick
 na05_desert at -533.5 65.6 -465.5 yaw 225 score 58.5
-na05_desert: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 485 ms per tick
+na05_desert: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 620 ms per tick
 overworld generated in 0 s
-chunks loaded: 680
-na06_swamp at 100.5 64.6 -31.5 yaw 203 score 140.8
-na06_swamp: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 437 ms per tick
-overworld generated in 4 s
-chunks loaded: 645
-na07_jungle at -229.5 76.6 -115.5 yaw 68 score 78.5
-na07_jungle: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 540 ms per tick
-overworld generated in 21 s
-chunks loaded: 717
+chunks loaded: 685
+na06_swamp at 100.5 64.6 -31.5 yaw 203 score 139.1
+na06_swamp: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 551 ms per tick
+overworld generated in 6 s
+chunks loaded: 647
+na07_jungle at -223.5 77.6 -115.5 yaw 68 score 72.6
+na07_jungle: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 626 ms per tick
+overworld generated in 26 s
+chunks loaded: 721
 na08_snowy_taiga at 920.5 64.6 926.5 yaw 45 score 85.2
-na08_snowy_taiga: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 451 ms per tick
-overworld generated in 7 s
+na08_snowy_taiga: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 609 ms per tick
+overworld generated in 8 s
 chunks loaded: 629
 na09_snowy_plains at 784.5 72.6 1008.5 yaw 90 score 101.7
-na09_snowy_plains: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 401 ms per tick
-overworld generated in 20 s
+na09_snowy_plains: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 517 ms per tick
+overworld generated in 24 s
 chunks loaded: 651
 na10_dark_forest at 932.5 77.6 164.5 yaw 113 score 85.0
-na10_dark_forest: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 475 ms per tick
+na10_dark_forest: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 619 ms per tick
