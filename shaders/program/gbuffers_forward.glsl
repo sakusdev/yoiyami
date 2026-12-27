@@ -100,6 +100,7 @@ void main() {
     float shade = 1.0, clear = 0.0, dim = 1.0;
     bool lamp = lmcoord.x > 0.985;
   #ifdef SOFT_PARTICLES
+    gl_FragDepth = gl_FragCoord.z;
     vec4 sm;
     if (smoothSprite(sm) && (!lamp || spritePx > 12.0)) {      // sparks stay sharp, the puffs of an explosion do not
         sm *= glcolor;
@@ -112,6 +113,9 @@ void main() {
             float zb = texelFetch(depthtex1, ivec2(gl_FragCoord.xy), 0).r;
             if (zb > 0.56) a *= sat((linearDepth(zb) - linearDepth(gl_FragCoord.z)) * 2.6);
             c = mix(c, vec4(mix(sm.rgb, vec3(0.80) * glcolor.rgb, 0.80), a), grey);
+            // the haze is laid over the picture by depth: where the puff is thin, keep the depth of what shows through,
+            // otherwise the far haze is missing there and the rim turns dark
+            if (zb > gl_FragCoord.z && zb > 0.56 && c.a < ignT(gl_FragCoord.xy, frameCounter) * 0.60) gl_FragDepth = zb;
             if (lamp) dim = 1.0 - 0.85 * grey;
             shade = mix(1.0, 0.78 + 0.44 * vCorner.y, grey);
         }
