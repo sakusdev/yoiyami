@@ -1,21 +1,21 @@
 GL llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
-overworld generated in 51 s
-chunks loaded: 484
+overworld generated in 41 s
+chunks loaded: 491
 np201_jagged_peaks at 512.5 163.6 1548.5 yaw 45 score 85.2
-np201_jagged_peaks: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 8 s, 3738 ms per tick
-overworld generated in 9 s
-chunks loaded: 699
+np201_jagged_peaks: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 6 s, 2951 ms per tick
+overworld generated in 6 s
+chunks loaded: 697
 np202_river at -159.5 65.6 62.5 yaw 158 score 117.5
-np202_river: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 4306 ms per tick
-overworld generated in 26 s
+np202_river: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 3395 ms per tick
+overworld generated in 21 s
 chunks loaded: 708
 np203_taiga at 422.5 64.6 460.5 yaw 0 score 89.6
-np203_taiga: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 4338 ms per tick
+np203_taiga: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 3545 ms per tick
 overworld generated in 5 s
 chunks loaded: 710
 np204_village at 72.5 80.6 42.5 yaw 270 score 140.0
-np204_village: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 5414 ms per tick
-overworld generated in 27 s
+np204_village: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 4190 ms per tick
+overworld generated in 21 s
 chunks loaded: 701
 np205_badlands at -1225.5 68.6 -479.5 yaw 158 score 99.5
-np205_badlands: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 3853 ms per tick
+np205_badlands: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 2826 ms per tick
