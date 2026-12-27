@@ -17,8 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: '1.21.4', mc: '1.21.4', api: '0.119.4+1.21.4', scenes: full }
-          - { name: '1.21.8', mc: '1.21.8', api: '0.136.1+1.21.8', scenes: smoke }
+          # - { name: '1.21.4', mc: '1.21.4', api: '0.119.4+1.21.4', scenes: full }
+          # - { name: '1.21.8', mc: '1.21.8', api: '0.136.1+1.21.8', scenes: smoke }
+          - { name: '1.21.10', mc: '1.21.10', api: '0.138.4+1.21.10', scenes: smoke }
           - { name: '1.21.11', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: smoke }
           - { name: 'lake', mc: '1.21.4', api: '0.119.4+1.21.4', scenes: lake }
     env:

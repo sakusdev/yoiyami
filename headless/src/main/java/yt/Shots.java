@@ -62,7 +62,9 @@ public class Shots implements FabricClientGameTest {
 		try (var in = new java.util.zip.GZIPInputStream(Files.newInputStream(run.resolve("../scene/lake.bin.gz")))) { v = in.readAllBytes(); }
 		String[] parts = Files.readString(run.resolve("../scene/lake.txt")).split("---\n");
 		String[] names = parts[0].trim().split("\n"), extra = parts[1].trim().split("\n");
-		cmd("tp @a 27 90 0 0 20");
+		bare();
+		cmd("tp @a 4000 120 4000 0 20");          // build out of sight, so that the client gets finished chunks
+		ctx.waitTicks(60);
 		long t0 = System.currentTimeMillis();
 		for (int part = 0; part < 17; part++) {
 			final int cz = part;
@@ -80,9 +82,12 @@ public class Shots implements FabricClientGameTest {
 			ctx.waitTicks(1);
 		}
 		for (String e : extra) { String[] q = e.split(" "); cmd("setblock " + (Integer.parseInt(q[0]) - 136) + " " + (Integer.parseInt(q[1]) + 24) + " " + (Integer.parseInt(q[2]) - 136) + " " + "minecraft:" + q[3]); }
-		bare();
 		say("lake built in " + (System.currentTimeMillis() - t0) / 1000 + " s");
-		chunks(150);
+		ctx.waitTicks(40);
+		cmd("tp @a 27 90 0 0 20");
+		ctx.waitTicks(20);
+		chunks(200);
+		ctx.waitTicks(500);
 		boolean photo = !"0".equals(System.getenv("PHOTO"));
 		String P = photo ? "PHOTO" : "HIGH";
 		int n = 24;
@@ -91,7 +96,7 @@ public class Shots implements FabricClientGameTest {
 		time(12350); view(29, 67.9, 12, 84, -4); shot("lake_3_sunset", null, Map.of(), n);
 		time(13800); view(31, 67.6, 14, -12, 1); shot("lake_4_fireflies", P, Map.of("CLOUD_SPEED", "0.0", "SEASONS", "3", "FIREFLIES", "1.5"), n);
 		time(18000); view(24, 67.9, 23, 176, -15); shot("lake_5_aurora", P, Map.of("CLOUD_SPEED", "0.0", "AURORA", "2"), n);
-		time(12700); rain(1f); view(25.0, 67.75, 32.7, 178, 0); shot("lake_6_rain", P, Map.of("CLOUD_SPEED", "0.0"), n);
+		time(12700); rain(1f); view(23.45, 67.85, 34.9, 97, 1); shot("lake_6_rain", P, Map.of("CLOUD_SPEED", "0.0"), n);
 		view(30, 67.8, 22, -8, 0); shot("lake_7_rain_out", null, Map.of(), n);
 		rain(0f); time(2500); view(16, 69, 24, -78, 3); shot("lake_8_autumn", P, Map.of("CLOUD_SPEED", "0.0", "SEASONS", "4"), n);
 	}

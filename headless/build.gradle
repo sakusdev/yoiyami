@@ -16,6 +16,7 @@ java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 tasks.register('shots', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	jvmArgs.add('-Dfabric.client.gametest')
 	jvmArgs.add('-Xmx5G')
+	if (minecraft_version.startsWith('1.21.1') && minecraft_version != '1.21.1') jvmArgs.add('-Dfabric.client.gametest.disableNetworkSynchronizer=true')
 	runDir = layout.projectDirectory.dir('run')
 	useXVFB = true
 	outputs.upToDateWhen { false }
