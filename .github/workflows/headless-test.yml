@@ -1,0 +1,56 @@
+name: headless-test
+# Loads the shader pack in the real game (Fabric, Iris, Sodium) on a virtual screen and commits logs and pictures to this branch.
+on:
+  push:
+    branches: [headless-test]
+    paths-ignore: ['results/**']
+permissions:
+  contents: write
+concurrency:
+  group: headless-test
+  cancel-in-progress: true
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      GALLIUM_DRIVER: llvmpipe
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: |
+            21
+            25
+      - name: virtual screen and software OpenGL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1
+          xvfb-run -a glxinfo -B | tee glinfo.txt
+      - name: mods, pack and settings
+        run: python3 headless/prepare.py 1.21.4 "$GITHUB_WORKSPACE" 2>&1 | tee prepare.txt
+      - name: gradle
+        run: |
+          curl -fsSL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+          unzip -q /tmp/g.zip -d /tmp
+      - name: run the game
+        run: |
+          cd headless
+          timeout 65m /tmp/gradle-9.9.4/bin/gradle shots --no-daemon --stacktrace > gradle.txt 2>&1 || echo "exit $?" >> gradle.txt
+          tail -60 gradle.txt
+      - name: keep the results
+        if: always()
+        run: |
+          rm -rf results && mkdir -p results
+          cp glinfo.txt prepare.txt results/ 2>/dev/null || true
+          tail -c 400000 headless/gradle.txt > results/gradle.txt || true
+          tail -c 900000 headless/run/logs/latest.log > results/latest.log || true
+          cp headless/run/out/report.txt results/ 2>/dev/null || true
+          cp headless/run/crash-reports/* results/ 2>/dev/null || true
+          sudo apt-get install -y -qq imagemagick > /dev/null || true
+          for f in headless/run/out/*.png; do [ -e "$f" ] && convert "$f" -quality 90 "results/$(basename "${f%.png}").jpg"; done
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -f results && git commit -q -m "headless results for ${GITHUB_SHA::7}" && git pull -q --rebase origin headless-test && git push -q origin HEAD:headless-test

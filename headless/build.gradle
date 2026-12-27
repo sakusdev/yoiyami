@@ -1,0 +1,22 @@
+// Starts the real game with Iris and this shader pack, without a screen, and takes pictures.
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+tasks.register('shots', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	jvmArgs.add('-Dfabric.client.gametest')
+	jvmArgs.add('-Xmx5G')
+	runDir = layout.projectDirectory.dir('run')
+	useXVFB = true
+	outputs.upToDateWhen { false }
+}

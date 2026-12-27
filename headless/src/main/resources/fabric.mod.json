@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"id": "yoiyami_headless",
+	"version": "1.0.0",
+	"name": "Yoiyami headless test",
+	"environment": "client",
+	"entrypoints": { "fabric-client-gametest": ["yt.Shots"] },
+	"depends": { "fabricloader": "*", "minecraft": "*", "iris": "*" }
+}
