@@ -3,4 +3,5 @@
 #define WORLD_OVERWORLD
 #define VSH
 #define SHADOW_TERRAIN
+#define SHADOW_TRANSLUCENT
 #include "/program/shadow.glsl"

@@ -23,6 +23,25 @@ in vec4 at_tangent;
 #ifdef GB_TERRAIN
 in vec4 mc_Entity;
 #endif
+flat out float vPane;    // how much rain reaches this pane, on either side
+#if defined RAINY_WINDOWS && defined GB_TERRAIN && defined WORLD_OVERWORLD
+in vec4 at_midBlock;
+  #ifdef VOXEL_LIGHT
+#include "/lib/voxel.glsl"
+uniform usampler3D voxelIds;
+// Is the cell free, with nothing above it?
+float rainFalls(ivec3 c) {
+    if (!voxelOpen(texelFetch(voxelIds, c, 0).r)) return 0.0;
+    for (int i = 1; i < 26 && c.y + i < VOXEL_SIZE.y; i++) if (!voxelSeeThrough(texelFetch(voxelIds, c + ivec3(0, i, 0), 0).r)) return 0.0;
+    return 1.0;
+}
+// Wind drives some of it under narrow eaves
+float rainSide(ivec3 c, ivec3 n) {
+    if (rainFalls(c + n) > 0.0) return 1.0;
+    return voxelOpen(texelFetch(voxelIds, c + n, 0).r) ? 0.72 * rainFalls(c + n * 2) : 0.0;
+}
+  #endif
+#endif
 
 void main() {
     texcoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
@@ -36,6 +55,19 @@ void main() {
     vScene = viewToScene(view);
     vNormal = normalize(dirToScene(gl_NormalMatrix * gl_Normal));
     vTangent = vec4(normalize(dirToScene(gl_NormalMatrix * at_tangent.xyz) + vec3(1e-6)), at_tangent.w < 0.0 ? -1.0 : 1.0);
+    vPane = 0.0;
+#if defined RAINY_WINDOWS && defined GB_TERRAIN && defined WORLD_OVERWORLD
+    if (wetness > 0.01 && matIsGlass(vMat) && biome_precipitation != 2 && dot(vScene, vScene) < 2304.0) {
+        vPane = smoothstep(0.80, 0.95, lmcoord.y);
+  #ifdef VOXEL_LIGHT
+        vec3 v = sceneToVoxel(vScene + at_midBlock.xyz / 64.0);
+        ivec3 n = ivec3(round(vNormal));
+        if (all(greaterThan(v, vec3(2.0))) && all(lessThan(v, vec3(VOXEL_SIZE) - 2.0)))
+            vPane = n.y != 0 ? rainFalls(ivec3(floor(v)) + ivec3(0, 1, 0)) : max(rainSide(ivec3(floor(v)), n), rainSide(ivec3(floor(v)), -n));
+  #endif
+        vPane *= max(rainStrength, wetness * 0.8);
+    }
+#endif
     LightEnv e = fetchLightEnv();
     vDirect = e.direct; vCloud = e.cloud;
     vPX = e.px; vNX = e.nx; vPY = e.py; vNY = e.ny; vPZ = e.pz; vNZ = e.nz;
@@ -55,6 +87,7 @@ in vec3 vNormal;
 in vec4 vTangent;
 in vec3 vScene;
 flat in int vMat;
+flat in float vPane;
 flat in vec3 vDirect, vCloud, vPX, vNX, vPY, vNY, vPZ, vNZ;
 flat in vec3 vLightDir;
 flat in vec4 vCloudP;
@@ -106,8 +139,12 @@ float bankDistance(vec3 scene) {
 #include "/lib/rayreflect.glsl"
 #endif
 
-/* RENDERTARGETS: 0 */
+/* RENDERTARGETS: 0,11 */
 layout(location = 0) out vec4 outScene;
+layout(location = 1) out vec4 outMark;       // glass: the passes after this one look through it, see seendepth.glsl
+#ifdef RAINY_WINDOWS
+#include "/lib/raindrops.glsl"
+#endif
 
 float quickShadowNoCloud(vec3 scene, vec3 n, vec3 L, float sky) {
     vec3 baseNdc = sceneToShadow(scene);
@@ -155,7 +192,12 @@ void main() {
     if (offRegion()) discard;
     vec4 tex = texture(gtexture, texcoord);
     int m = vMat;
+#if defined RAINY_WINDOWS && defined GB_TERRAIN
+    if (m != MAT_WATER && !matIsGlass(m) && tex.a * glcolor.a < 0.02) discard;
+#else
     if (m != MAT_WATER && tex.a * glcolor.a < 0.02) discard;
+#endif
+    outMark = vec4(matIsGlass(m) ? 1.0 : 0.0, 0.0, matIsGlass(m) ? 1.0 : 0.0, 1.0);
 
     vec2 uv = gl_FragCoord.xy * pixelSize;
     vec3 view = sceneToView(vScene);
@@ -336,6 +378,9 @@ void main() {
     Material mt = autoMaterial(m, albedo);
     if (matIsGlass(m)) { mt.smoothness = 0.94; mt.f0 = 0.04; }
     if (m == MAT_SLIME) { mt.smoothness = 0.80; mt.f0 = 0.04; }
+#if defined AUTO_LIGHTS && defined GB_TERRAIN
+    if (m == 0) { mt.smoothness = 0.90; mt.f0 = 0.04; }        // glass and liquids of other mods
+#endif
 #if defined LABPBR && defined GB_TERRAIN
     vec4 nm = texture(normals, texcoord);
     vec2 nxy = (nm.xy * 2.0 - 1.0) * NORMAL_STRENGTH;
@@ -381,6 +426,38 @@ void main() {
         col = (col * alpha * (1.0 - F) + refl * F) / max(na, 1e-3);
         alpha = na;
     }
+#if defined RAINY_WINDOWS && defined GB_TERRAIN && defined WORLD_OVERWORLD
+    if (vPane > 0.01) {
+        // rain on the pane: beads bend the view, the film between them blurs it
+        vec2 p = abs(fN.y) > 0.5 ? world.xz : vec2(abs(fN.x) > 0.5 ? world.z : world.x, world.y);
+        vec2 side = vec2(dot(V, normalize(vTangent.xyz - fN * dot(vTangent.xyz, fN))), 0.0);
+        float px = dist * 2.0 / (gbufferProjection[1].y * viewSize.y);
+        vec3 dr = paneDrops(p, frameTimeCounter, vPane, px, abs(fN.y) < 0.5);
+        // from the pane into the picture: right and up as seen from here
+        vec3 ax = abs(fN.y) > 0.5 ? vec3(1.0, 0.0, 0.0) : abs(fN.x) > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0), ay = abs(fN.y) > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+        vec2 sx = dirToView(ax).xy, sy = dirToView(ay).xy;
+        float th = dither * TAU, rr = sqrt(fract(dither * 7.13 + 0.31));
+        vec2 blur = vec2(cos(th), sin(th)) * rr * 0.011 * vPane;
+        vec2 bend = -(sx * dr.x + sy * dr.y) * dr.z * (0.115 + 0.075 * dot(dr.xy, dr.xy));
+        vec2 ruv = clamp(uv + (bend + blur * (1.0 - dr.z)) * vec2(1.0 / aspectRatio, 1.0), pixelSize * 2.0, 1.0 - pixelSize * 2.0);
+        vec3 back = min(textureLod(colortex4, rt(ruv), 0.0).rgb, vec3(40.0));
+        float tintA = sat(tex.a * 1.35);
+        back *= mix(vec3(1.0), albedo / max(maxOf(albedo), 0.05), m == MAT_GLASS ? 0.0 : tintA);
+        float e2 = dot(dr.xy, dr.xy);
+        vec3 drop = back * mix(1.0, 0.50, smoothstep(0.45, 1.0, e2));                    // the rim turns the light away
+        drop += (env.py * skyL * 0.9 + lit * 0.10) * smoothstep(0.55, 0.85, dr.y) * 0.16;    // the sky in its upper edge
+        float clear1 = 1.0 - smoothstep(0.55, 0.80, c.a);                                 // the frame is not see-through
+        float film = 0.72 * vPane * clear1, cover = dr.z * clear1;
+        col *= 1.0 + (0.22 * dr.y - 0.10) * dr.z * (1.0 - clear1);
+        vec3 wetCol = mix(back, drop, cover);
+        float wa = max(film, cover);
+        // put the water behind the reflection the glass already has
+        float na = alpha + wa * (1.0 - alpha);
+        col = (col * alpha + wetCol * wa * (1.0 - alpha)) / max(na, 1e-3);
+        col = mix(col, drop, cover * 0.75);
+        alpha = max(alpha, max(na, cover));
+    }
+#endif
     outScene = vec4(max(col, vec3(0.0)), sat(alpha));
 }
 #endif

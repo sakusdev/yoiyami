@@ -5,7 +5,8 @@
 #include "/lib/common.glsl"
 #include "/lib/space.glsl"
 uniform sampler2D colortex0, colortex3;
-uniform sampler2D depthtex0;
+uniform sampler2D depthtex0, depthtex1;
+#include "/lib/seendepth.glsl"
 #ifdef DISTANT_HORIZONS
 uniform sampler2D dhDepthTex0;
 #endif
@@ -43,7 +44,7 @@ void main() {
     vExposure = (prev == 0.0 || prev != prev) ? ev + 1e-4 : mix(prev, ev, k);
 
     // autofocus, stored as 1 / distance
-    float zf = 1.0 / max(linearDepth(max(textureLod(depthtex0, rt(vec2(0.5)), 0.0).r, 0.57)), 0.6);
+    float zf = 1.0 / max(linearDepth(max(seenDepth(ivec2(viewSize * 0.5)), 0.57)), 0.6);
     float pf = texelFetch(colortex3, ivec2(0, 0), 0).a;
     vFocus = pf <= 0.0 || pf != pf ? zf : mix(pf, zf, 1.0 - exp(-frameTime * 6.0));
 
@@ -104,7 +105,7 @@ void main() {
 
     // statistics of the neighbourhood, and the closest depth for edges
     vec3 m1 = cCenter, m2 = cCenter * cCenter;
-    float zc = texelFetch(depthtex0, ic, 0).r;
+    float zc = seenDepth(ic);
     vec2 zo = vec2(0.0);
 #ifdef SCALED
     vec2 d0 = vec2(ic) + 0.5 - ip;
@@ -123,7 +124,7 @@ void main() {
 #endif
         vec3 c = toYCoCg(sc);
         m1 += c; m2 += c * c;
-        float z = texelFetch(depthtex0, q, 0).r;
+        float z = seenDepth(q);
         if (z < zc) { zc = z; zo = vec2(q - ic); }
     }
 #ifdef SCALED

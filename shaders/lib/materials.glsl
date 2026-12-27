@@ -23,6 +23,8 @@ const int MAT_OBSID   = 25;
 const int MAT_GEM     = 26;
 const int MAT_WOOD    = 27;
 const int MAT_SOIL    = 28;
+const int MAT_EVERGREEN = 18; // leaves that ignore the seasons, only in block.properties
+const int MAT_SNOW    = 19;  // snow blocks and layers, only in block.properties
 const int MAT_PASS    = 29;  // non-solid blocks that should not stop coloured light
 const int MAT_LIGHT0  = 100; // 100 and up: light sources
 
@@ -58,7 +60,23 @@ vec3 naturalAlbedo(vec3 lin, float own) {
     vec3 q = mix(lin, vec3(luma(lin)), 0.10 + 0.26 * g);
     return mix(lin, q * mix(vec3(0.82), vec3(0.80, 0.72, 0.62), g), own);
 }
+int matBase(int m) { return m == MAT_EVERGREEN ? MAT_LEAVES : m == MAT_SNOW ? MAT_SOIL : m; }
 bool matIsFoliage(int m) { return m >= 10 && m <= 16; }
+
+// Glowing blocks that are not in block.properties, such as those of other mods: 32 colours at two strengths.
+// The strongest colour has the highest number, so the most telling face of a block wins.
+const int MAT_AUTO0 = 130;   // 130..193
+vec3 hueColor(float h) { return sat(abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0); }
+int autoLightId(vec3 c, float level) {
+    float mx = maxOf(c), d = mx - minOf(c), s = d / max(mx, 1e-4);
+    int i = 0;
+    if (s > 0.22) {
+        float h = c.r == mx ? (c.g - c.b) / d : c.g == mx ? 2.0 + (c.b - c.r) / d : 4.0 + (c.r - c.g) / d;
+        h = fract(h / 6.0 + 1.0);
+        i = s < 0.55 ? 1 + int(h * 15.0 + 0.5) % 15 : 16 + int(h * 16.0 + 0.5) % 16;
+    }
+    return MAT_AUTO0 + i + (level > 9.5 ? 32 : 0);
+}
 
 // Light source colours (linear), index = material - 100
 vec3 lightSourceColor(int m) {
@@ -85,10 +103,17 @@ vec3 lightSourceColor(int m) {
     if (m == 120) return vec3(0.08, 0.62, 0.72); // sculk
     if (m == 121) return vec3(0.42, 1.00, 0.52); // copper torch and lantern
     if (m == 122) return vec3(0.60, 0.30, 1.00); // enchanting table, brewing
+    if (m >= MAT_AUTO0) {                        // found by itself, see autoLightId
+        int i = (m - MAT_AUTO0) & 31;
+        if (i == 0) return vec3(1.00, 0.84, 0.66);
+        vec3 c = hueColor(i < 16 ? float(i - 1) / 15.0 : float(i - 16) / 16.0);
+        return mix(vec3(1.0), c, i < 16 ? 0.46 : 0.78);
+    }
     return vec3(1.00, 0.52, 0.22);
 }
 // Relative strength of the voxel light a source emits
 float lightSourcePower(int m) {
+    if (m >= MAT_AUTO0) return m >= MAT_AUTO0 + 32 ? 1.0 : 0.45;
     if (m == 102 || m == 112 || m == 119 || m == 120 || m == 122) return 0.35;
     if (m == 116 || m == 117 || m == 113) return 0.5;
     if (m == 105 || m == 103 || m == 104) return 1.3;

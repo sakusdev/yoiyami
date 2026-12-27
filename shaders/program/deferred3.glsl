@@ -11,7 +11,15 @@
 flat out vec3 vDirect, vCloud, vPX, vNX, vPY, vNY, vPZ, vNZ;
 flat out vec3 vLightDir, vCloudLightDir;
 flat out vec4 vCloudP; // xy: wind, z: covThresh, w: oc
+#ifdef WORLD_OVERWORLD
+flat out float vAurora;
+uniform sampler2D noisetex;
+#include "/lib/aurora.glsl"
+#endif
 void main() {
+#ifdef WORLD_OVERWORLD
+    vAurora = auroraStrength(texelFetch(colortex7, ivec2(9, 0), 0).y);
+#endif
     gl_Position = regionQuad(ftransform());
     LightEnv e = fetchLightEnv();
     vDirect = e.direct; vCloud = e.cloud;
@@ -43,6 +51,17 @@ uniform sampler2D colortex12;
 #include "/lib/blocklight.glsl"
 #endif
 #include "/lib/stars.glsl"
+#ifdef WORLD_OVERWORLD
+flat in float vAurora;
+#include "/lib/aurora.glsl"
+  #ifdef PHOTO_MODE
+const int AURORA_STEPS = 48;
+  #elif CLOUD_QUALITY >= 2
+const int AURORA_STEPS = 20;
+  #else
+const int AURORA_STEPS = 11;
+  #endif
+#endif
 #ifdef WORLD_END
 #include "/lib/endsky.glsl"
 #endif
@@ -150,6 +169,7 @@ void main() {
         if (isSky) sky += celestials(dir);
   #endif
   #ifdef WORLD_OVERWORLD
+        if (isSky && vAurora > 0.0) sky += aurora(dir, vAurora, ignT(gl_FragCoord.xy, frameCounter), AURORA_STEPS);
         float fl = boltFlash();
         if (fl > 0.0) {
             vec3 bd = normalize(boltPosition());

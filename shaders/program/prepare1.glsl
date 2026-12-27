@@ -5,7 +5,12 @@
 #include "/lib/atmosphere.glsl"
 #include "/lib/skymap.glsl"
 #include "/lib/weather.glsl"
+#ifdef WORLD_OVERWORLD
+uniform sampler2D noisetex;
+#include "/lib/aurora.glsl"
+#endif
 #ifdef VSH
+flat out float vAurora;
 flat out vec3 vCloud, vDirect, vPX, vNX, vPY, vNY, vPZ, vNZ;
 flat out vec3 vCloudLightDir;
 flat out vec4 vCloudP; // xy: wind, z: covThresh, w: oc
@@ -18,6 +23,7 @@ void main() {
     float covC = mix(CLOUD_COVERAGE * (1.0 - 0.34 * oc), 0.95, rainStrength);
     vCloudP = vec4(vec2(0.86, 0.35) * frameTimeCounter * 5.0 * CLOUD_SPEED, 0.86 - covC * 0.80, oc);
 
+    vAurora = 0.0;
 #if defined WORLD_NETHER
     vDirect = vec3(0.0); vCloud = vec3(0.0);
     vec3 a = skyClear(vec3(0.0, 0.0, 1.0));
@@ -57,6 +63,12 @@ void main() {
     vec3 ground = vec3(0.115, 0.108, 0.092) * (vPY + vDirect * max(sunAngle < 0.5 ? sunD.y : moonD.y, 0.0) / PI);
     vPX += ground * 0.5; vNX += ground * 0.5; vPZ += ground * 0.5; vNZ += ground * 0.5;
     vNY = ground;
+    // an aurora lights the ground a little, snow shows it best
+    vAurora = auroraStrength(texelFetch(colortex7, ivec2(9, 0), 0).y);
+    if (vAurora > 0.0) {
+        vec3 c = AURORA_LOW * vAurora * 0.015;
+        vPY += c * 1.5; vNZ += c * 1.5; vPX += c; vNX += c; vPZ += c * 0.6;
+    }
     // lightning lights the cloud base, and that lights everything
     float fl = boltFlash();
     if (fl > 0.0) {
@@ -71,10 +83,13 @@ void main() {
 #endif
 
 #ifdef FSH
+flat in float vAurora;
 flat in vec3 vCloud, vDirect, vPX, vNX, vPY, vNY, vPZ, vNZ;
 flat in vec3 vCloudLightDir;
 flat in vec4 vCloudP;
+#ifndef WORLD_OVERWORLD
 uniform sampler2D noisetex;
+#endif
 #include "/lib/clouds.glsl"
 /* RENDERTARGETS: 7 */
 layout(location = 0) out vec4 outSky;
@@ -98,6 +113,9 @@ void main() {
 
     vec3 dir = skyUVToDir((vec2(px.x, px.y - 256) + 0.5) / SKYMAP_REGION);
     vec3 L = skyClear(dir);
+#ifdef WORLD_OVERWORLD
+    if (vAurora > 0.0) L += aurora(dir, vAurora, ignT(vec2(px), frameCounter), 9);
+#endif
 #if CLOUD_QUALITY > 0 && defined WORLD_OVERWORLD
     if (dir.y > 0.01) {
         LightEnv env = LightEnv(vDirect, vCloud, vPX, vNX, vPY, vNY, vPZ, vNZ);

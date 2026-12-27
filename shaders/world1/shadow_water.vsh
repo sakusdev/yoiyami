@@ -3,4 +3,5 @@
 #define WORLD_END
 #define VSH
 #define SHADOW_TERRAIN
+#define SHADOW_TRANSLUCENT
 #include "/program/shadow.glsl"

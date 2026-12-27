@@ -26,6 +26,7 @@ uniform int heldBlockLightValue, heldBlockLightValue2;
 uniform int heldItemId, heldItemId2;
 uniform ivec2 eyeBrightness, eyeBrightnessSmooth;
 uniform int biome_precipitation;        // 0 none, 1 rain, 2 snow
+uniform float temperature;              // of the biome: 0 snowy, 0.25 taiga, 0.8 plains, 2 desert
 uniform vec4 lightningBoltPosition;     // relative to the camera, w = 1 while a bolt exists
 uniform vec3 relativeEyePosition;       // camera minus eye
 

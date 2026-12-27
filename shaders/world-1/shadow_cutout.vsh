@@ -3,4 +3,5 @@
 #define WORLD_NETHER
 #define VSH
 #define SHADOW_TERRAIN
+#define SHADOW_CUTOUT
 #include "/program/shadow.glsl"

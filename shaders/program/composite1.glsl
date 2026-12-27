@@ -5,13 +5,32 @@
 #include "/lib/space.glsl"
 #include "/lib/skymap.glsl"
 #include "/lib/lighting.glsl"
+#ifdef WORLD_OVERWORLD
+#include "/lib/weather.glsl"
+#include "/lib/season.glsl"
+  #ifdef VOXEL_LIGHT
+#include "/lib/materials.glsl"
+#include "/lib/voxel.glsl"
+uniform usampler3D voxelIds;
+#include "/lib/fireflies.glsl"
+  #endif
+#endif
 #ifdef VSH
-void main() { gl_Position = regionQuad(ftransform()); }
+flat out float vFly;
+void main() {
+    gl_Position = regionQuad(ftransform());
+    vFly = 0.0;
+#if defined WORLD_OVERWORLD && defined VOXEL_LIGHT
+    vFly = fireflyAmount();
+#endif
+}
 #endif
 #ifdef FSH
 uniform sampler2D colortex0, colortex8;
 uniform sampler2D depthtex0, depthtex1;
+flat in float vFly;
 uniform sampler2D noisetex;
+#include "/lib/seendepth.glsl"
 #include "/lib/water.glsl"
 #include "/lib/weather.glsl"
 #ifdef DISTANT_HORIZONS
@@ -41,7 +60,7 @@ layout(location = 0) out vec4 outScene;
 
 void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
-    float depth = texelFetch(depthtex0, px, 0).r;
+    float depth = seenDepth(px);
     vec3 col = texelFetch(colortex0, px, 0).rgb;
     float z = zAt(px, depth);
 #ifdef WORLD_NETHER
@@ -67,7 +86,7 @@ void main() {
     float ws = 0.0;
     for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
         ivec2 q = clamp(b + ivec2(x, y), ivec2(0), hsMax);
-        float zq = zAt(q * 2, texelFetch(depthtex0, q * 2, 0).r);
+        float zq = zAt(q * 2, seenDepth(q * 2));
         float w = exp2(abs(zq - z) * invZ) * BW[abs(x) + abs(y)] + 1e-5;
         acc += texelFetch(colortex8, q, 0) * w;
         ws += w;
@@ -111,6 +130,14 @@ void main() {
             float n = texture(noisetex, vec2(atan(dir.z, dir.x) * 0.55, dir.y * 0.7)).r;
             col += c * skyTexel(0) * 0.030 * bow * air * mix(0.45, 1.25, smoothstep(0.30, 0.65, n)) * smoothstep(-0.15, 0.05, dir.y) * mix(1.25, 0.75, sat(dir.y * 1.4));
         }
+    }
+#endif
+#if defined WORLD_OVERWORLD && defined VOXEL_LIGHT
+    if (vFly > 0.01 && isEyeInWater == 0) {
+        vec2 uv = (vec2(px) + 0.5) * pixelSize;
+        vec3 sc = viewToScene(screenToView(uv, depth));
+        float len = length(sc);
+        col += fireflies(sc / max(len, 1e-3), len, vFly);
     }
 #endif
 #ifdef WORLD_NETHER

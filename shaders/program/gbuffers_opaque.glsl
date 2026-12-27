@@ -5,6 +5,10 @@
 #include "/lib/space.glsl"
 #include "/lib/materials.glsl"
 
+#if defined GB_TERRAIN && defined WORLD_OVERWORLD
+#include "/lib/season.glsl"
+#endif
+
 #ifdef VSH
 #include "/lib/waving.glsl"
 
@@ -15,9 +19,15 @@ out vec3 vNormal;
 out vec4 vTangent;
 out vec3 vScene;
 flat out int vMat;
-#if defined GB_TERRAIN && defined SNOW_COVER && defined WORLD_OVERWORLD
+#if defined GB_TERRAIN && defined WORLD_OVERWORLD
 flat out float vSnow;
+flat out vec3 vSeason;
 uniform sampler2D colortex7;
+#endif
+#ifdef GB_TERRAIN
+flat out int vKind;      // 1: evergreen, 2: made of snow
+flat out float vGlow;    // light level of a block that no list knows, 0..1
+in vec4 at_midBlock;
 #endif
 flat out vec4 vSprite;   // centre and half size of the texture tile in the atlas
 
@@ -35,8 +45,10 @@ void main() {
     glcolor  = gl_Color;
     vMat = 0;
     vSprite = vec4(0.0);
-#if defined GB_TERRAIN && defined SNOW_COVER && defined WORLD_OVERWORLD
-    vSnow = texelFetch(colortex7, ivec2(9, 0), 0).x;
+#if defined GB_TERRAIN && defined WORLD_OVERWORLD
+    vec3 st = texelFetch(colortex7, ivec2(9, 0), 0).xyz;
+    vSnow = st.x;
+    vSeason = seasonWeights(st.z);
 #endif
 
     vec3 view = (gl_ModelViewMatrix * gl_Vertex).xyz;
@@ -50,6 +62,13 @@ void main() {
 
 #ifdef GB_TERRAIN
     vMat = mc_Entity.x >= 10000.0 ? int(mc_Entity.x + 0.5) - 10000 : 0;
+    vKind = vMat == MAT_EVERGREEN ? 1 : vMat == MAT_SNOW ? 2 : 0;
+    vMat = matBase(vMat);
+  #ifdef AUTO_LIGHTS
+    vGlow = vMat == 0 && at_midBlock.w > 1.5 ? min(at_midBlock.w * (1.0 / 15.0), 1.0) : 0.0;
+  #else
+    vGlow = 0.0;
+  #endif
     vSprite = vec4(mc_midTexCoord.xy, abs(texcoord - mc_midTexCoord.xy));
     if (matIsFoliage(vMat)) {
         bool top = texcoord.y < mc_midTexCoord.y;
@@ -80,8 +99,13 @@ in vec4 vTangent;
 in vec3 vScene;
 flat in int vMat;
 flat in vec4 vSprite;
-#if defined GB_TERRAIN && defined SNOW_COVER && defined WORLD_OVERWORLD
+#if defined GB_TERRAIN && defined WORLD_OVERWORLD
 flat in float vSnow;
+flat in vec3 vSeason;
+#endif
+#ifdef GB_TERRAIN
+flat in int vKind;
+flat in float vGlow;
 #endif
 
 uniform sampler2D gtexture;
@@ -104,6 +128,10 @@ layout(location = 3) out vec4 outMaterial;
   #ifdef VOXEL_LIGHT
 uniform usampler3D voxelIds;
 #include "/lib/voxel.glsl"
+    #ifdef FOOTPRINTS
+#define TRACK_SAMPLING
+#include "/lib/tracks.glsl"
+    #endif
   #endif
 
 struct Tile { vec2 atlas; ivec2 lo, sz; };
@@ -346,7 +374,23 @@ void main() {
     vec3 lin = toLinear(albedo.rgb);
     Material mt = autoMaterial(m, lin);
     float ao = vao;
+#if defined GB_TERRAIN && defined WORLD_OVERWORLD
+  #ifndef GB_SOLID
+    // winter crowns are thin
+    if (m == MAT_LEAVES && vKind == 0 && vSeason.z > 0.0 && min(glcolor.r, glcolor.g) - glcolor.b > 0.06) {
+        vec2 q = floor(ltc * min(vec2(tile.sz), vec2(24.0)));
+        if (hash12(q + floor(vScene.xz + cameraPosition.xz - gN.xz * 0.5 + 0.01) * 7.0 + floor(vScene.y + cameraPosition.y - gN.y * 0.5) * 3.0) < 0.40 * vSeason.z) discard;
+    }
+  #endif
+    if (vKind == 0 && vSeason.x + vSeason.y + vSeason.z > 0.0) {
+        vec3 sw = vScene + cameraPosition;
+        float n1 = texture(noisetex, sw.xz * (1.0 / 37.0) + 0.37).r, n2 = texture(noisetex, sw.xz * (1.0 / 9.7) + sw.y * 0.031).g;
+        lin = seasonTint(lin, glcolor.rgb, vSeason, m == MAT_LEAVES || m == MAT_VINE, n1, n2);
+    }
+#endif
 #ifdef GB_TERRAIN
+    // blocks of other mods: the bright and colourful parts of a lamp shine
+    if (vGlow > 0.0) mt.emission = max(mt.emission, sat(smoothstep(0.22, 0.72, luma(lin)) + (maxOf(lin) - minOf(lin)) * smoothstep(0.10, 0.45, maxOf(lin)) * 0.75) * vGlow);
     if (m == MAT_PLANT || m == MAT_PLANT_L || m == MAT_CROP) {
         // stems sit in each other's shade near the ground
         float root = sat((texcoord.y - vSprite.y + vSprite.w) / max(vSprite.w * 2.0, 1e-6));
@@ -626,6 +670,16 @@ void main() {
         mt.f0 = max(mt.f0, 0.022);
         N = normalize(mix(N, flatN, pud * wet * 0.95));
     }
+  #ifdef FOOTPRINTS
+    // steps in the snow, lying or built
+    vec3 step3 = vec3(0.0);
+    if ((vKind == 2 || vSnow > 0.004) && flatN.y > 0.5 && viewDist < 17.0 && !matIsFoliage(m)) step3 = trackShape(world) * smoothstep(17.0, 13.0, viewDist);
+    if (vKind == 2 && step3.z > 0.0) {
+        N = normalize(N + vec3(step3.x, 0.0, step3.y) * 0.085);
+        lin *= mix(vec3(1.0), vec3(0.66, 0.72, 0.80), step3.z);
+        ao *= 1.0 - 0.42 * step3.z;
+    }
+  #endif
   #ifdef SNOW_COVER
     // snow settles on everything that faces the open sky: hollows first, edges last
     if (vSnow > 0.004 && m != 105 && !(m >= MAT_LIGHT0 && mt.emission > 0.3)) {
@@ -652,6 +706,13 @@ void main() {
             mt.sss = mix(mt.sss, 0.30, s);
             mt.emission *= 1.0 - s;
             relShadow = mix(relShadow, 1.0, s);
+    #ifdef FOOTPRINTS
+            if (vKind != 2 && step3.z > 0.0) {
+                N = normalize(N + vec3(step3.x, 0.0, step3.y) * 0.085 * s);
+                lin *= mix(vec3(1.0), vec3(0.58, 0.63, 0.70), step3.z * s);      // pressed thin, the ground shows through
+                ao *= 1.0 - 0.42 * step3.z * s;
+            }
+    #endif
         }
     }
   #endif

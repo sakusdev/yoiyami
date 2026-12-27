@@ -51,6 +51,44 @@ vec3 filmCurve(vec3 c) {
     return sat(mix(vec3(l), y, 1.0 + k * 0.6));
 }
 
+// Ready-made grades on top of the settings above. Works on display values.
+vec3 look(vec3 c) {
+#if LOOK == 0
+    return c;
+#else
+    float y = luma(c);
+  #if LOOK == 1        // Nordic film: cold, thin colour, blacks that never quite close
+    c = mix(vec3(y), c, 0.66);
+    c *= mix(vec3(0.86, 0.98, 1.10), vec3(0.96, 1.00, 1.02), smoothstep(0.05, 0.75, y));
+    c = c * 0.93 + vec3(0.020, 0.028, 0.035);
+  #elif LOOK == 2      // old film: faded, warm lights, greenish shadows
+    c = mix(vec3(y), c, 0.86);
+    c = mix(c, c * c * (3.0 - 2.0 * c), 0.25);
+    c *= mix(vec3(0.93, 1.00, 0.90), vec3(1.09, 1.01, 0.84), smoothstep(0.05, 0.70, y));
+    c = c * 0.88 + vec3(0.048, 0.043, 0.036);
+  #elif LOOK == 3      // bleach bypass: hard contrast, silver over thin colour
+    vec3 o = mix(2.0 * c * y, 1.0 - 2.0 * (1.0 - c) * (1.0 - y), step(0.5, y));
+    c = mix(mix(vec3(y), c, 0.55), o, 0.62);
+    c *= vec3(0.985, 1.000, 1.010);
+  #elif LOOK == 4      // golden hour: amber lights over blue shadows
+    c = mix(vec3(y), c, 1.12);
+    c *= mix(vec3(0.88, 0.97, 1.13), vec3(1.10, 1.00, 0.82), smoothstep(0.06, 0.55, y));
+  #else                // black and white, as through an orange filter
+    y = dot(c, vec3(0.44, 0.46, 0.10));
+    y = mix(y, y * y * (3.0 - 2.0 * y), 0.45);
+    c = vec3(y) * vec3(1.006, 1.000, 0.990);
+  #endif
+    return max(c, vec3(0.0));
+#endif
+}
+#if LOOK == 2
+const float LOOK_GRAIN = 1.9;
+#elif LOOK == 5
+const float LOOK_GRAIN = 1.5;
+#else
+const float LOOK_GRAIN = 1.0;
+#endif
+
 void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
     vec2 uv = gl_FragCoord.xy * pixelSize;
@@ -119,11 +157,12 @@ void main() {
     vec3 shTint = vec3(0.955, 1.000, 1.060), hiTint = vec3(1.028, 1.002, 0.955);
     vec3 tint = mix(shTint, hiTint, smoothstep(0.08, 0.72, y));
     c *= mix(vec3(1.0), tint, SPLIT_TONE);
+    c = look(c);
 
     // grain: strongest in the mid shadows
     if (FILM_GRAIN > 0.0) {
         float g = texelFetch(noisetex, (px + ivec2(frameCounter * 73, frameCounter * 151)) & 255, 0).b - 0.5;
-        c += g * 0.020 * FILM_GRAIN * (0.35 + 0.65 * smoothstep(0.0, 0.22, y)) * (1.0 - 0.75 * smoothstep(0.35, 1.0, y));
+        c += g * 0.020 * LOOK_GRAIN * FILM_GRAIN * (0.35 + 0.65 * smoothstep(0.0, 0.22, y)) * (1.0 - 0.75 * smoothstep(0.35, 1.0, y));
     }
     c += (hash12(gl_FragCoord.xy + float(frameCounter & 63) * 1.7) - 0.5) / 255.0;
 

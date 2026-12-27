@@ -44,7 +44,8 @@ flat in vec3 vLightDir;
 flat in vec4 vFogP;
 flat in vec2 vFogWind;
 flat in vec4 vCloudP;
-uniform sampler2D depthtex0;
+uniform sampler2D depthtex0, depthtex1;
+#include "/lib/seendepth.glsl"
 #ifdef DISTANT_HORIZONS
 uniform sampler2D dhDepthTex0;
 #endif
@@ -129,7 +130,7 @@ const int VL_STEPS = 30;
 
 void main() {
     ivec2 full = ivec2(gl_FragCoord.xy) * 2;
-    float depth = texelFetch(depthtex0, min(full, ivec2(viewSize) - 1), 0).r;
+    float depth = seenDepth(min(full, ivec2(viewSize) - 1));
     vec2 uv = (vec2(full) + 0.5) * pixelSize;
     vec3 P = viewToScene(screenToView(uv, depth));
 #ifdef DISTANT_HORIZONS

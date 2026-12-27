@@ -15,6 +15,7 @@ const float shadowDistance      = 112.0;    // [64.0 80.0 96.0 112.0 128.0 160.0
 #define GI_STRENGTH 1.0          // [0.0 0.25 0.50 0.75 1.0 1.25 1.5 2.0]
 #define AO_STRENGTH 1.0          // [0.0 0.25 0.50 0.75 1.0 1.25 1.5]
 #define COLORED_LIGHT
+#define AUTO_LIGHTS
 #define BLOCKLIGHT_RAYS 1        // [1 2 4]
 #define BLOCK_BOUNCE
 #define BOUNCE_STRENGTH 1.0      // [0.0 0.25 0.50 0.75 1.0 1.25 1.5 2.0]
@@ -35,6 +36,15 @@ const float shadowDistance      = 112.0;    // [64.0 80.0 96.0 112.0 128.0 160.0
 #define SNOW_COVER
 #define LIGHTNING 1.0            // [0.0 0.5 1.0 1.5 2.0]
 #define RAINBOW 1.0              // [0.0 0.5 1.0 1.5 2.0]
+
+// ───────── 季節と自然 / Seasons and nature ─────────
+#define SEASONS 1                // [0 1 2 3 4 5]
+#define SEASON_LENGTH 8          // [1 2 4 8 12 16 24 32 48]
+#define AURORA 1                 // [0 1 2]
+#define AURORA_BRIGHTNESS 1.0    // [0.25 0.50 0.75 1.0 1.5 2.0 3.0]
+#define FIREFLIES 1.0            // [0.0 0.5 1.0 1.5 2.0 3.0]
+#define SNOW_TRACKS
+//#define RAINY_WINDOWS
 
 // ───────── 霧と光芒 / Fog and light shafts ─────────
 #define VL_QUALITY 1             // [0 1 2 3]
@@ -86,6 +96,7 @@ const float shadowDistance      = 112.0;    // [64.0 80.0 96.0 112.0 128.0 160.0
 #define AUTO_EXPOSURE
 
 // ───────── 色 / Colour grading ─────────
+#define LOOK 0                   // [0 1 2 3 4 5]
 #define SATURATION 0.65          // [0.0 0.20 0.40 0.50 0.60 0.65 0.70 0.75 0.80 0.85 0.90 1.0 1.1 1.2 1.4]
 #define CONTRAST 1.05            // [0.80 0.90 1.0 1.05 1.10 1.15 1.2 1.3 1.4]
 #define SPLIT_TONE 1.0           // [0.0 0.25 0.5 0.75 1.0 1.5 2.0]
@@ -163,6 +174,12 @@ const vec4 shadowcolor0ClearColor = vec4(1.0, 1.0, 1.0, 1.0);
 #ifdef CONTACT_SHADOWS
 #endif
 #ifdef COLORED_LIGHT
+#endif
+#ifdef AUTO_LIGHTS
+#endif
+#ifdef SNOW_TRACKS
+#endif
+#ifdef RAINY_WINDOWS
 #endif
 #ifdef BLOCK_BOUNCE
 #endif
@@ -249,6 +266,9 @@ const vec4 shadowcolor0ClearColor = vec4(1.0, 1.0, 1.0, 1.0);
   #endif
   #if defined VOXEL_GI || defined VOXEL_REFLECTIONS
     #define RAY_FACES
+  #endif
+  #if defined SNOW_TRACKS && defined WORLD_OVERWORLD
+    #define FOOTPRINTS
   #endif
 #endif
 

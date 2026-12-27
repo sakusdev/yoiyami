@@ -5,6 +5,7 @@
 #include "/lib/atmosphere.glsl"
 #include "/lib/skymap.glsl"
 #include "/lib/weather.glsl"
+#include "/lib/season.glsl"
 #ifdef VSH
 flat out vec3 vSunD, vMoonD;
 flat out vec3 vSkyParams; // x: skyDeepen, y: dusk, z: overcast
@@ -46,15 +47,22 @@ void main() {
 #endif
         return;
     }
-#if defined WORLD_OVERWORLD && defined SNOW_COVER
-    // texel (9, 0): how much snow has settled. Falls over about a minute, melts slowly in the cold.
+#if defined WORLD_OVERWORLD
+    // texel (9, 0), x: how much snow has settled. Falls over about a minute, melts slowly in the cold.
+    // y: aurora country, z: does this climate have seasons? Both ease in after crossing a border.
     if (px.y == 0 && px.x == 9) {
         vec4 s = texelFetch(colortex7, px, 0);
         bool cold = biome_precipitation == 2;
         float dt = min(frameTime, 0.2);
-        float v = s.w < 0.5 || s.x != s.x ? (cold ? rainStrength * 0.7 : 0.0) : s.x;
+        bool fresh = s.w < 0.5 || any(isnan(s));
+        float v = fresh ? (cold ? rainStrength * 0.7 : 0.0) : s.x;
         v += cold && rainStrength > 0.05 ? rainStrength * dt / 55.0 : -dt / (cold ? 420.0 : 35.0);
-        outSky = vec4(clamp(v, 0.0, 1.0), 0.0, 0.0, 1.0);
+  #if AURORA == 2
+        vec2 region = vec2(1.0, seasonCool(temperature));
+  #else
+        vec2 region = vec2(cold || temperature < 0.32 ? 1.0 : 0.0, seasonCool(temperature));
+  #endif
+        outSky = vec4(clamp(v, 0.0, 1.0), fresh ? region : mix(s.yz, region, 1.0 - exp(-dt / vec2(10.0, 4.0))), 1.0);
         return;
     }
 #endif

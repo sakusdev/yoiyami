@@ -4,7 +4,13 @@
 #include "/lib/common.glsl"
 #include "/lib/space.glsl"
 #include "/lib/materials.glsl"
+#ifdef WORLD_OVERWORLD
+#include "/lib/season.glsl"
+#endif
 #ifdef VSH
+#ifdef WORLD_OVERWORLD
+flat out vec3 vSeason;
+#endif
 out vec4 glcolor;
 out vec2 lmcoord;
 out vec3 vNormal, vScene;
@@ -18,11 +24,18 @@ void main() {
     glcolor = gl_Color;
     lmcoord = sat(((gl_TextureMatrix[1] * gl_MultiTexCoord1).xy - 0.03125) / 0.9375);
     vMat = dhMaterialId;
-    vSnow = texelFetch(colortex7, ivec2(9, 0), 0).x;
+    vec3 st = texelFetch(colortex7, ivec2(9, 0), 0).xyz;
+    vSnow = st.x;
+#ifdef WORLD_OVERWORLD
+    vSeason = seasonWeights(st.z);
+#endif
     gl_Position = toRegion(gl_ProjectionMatrix * vec4(view, 1.0));
 }
 #endif
 #ifdef FSH
+#ifdef WORLD_OVERWORLD
+flat in vec3 vSeason;
+#endif
 in vec4 glcolor;
 in vec2 lmcoord;
 in vec3 vNormal, vScene;
@@ -54,6 +67,12 @@ void main() {
     else if (vMat == DH_BLOCK_METAL) mt.smoothness = 0.55;
     else if (vMat == DH_BLOCK_GRASS || vMat == DH_BLOCK_DIRT || vMat == DH_BLOCK_SAND) mt.smoothness = 0.08;
 
+  #ifdef WORLD_OVERWORLD
+    if (vSeason.x + vSeason.y + vSeason.z > 0.0 && (leaves || vMat == DH_BLOCK_GRASS)) {
+        float n1 = texture(noisetex, world.xz * (1.0 / 37.0) + 0.37).r, n2 = texture(noisetex, world.xz * (1.0 / 9.7) + world.y * 0.031).g;
+        lin = seasonTint(lin, glcolor.rgb, vSeason, leaves, n1, n2);
+    }
+  #endif
     // grain the size of blocks, then broad patches, so that flat colours read as ground
     vec2 q = abs(N.y) > 0.5 ? world.xz : world.xz + world.y * vec2(0.63, 0.41);
     float near01 = smoothstep(900.0, 200.0, d);
