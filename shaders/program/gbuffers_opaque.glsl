@@ -675,8 +675,8 @@ void main() {
     vec3 step3 = vec3(0.0);
     if ((vKind == 2 || vSnow > 0.004) && flatN.y > 0.5 && viewDist < 17.0 && !matIsFoliage(m)) step3 = trackShape(world) * smoothstep(17.0, 13.0, viewDist);
     if (vKind == 2 && step3.z > 0.0) {
-        N = normalize(N + vec3(step3.x, 0.0, step3.y) * 0.085);
-        lin *= mix(vec3(1.0), vec3(0.66, 0.72, 0.80), step3.z);
+        N = normalize(N + vec3(step3.x, 0.0, step3.y) * 0.062);
+        lin *= mix(vec3(1.0), vec3(0.60, 0.66, 0.76), step3.z);
         ao *= 1.0 - 0.42 * step3.z;
     }
   #endif
@@ -708,8 +708,8 @@ void main() {
             relShadow = mix(relShadow, 1.0, s);
     #ifdef FOOTPRINTS
             if (vKind != 2 && step3.z > 0.0) {
-                N = normalize(N + vec3(step3.x, 0.0, step3.y) * 0.085 * s);
-                lin *= mix(vec3(1.0), vec3(0.58, 0.63, 0.70), step3.z * s);      // pressed thin, the ground shows through
+                N = normalize(N + vec3(step3.x, 0.0, step3.y) * 0.062 * s);
+                lin *= mix(vec3(1.0), vec3(0.54, 0.59, 0.67), step3.z * s);      // pressed thin, the ground shows through
                 ao *= 1.0 - 0.42 * step3.z * s;
             }
     #endif

@@ -34,7 +34,7 @@ public class Shots implements FabricClientGameTest {
 			ctx.getInput().resizeWindow(lake ? 1920 : 1280, lake ? 1080 : 720);
 			ctx.runOnClient(mc -> { mc.options.hideGui = true; mc.options.renderDistance().set(7); mc.options.simulationDistance().set(5); });
 			say("GL " + ctx.computeOnClient(mc -> org.lwjgl.opengl.GL11.glGetString(org.lwjgl.opengl.GL11.GL_RENDERER) + " | " + org.lwjgl.opengl.GL11.glGetString(org.lwjgl.opengl.GL11.GL_VERSION)));
-			sp = lake ? ctx.worldBuilder().create() : ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(c -> c.setSeed("yoiyami")).create();
+			sp = lake || only.equals("smoke") ? ctx.worldBuilder().create() : ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(c -> c.setSeed("yoiyami")).create();
 			try {
 				rules();
 				if (lake) lake(); else scenes(only.equals("smoke"));
@@ -80,19 +80,20 @@ public class Shots implements FabricClientGameTest {
 			ctx.waitTicks(1);
 		}
 		for (String e : extra) { String[] q = e.split(" "); cmd("setblock " + (Integer.parseInt(q[0]) - 136) + " " + (Integer.parseInt(q[1]) + 24) + " " + (Integer.parseInt(q[2]) - 136) + " " + "minecraft:" + q[3]); }
+		bare();
 		say("lake built in " + (System.currentTimeMillis() - t0) / 1000 + " s");
-		chunks(110);
+		chunks(150);
 		boolean photo = !"0".equals(System.getenv("PHOTO"));
 		String P = photo ? "PHOTO" : "HIGH";
 		int n = 24;
-		view(30, 68.4, 8, -14, 1); time(700); shot("lake_1_morning", P, Map.of(), n);
+		view(30, 68.4, 8, -14, 1); time(700); shot("lake_1_morning", P, Map.of("CLOUD_SPEED", "0.0"), n);
 		time(4500); view(34, 68.5, 16, 150, -2); shot("lake_2_day", null, Map.of(), n);
 		time(12350); view(29, 67.9, 12, 84, -4); shot("lake_3_sunset", null, Map.of(), n);
-		time(13800); view(31, 67.6, 14, -12, 1); shot("lake_4_fireflies", P, Map.of("SEASONS", "3", "FIREFLIES", "1.5"), n);
-		time(18000); view(24, 67.9, 23, 176, -15); shot("lake_5_aurora", P, Map.of("AURORA", "2"), n);
-		time(12700); rain(1f); view(25.0, 67.75, 32.7, 178, 0); shot("lake_6_rain", P, Map.of(), n);
+		time(13800); view(31, 67.6, 14, -12, 1); shot("lake_4_fireflies", P, Map.of("CLOUD_SPEED", "0.0", "SEASONS", "3", "FIREFLIES", "1.5"), n);
+		time(18000); view(24, 67.9, 23, 176, -15); shot("lake_5_aurora", P, Map.of("CLOUD_SPEED", "0.0", "AURORA", "2"), n);
+		time(12700); rain(1f); view(25.0, 67.75, 32.7, 178, 0); shot("lake_6_rain", P, Map.of("CLOUD_SPEED", "0.0"), n);
 		view(30, 67.8, 22, -8, 0); shot("lake_7_rain_out", null, Map.of(), n);
-		rain(0f); time(2500); view(16, 69, 24, -78, 3); shot("lake_8_autumn", P, Map.of("SEASONS", "4"), n);
+		rain(0f); time(2500); view(16, 69, 24, -78, 3); shot("lake_8_autumn", P, Map.of("CLOUD_SPEED", "0.0", "SEASONS", "4"), n);
 	}
 	private void view(double x, double y, double z, double yaw, double pitch) {
 		cmd(String.format(java.util.Locale.ROOT, "tp @a %.3f %.3f %.3f %.2f %.2f", x, y - 1.62, z, yaw, pitch));
@@ -108,7 +109,9 @@ public class Shots implements FabricClientGameTest {
 		x0 = p[0]; y0 = Math.max(p[1], 63); z0 = p[2];
 		say("spawn " + x0 + " " + y0 + " " + z0);
 		look(x0 - 14, y0 + 9, z0 - 18, x0, y0 + 2, z0);
-		chunks(smoke ? 50 : 110);
+		bare();
+		generate("overworld", 0, 0, 8);
+		chunks(110);
 		build();
 		look(x0 - 8, y0 + 4.2, z0 - 11, x0 + 1, y0 + 2, z0);
 		shot("01_day_medium", "MEDIUM", Map.of(), 40);
@@ -163,6 +166,8 @@ public class Shots implements FabricClientGameTest {
 
 		// other dimensions
 		for (String d : new String[] {"the_nether", "the_end"}) {
+			bare();
+			generate(d, d.equals("the_end") ? 0 : 60, 0, 7);
 			int[] q = open(d);
 			cmd("execute in minecraft:" + d + " run tp @a " + q[0] + " " + q[1] + " " + q[2] + " " + (d.equals("the_end") ? "48 4" : "45 8"));
 			waitFor(d);
@@ -224,6 +229,22 @@ public class Shots implements FabricClientGameTest {
 		cmd(String.format(java.util.Locale.ROOT, "tp @a %.3f %.3f %.3f %.2f %.2f", x, y - 1.62, z, yaw, pitch));
 		ctx.waitTicks(3);
 	}
+	/** Fast frames while the world loads. */
+	private void bare() {
+		try {
+			Files.writeString(run.resolve("config/iris.properties"), "enableShaders=false\ndisableUpdateMessage=true\n");
+			ctx.runOnClient(mc -> iris("reload"));
+		} catch (Throwable t) { say("bare: " + t); }
+	}
+	/** Makes the server finish every chunk around a place. */
+	private void generate(String dim, int x, int z, int radius) {
+		long t0 = System.currentTimeMillis();
+		sp.getServer().runOnServer(s -> {
+			for (ServerLevel l : s.getAllLevels()) if (l.dimension().toString().contains(dim))
+				for (int i = -radius; i <= radius; i++) for (int k = -radius; k <= radius; k++) l.getChunk((x >> 4) + i, (z >> 4) + k);
+		});
+		say(dim + " generated in " + (System.currentTimeMillis() - t0) / 1000 + " s");
+	}
 	private void waitFor(String d) {
 		try {
 			for (int i = 0; i < 200; i++) {
@@ -238,8 +259,9 @@ public class Shots implements FabricClientGameTest {
 		try {
 			for (int i = 0; i < rounds; i++) {
 				sp.getServer().runOnServer(s -> s.getPlayerList().getPlayers().forEach(q -> q.connection.chunkSender.onChunkBatchReceivedByClient(64f)));
-				ctx.waitTicks(2);
+				ctx.waitTicks(3);
 			}
+			ctx.waitTicks(250);
 			say("chunks loaded: " + ctx.computeOnClient(mc -> mc.level.getChunkSource().getLoadedChunksCount()));
 		} catch (Throwable t) { say("chunks: " + t); }
 	}

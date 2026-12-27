@@ -28,7 +28,7 @@ def forget(s):
     for n in ('sea_lantern', 'verdant_froglight', 'pearlescent_froglight', 'redstone_lamp:lit=true', 'glowstone', 'shroomlight'): s = s.replace(' minecraft:' + n, '')
     return s
 pack('YoiyamiModTest.zip', forget)
-open(os.path.join(RUN, 'config', 'iris.properties'), 'w').write('enableShaders=true\nshaderPack=Yoiyami.zip\ndisableUpdateMessage=true\nmaxShadowRenderDistance=32\n')
+open(os.path.join(RUN, 'config', 'iris.properties'), 'w').write('enableShaders=false\nshaderPack=Yoiyami.zip\ndisableUpdateMessage=true\nmaxShadowRenderDistance=32\n')
 s = open(os.path.join(ROOT, 'shaders', 'shaders.properties'), encoding='utf-8').read()
 for n, l in re.findall(r'^profile\.(\w+) = (.*)$', s, re.M):
     with open(os.path.join(RUN, 'profiles', n + '.properties'), 'w') as o:
