@@ -8,7 +8,10 @@ vec3 heldTint(int item) { return item >= 10100 ? lightSourceColor(item - 10000) 
 vec3 heldLight(vec3 scene, vec3 n) {
     float hl = float(max(heldBlockLightValue, heldBlockLightValue2));
     if (hl < 0.5) return vec3(0.0);
-    vec3 d = scene + vec3(0.0, 0.35, 0.0);
+  #ifdef LIVE_LIGHTS
+    if (dot(relativeEyePosition, relativeEyePosition) >= 1.0) return vec3(0.0);       // seen from outside: the lamp in the hand does it
+  #endif
+    vec3 d = scene + relativeEyePosition + vec3(0.0, 0.35, 0.0);
     float d2 = dot(d, d);
     if (d2 >= hl * hl) return vec3(0.0);
     float dist = sqrt(d2);

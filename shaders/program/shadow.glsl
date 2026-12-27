@@ -35,8 +35,12 @@ layout(r32ui) uniform uimage2D rippleTouch;
 #include "/lib/tracks.glsl"
 layout(r32ui) uniform writeonly uimage2D trackImg;
 #endif
-#if defined SHADOW_ENTITIES && defined VOXEL_LIGHT && (defined WATER_RIPPLES || defined FOOTPRINTS)
-uniform usampler3D voxelIds;
+#if defined SHADOW_ENTITIES && defined LIVE_LIGHTS
+uniform int entityId, currentRenderedItemId;
+#endif
+#if defined SHADOW_ENTITIES && defined VOXEL_LIGHT && (defined WATER_RIPPLES || defined FOOTPRINTS || defined LIVE_LIGHTS)
+layout(r32ui) uniform uimage3D voxelMap;
+#define blockAt(c) imageLoad(voxelMap, c).r
 #endif
 #if defined SHADOW_TERRAIN && defined VOXEL_LIGHT && defined AUTO_LIGHTS
 // Colour of the glowing part of a sprite: bright and colourful texels count most
@@ -169,9 +173,29 @@ void main() {
         vec3 ev = sceneToVoxel(es);
         if (insideVoxel(ev) && all(lessThan(abs(es.xz), vec2(15.5)))) {
             ivec3 ec = ivec3(floor(ev));
-            if ((texelFetch(voxelIds, ec, 0).r & 255u) == 1u && (texelFetch(voxelIds, ec + ivec3(0, 1, 0), 0).r & 255u) != 1u) {
+            if ((blockAt(ec) & 255u) == 1u && (blockAt(ec + ivec3(0, 1, 0)) & 255u) != 1u) {
                 ivec2 rc = ivec2(floor((es.xz + cameraPosition.xz) / RIPPLE_CELL)) - rippleOrigin(cameraPosition);
                 for (int k = 0; k < 9; k++) imageAtomicOr(rippleTouch, clamp(rc + ivec2(k % 3 - 1, k / 3 - 1), ivec2(0), ivec2(RIPPLE_SIZE - 1)), 1u);
+            }
+        }
+    }
+#endif
+
+#if defined SHADOW_ENTITIES && defined LIVE_LIGHTS
+    // light that moves: written into the block map as if a lamp stood there for this frame
+    if ((gl_VertexID & 3) == 0) {
+        bool item = currentRenderedItemId >= 10100 && currentRenderedItemId < 10200;
+        int lid = item ? currentRenderedItemId - 10000 : entityId >= 10100 && entityId < 10200 ? entityId - 10000 : 0;
+        if (lid > 0) {
+            vec3 es = (shadowModelViewInverse * view).xyz;
+            // what the player holds is lit from the eye instead, see heldLight
+            bool own = item && dot(relativeEyePosition, relativeEyePosition) < 1.0 && dot(es + relativeEyePosition, es + relativeEyePosition) < 4.0;
+            vec3 ev = sceneToVoxel(es + vec3(0.0, item ? 0.15 : 0.45, 0.0));
+            if (!own && insideVoxel(ev)) {
+                ivec3 ec = ivec3(floor(ev));
+                uint val = uint(lid) | 256u | LIVE_BIT, old = imageAtomicCompSwap(voxelMap, ec, 0u, val);
+                if (old >= 10u && old < 17u) old = imageAtomicCompSwap(voxelMap, ec, old, val) == old ? 0u : 1u;       // standing in grass
+                if (old == 0u || (old & LIVE_BIT) != 0u) imageAtomicOr(voxelMap, ivec3(0), LIVE_ANY);
             }
         }
     }
@@ -183,7 +207,7 @@ void main() {
         vec3 es = (shadowModelViewInverse * view).xyz;
         if (all(lessThan(abs(es.xz), vec2(15.4))) && insideVoxel(sceneToVoxel(es))) {
             vec3 w = es + cameraPosition;
-            uint below = texelFetch(voxelIds, ivec3(floor(sceneToVoxel(es - vec3(0.0, 0.07, 0.0)))), 0).r;
+            uint below = blockAt(ivec3(floor(sceneToVoxel(es - vec3(0.0, 0.07, 0.0)))));
             if (below != 0u && !voxelSeeThrough(below) && !voxelEmits(below) && (fract(w.y + 0.03) < 0.09 || (voxelPartial(below) && fract((w.y + 0.03) * 8.0) < 0.6))) {
                 // the sides of a leg point outward: press from its corners to the inside
                 vec3 n = mat3(shadowModelViewInverse) * (gl_NormalMatrix * gl_Normal);

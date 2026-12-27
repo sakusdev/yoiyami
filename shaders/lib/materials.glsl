@@ -124,6 +124,14 @@ float lightSourcePower(int m) {
     return 1.0;
 }
 
+// How far the light of a creature or a dropped lamp reaches, as a light level
+float liveLightLevel(int m) {
+    if (m == 100 || m == 103 || m == 104 || m == 106 || m == 107 || m == 105) return 13.5;
+    if (m == 101 || m == 108 || m == 113 || m == 109 || m == 111) return 11.0;
+    if (m == 117) return 9.0;
+    return 7.0;
+}
+
 struct Material {
     float smoothness;
     float f0;       // 0..0.9 dielectric reflectance, 1.0 = metal (albedo tinted)

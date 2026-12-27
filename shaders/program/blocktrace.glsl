@@ -7,8 +7,21 @@
 #include "/lib/space.glsl"
 #include "/lib/materials.glsl"
 #include "/lib/lighting.glsl"
+#ifdef LIVE_LIGHTS
+  #ifdef VSH
+uniform usampler3D voxelIds;
+flat out int vLive;
+  #else
+flat in int vLive;
+  #endif
+#endif
 #ifdef VSH
-void main() { gl_Position = regionQuad(ftransform()); }
+void main() {
+    gl_Position = regionQuad(ftransform());
+#ifdef LIVE_LIGHTS
+    vLive = (texelFetch(voxelIds, ivec3(0), 0).r & 1048576u) != 0u ? 1 : 0;
+#endif
+}
 #endif
 #ifdef FSH
 /* RENDERTARGETS: 12 */
@@ -34,12 +47,17 @@ void main() {
     vec4 g2 = texelFetch(colortex2, px, 0);
     float level = unpack2x8(g2.w).x;
     bool hasHeld = max(heldBlockLightValue, heldBlockLightValue2) > 0;
+  #ifdef LIVE_LIGHTS
+    bool live = vLive != 0;
+  #else
+    const bool live = false;
+  #endif
     // Fast exit for unlit daytime pixels before decoding normals/position/colortex1/lightVolume
-    if (level <= 1e-4 && !hasHeld) return;
+    if (level <= 1e-4 && !hasHeld && !live) return;
 
     vec3 fN = decodeNormal(unpack2x8(g2.z));
     vec3 scene = viewToScene(screenToView((vec2(px) + 0.5) * pixelSize, depth));
-    if (level < 0.005 || isHand(depth)) {
+    if ((level < 0.005 && !live) || isHand(depth)) {
         outLight.rgb = blockLight(level, scene, fN);
         return;
     }
@@ -61,12 +79,31 @@ void main() {
         int ids[4];
         float ws = 0.0;
         int nCand = 0;
+        vec3 moving = vec3(0.0);
+  #ifdef LIVE_LIGHTS
+        vec3 Nl = decodeNormal(g2.xy);
+        bool leafy = live && matIsFoliage(int(texelFetch(colortex1, px, 0).a * 255.0 + 0.5));
+  #endif
         for (int k = 0; k < 4; k++) {
             w[k] = 0.0; ids[k] = 0; lcs[k] = cell;
             if (list[k] == 0u) break;
             ivec3 lc = cell + listOffset(list[k]);
             uint raw = texelFetch(voxelIds, clamp(lc, ivec3(0), VOXEL_SIZE - 1), 0).r;
             if (!voxelEmits(raw)) continue;
+  #ifdef LIVE_LIGHTS
+            if ((raw & LIVE_BIT) != 0u) {
+                // the game gives these no light level, so distance decides
+                int lid = int(raw & 255u);
+                vec3 lp = vec3(lc) + 0.5, dl = lp - v;
+                float len = length(dl), reach = liveLightLevel(lid) - len;
+                float nl = leafy ? 0.55 : sat(dot(Nl, dl / max(len, 0.05))) * step(0.0, dot(fN, dl));
+                if (reach > 0.0 && nl > 0.0) {
+                    vec3 rj = fract(vec3(texelFetch(noisetex, px & 255, 0).b, texelFetch(noisetex, (px + ivec2(37, 91)) & 255, 0).b, texelFetch(noisetex, (px + ivec2(113, 53)) & 255, 0).b) + vec3(0.618034, 0.754878, 0.569840) * float(frameCounter & 255)) - 0.5;
+                    moving = max(moving, lightSourceColor(lid) * traceVoxels(v, lp + rj * 0.45, lc) * (nl * blockLightCurve(reach * (1.0 / 15.0)) * 1.3 * flicker(lid == 106 ? 100 : lid, vec3(7.0))));
+                }
+                continue;
+            }
+  #endif
             lcs[k] = lc; ids[k] = int(raw & 255u) + (voxelPartial(raw) ? 0 : 1000);
             vec3 d = vec3(lc) + 0.5 - v;
             w[k] = lightSourcePower(ids[k] % 1000) / (dot(d, d) + 0.5);
@@ -118,6 +155,7 @@ void main() {
             traced = sum / ws * (blockLightCurve(level) * 0.62 + 0.78 * pow(level, 1.6)) * BLOCKLIGHT_POWER * BLOCKLIGHT_BRIGHTNESS * 1.55;
             traced += plain * 0.012 + heldLight(scene, N);
         }
+        traced += moving * BLOCKLIGHT_POWER * BLOCKLIGHT_BRIGHTNESS;
     }
   #ifdef BLOCK_BOUNCE
     vec3 bn = textureLod(bounceVolume, volumeUV(sceneToVoxel(scene + fN * 0.62)), 0.0).rgb;

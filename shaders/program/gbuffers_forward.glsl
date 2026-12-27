@@ -150,7 +150,8 @@ void main() {
     float glow = smoothstep(0.985, 1.0, lmcoord.x) * smoothstep(0.12, 0.55, maxOf(albedo));
     vec3 col = albedo * lit * shade + albedo * glow * 2.2 * EMISSION_STRENGTH;
     col = mix(col, lit * vec3(0.80, 0.88, 0.92), clear);
-    outScene = vec4(col, c.a * mix(1.0, 0.34, clear));
+    if (isEyeInWater == 1) c.a *= smoothstep(0.50, 0.15, length(vCorner - 0.5));
+    outScene = vec4(col, c.a * mix(1.0, isEyeInWater == 1 ? 0.34 : 0.13, clear));
 #endif
 }
 #endif

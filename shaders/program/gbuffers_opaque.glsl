@@ -118,8 +118,7 @@ uniform sampler2D noisetex;
 uniform vec4 entityColor;
 uniform int entityId;
 #endif
-#ifdef GB_BLOCK
-uniform int blockEntityId;
+#if defined GB_BLOCK || defined GB_ENTITY
 // The window into the End: layers of stars that slide against each other, over a slow nebula
 vec3 endWindow(vec3 dir, vec3 n, vec3 world) {
     vec3 S = vec3(0.0);
@@ -605,7 +604,7 @@ void main() {
                         lin *= mix(vec3(1.0), vec3(0.72, 0.80, 0.80), swashWet);
                         mt.smoothness = mix(mt.smoothness, 0.95, swashWet);
                         N = normalize(mix(N, flatN, swashWet * 0.9));
-                        lin = mix(lin, vec3(0.62, 0.66, 0.66), swashFoam * 0.75);
+                        lin = mix(lin, vec3(0.62, 0.66, 0.66), swashFoam * 0.36);
                         mt.smoothness = mix(mt.smoothness, 0.35, swashFoam);
                     }
     #endif
@@ -771,8 +770,8 @@ void main() {
 #else
     float aoRelief = 15.0 + sat(ao) * 0.98;
 #endif
-#ifdef GB_BLOCK
-    if (blockEntityId == 10124) {
+#if defined GB_BLOCK || defined GB_ENTITY
+    if (all(lessThan(abs(glcolor.rgb - vec3(0.075, 0.15, 0.20)), vec3(0.006)))) {      // the colour Iris paints portals to the End with
         outScene = vec4(endWindow(normalize(vScene), gN, vScene + cameraPosition), aoRelief);
         outAlbedo = vec4(0.0, 0.0, 0.0, 0.25 / 255.0);
         outNormal = vec4(encodeNormal(flatN), pack2x8(encodeNormal(flatN)), pack2x8(light));

@@ -13,10 +13,15 @@ flat out vec3 vDirect, vCloud, vPX, vNX, vPY, vNY, vPZ, vNZ;
 flat out vec3 vLightDir;
 flat out vec4 vFogP;    // x: base, y: rain, z: mist, w: oc
 flat out vec2 vFogWind;
+flat out float vDusk;
 flat out vec4 vAir;     // rgb: colour of the haze, a: sandstorm
 flat out vec4 vCloudP;  // xy: wind, z: covThresh, w: oc
 void main() {
     gl_Position = regionQuad(ftransform());
+    vDusk = 0.0;
+#ifdef WORLD_OVERWORLD
+    vDusk = duskAmount() * sat(SUNSET_COLOR);
+#endif
     LightEnv e = fetchLightEnv();
     vDirect = e.direct; vCloud = e.cloud;
     vPX = e.px; vNX = e.nx; vPY = e.py; vNY = e.ny; vPZ = e.pz; vNZ = e.nz;
@@ -51,6 +56,7 @@ flat in vec3 vLightDir;
 flat in vec4 vFogP;
 flat in vec2 vFogWind;
 flat in vec4 vAir;
+flat in float vDusk;
 flat in vec4 vCloudP;
 uniform sampler2D depthtex0, depthtex1;
 #include "/lib/seendepth.glsl"
@@ -214,7 +220,8 @@ void main() {
             vec3 ambF = (env.px + env.nx + env.pz + env.nz + env.py) * 0.2;
   #if defined WORLD_OVERWORLD
             vec3 hor = skyClear(normalize(vec3(dir.x, max(dir.y, 0.03), dir.z)));
-            ambF = mix(ambF, hor, 0.55) * vAir.rgb;
+            ambF = mix(ambF, hor, 0.55);
+            ambF = mix(ambF, vec3(luma(ambF)), 0.30 * vDusk) * vAir.rgb;
             float indoor = mix(eyeSky, 1.0, 0.04);
   #elif defined WORLD_NETHER
             vec3 netherSky = skyClear(dir) * 1.15;

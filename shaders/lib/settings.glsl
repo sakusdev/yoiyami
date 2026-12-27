@@ -16,6 +16,7 @@ const float shadowDistance      = 112.0;    // [64.0 80.0 96.0 112.0 128.0 160.0
 #define AO_STRENGTH 1.0          // [0.0 0.25 0.50 0.75 1.0 1.25 1.5]
 #define COLORED_LIGHT
 #define AUTO_LIGHTS
+#define MOVING_LIGHTS
 #define BLOCKLIGHT_RAYS 1        // [1 2 4]
 #define BLOCK_BOUNCE
 #define BOUNCE_STRENGTH 1.0      // [0.0 0.25 0.50 0.75 1.0 1.25 1.5 2.0]
@@ -183,6 +184,8 @@ const vec4 shadowcolor0ClearColor = vec4(1.0, 1.0, 1.0, 1.0);
 #endif
 #ifdef AUTO_LIGHTS
 #endif
+#ifdef MOVING_LIGHTS
+#endif
 #ifdef SNOW_TRACKS
 #endif
 #ifdef CLIMATE_AIR
@@ -280,6 +283,9 @@ const vec4 shadowcolor0ClearColor = vec4(1.0, 1.0, 1.0, 1.0);
   #endif
   #if defined VOXEL_GI || defined VOXEL_REFLECTIONS
     #define RAY_FACES
+  #endif
+  #ifdef MOVING_LIGHTS
+    #define LIVE_LIGHTS
   #endif
   #if defined SNOW_TRACKS && defined WORLD_OVERWORLD
     #define FOOTPRINTS

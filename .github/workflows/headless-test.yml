@@ -17,6 +17,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { name: 'nature1', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: nature1 }
+          - { name: 'nature2', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: nature2 }
+          - { name: 'nature3', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: nature3 }
+          - { name: 'things', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: things }
+          - { name: 'things-1.21.4', mc: '1.21.4', api: '0.119.4+1.21.4', scenes: things }
           - { name: 'neo-1.21.1', mc: '1.21.1', loader: neoforge, neo: '21\.1', scenes: neo }
     env:
       SCENES: ${{ matrix.scenes }}
@@ -46,6 +51,7 @@ jobs:
         if: ${{ matrix.loader != 'neoforge' }}
         run: |
           cd headless
+          for i in 1 2 3; do /tmp/gradle-9.9.4/bin/gradle compileJava downloadAssets -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.api }} --no-daemon > pre.txt 2>&1 && break; sleep $((40 * i)); done
           timeout 65m /tmp/gradle-9.9.4/bin/gradle shots -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.api }} --no-daemon --stacktrace > gradle.txt 2>&1 || echo "exit $?" >> gradle.txt
           tail -60 gradle.txt
       - name: run the game on NeoForge

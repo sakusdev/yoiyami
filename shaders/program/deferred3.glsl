@@ -212,6 +212,7 @@ void main() {
     vec3 amb = ambientFrom(env, N);
 #if defined WORLD_OVERWORLD
     float skyL = skyLightCurve(lm.y);
+    if (foliage) skyL = mix(skyL, lm.y * 0.85, 0.55);       // light finds its way from leaf to leaf
     if (isEyeInWater == 1) amb *= max(diveLight(lm.y), vec3(skyL * 0.5)); else amb *= skyL;
 #else
     float skyL = 1.0;
@@ -297,7 +298,7 @@ void main() {
 #ifdef VOXEL_LIGHT
     vec3 block = lod ? BLOCKLIGHT_TINT * blockLightCurve(lm.x) * BLOCKLIGHT_POWER * BLOCKLIGHT_BRIGHTNESS : texelFetch(colortex12, px, 0).rgb;
   #if BLOCKLIGHT_RAYS < 4
-    if (lm.x > 0.01 && !lod && !isHand(depth)) {
+    if ((lm.x > 0.01 || block.r + block.g + block.b > 1e-5) && !lod && !isHand(depth)) {
         float ws = 1.0, inv = -30.0 * INV_LN2 / dist;
         vec2 d = vogelStart(ignT(gl_FragCoord.xy, frameCounter)) * 1.35;
         for (int i = 0; i < 6; i++) {

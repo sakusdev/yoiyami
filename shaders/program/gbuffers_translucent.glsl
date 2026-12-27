@@ -326,7 +326,7 @@ void main() {
                     float foam = (crestF * smoothstep(0.30, 0.55, lace) + trail * smoothstep(0.47, 0.62, lace)) * fr.y;
                     foam += smoothstep(0.22, 0.0, bd + (wob - 0.5) * 0.2) * smoothstep(0.42, 0.60, lace) * 0.30;
                     foam *= smoothstep(44.0, 26.0, dist);
-                    col = mix(col, (env.py * skyL + env.direct * sh * sat(L.y) * (1.0 / PI)) * 0.62, sat(foam) * 0.62);
+                    col = mix(col, (env.py * skyL + env.direct * sh * sat(L.y) * (1.0 / PI)) * 0.62, sat(foam) * 0.44);
                 }
             }
 #endif

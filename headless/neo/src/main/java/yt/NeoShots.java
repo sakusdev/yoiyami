@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** A short walk through the pack on NeoForge, driven from its own thread. */
@@ -35,7 +35,7 @@ public class NeoShots {
 	private final int y0 = 63;
 
 	public NeoShots() {
-		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> { synchronized (ticks) { ticks.incrementAndGet(); ticks.notifyAll(); } });
+		NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post e) -> { synchronized (ticks) { ticks.incrementAndGet(); ticks.notifyAll(); } });
 		Thread t = new Thread(this::go, "yoiyami");
 		t.setDaemon(true);
 		t.start();

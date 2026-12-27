@@ -134,7 +134,12 @@ void main() {
         L = mix(L, rc, rainStrength * 0.93);
     }
     L += vec3(0.30, 0.42, 0.62) * 0.00016 * NIGHT_BRIGHTNESS; // airglow
-    if (dir.y < 0.0) L *= mix(vec3(1.0), vec3(0.34, 0.41, 0.50), smoothstep(-0.004, -0.26, dir.y));
+    if (dir.y < 0.0) {
+        // hazy land far away, not a copy of the glow above it
+        float dn = smoothstep(-0.004, -0.26, dir.y), dk = smoothstep(0.0, -0.10, dir.y) * vSkyParams.y;
+        L = mix(L, vec3(luma(L)) * vec3(0.92, 0.94, 1.10), dk * 0.72) * mix(1.0, 0.55, dk);
+        L *= mix(vec3(1.0), vec3(0.34, 0.41, 0.50), dn);
+    }
 #endif
     outSky = vec4(max(L, vec3(0.0)), 1.0);
 }

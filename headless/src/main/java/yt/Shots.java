@@ -346,6 +346,7 @@ public class Shots implements FabricClientGameTest {
 					var g = l.getBlockState(m.set(x, y - 1, z));
 					if (g.is(net.minecraft.tags.BlockTags.LEAVES) || g.is(net.minecraft.tags.BlockTags.LOGS) || !g.getFluidState().isEmpty()) continue;
 				}
+				double home = place.equals("village") || l.getBiome(m.set(x, y, z)).unwrapKey().map(Object::toString).orElse("").endsWith("minecraft:" + place + "]") ? 0 : -70;
 				double ex = x + .5, ey = y + 1.62 + lift, ez = z + .5;
 				if (!cave && !under && !l.getBlockState(m.set(x, (int) Math.floor(ey), z)).isAir()) continue;
 				for (int a = 0; a < 16; a++) {
@@ -364,7 +365,7 @@ public class Shots implements FabricClientGameTest {
 						if (place.equals("village") || key.endsWith("minecraft:" + place + "]")) own++;
 					}
 					double mean = sum / n, dev = Math.sqrt(Math.max(sq / n - mean * mean, 0));
-					double score = mean * .6 + dev * 1.6 + own * 3 - (near < 5 ? 25 : 0) + (water ? Math.min(wet, 7) * 6 : -wet * 2);
+					double score = home + mean * .6 + dev * 1.6 + own * 3 - (near < 5 ? 25 : 0) + (water ? Math.min(wet, 7) * 6 : -wet * 2);
 					if (place.equals("village")) { double t = Math.toRadians(yaw), dd = Math.hypot(ex - px, ez - pz), dot = (-Math.sin(t) * (px - ex) + Math.cos(t) * (pz - ez)) / Math.max(dd, 1); score += dot * 40 - Math.abs(dd - 26); }
 					if (score > best[5]) best = new double[] {ex, ey, ez, yaw, cave ? 2 : lift > 3 ? 9 : 3, score};
 				}
@@ -452,14 +453,23 @@ public class Shots implements FabricClientGameTest {
 		cmd("item replace entity @a armor.chest with minecraft:iron_chestplate"); cmd("item replace entity @a armor.head with minecraft:golden_helmet");
 		client("camera", mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT)); shot("t14_third_person_night", null, Map.of(), 12);
 		time(2500); shot("t15_third_person_day", null, Map.of(), 12);
-		client("camera", mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		// light that moves: a player with a torch behind the house corner, burning and glowing creatures, a dropped lantern
+		hand("torch", "air"); time(16500); client("hud", mc -> mc.options.hideGui = true);
+		client("camera", mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK)); stand(-6.5, 4, -3, 1.0, -8, "creative"); shot("t30_live_player", null, Map.of(), 30);
+		client("camera", mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)); hand("air", "air"); cmd("gamemode spectator @a");
+		set(-6, 0, -6, "air"); set(6, 0, -7, "air"); set(0, 3, 0, "air");
+		mob("zombie", -4.5, -5.5, 160, ",Fire:32000s,HasVisualFire:1b"); mob("blaze", 5, -6, 200, "");
+		cmd("summon minecraft:item " + (x0 + 0.5) + " " + (y0 + 0.1) + " " + (z0 - 7.5) + " {Item:{id:\"minecraft:soul_lantern\",count:1},PickupDelay:32767,Age:-32768}");
+		view(x0 + 0.5, y0 + 3.4, z0 - 13.5, 0, 14); shot("t31_live_creatures", null, Map.of(), 30);
+		clearMobs(); ctx.waitTicks(20); shot("t32_live_gone", null, Map.of(), 20);
+		set(-6, 0, -6, "torch"); set(6, 0, -7, "soul_torch"); set(0, 3, 0, "lantern[hanging=true]"); client("hud", mc -> mc.options.hideGui = false);
 
 		// water: from above, on it, and below
 		fill(-12, -9, -40, 12, -1, -16, "sandstone"); fill(-11, -8, -39, 11, -1, -17, "water"); fill(-12, 0, -40, 12, 6, -16, "air");
 		for (int i = 0; i < 12; i++) set(-8 + i * 7 % 17, -8, -36 + i * 5 % 17, i % 3 == 0 ? "sea_pickle[pickles=4,waterlogged=true]" : "seagrass");
 		set(4, -7, -30, "sea_lantern"); set(-3, -1, -20, "lily_pad"); set(-3, 0, -20, "lily_pad"); set(-2, 0, -21, "lily_pad");
 		hand("air", "air");
-		cmd("summon minecraft:oak_boat " + (x0 + 1) + " " + y0 + " " + (z0 - 22)); mob("cod", 3, -26, 0, ""); mob("dolphin", -4, -27, 60, "");
+		cmd("summon minecraft:oak_boat " + (x0 + 1) + " " + y0 + " " + (z0 - 22)); mob("cod", 3, -26, 0, ""); mob("dolphin", -4, -27, 60, ""); mob("glow_squid", 0, -26, 0, "");
 		ctx.waitTicks(20);
 		client("hud", mc -> mc.options.hideGui = true);
 		stand(-1, -14.5, 1, -1.0, -24, "spectator"); shot("t16_water_boat", "MEDIUM", Map.of(), 25);
