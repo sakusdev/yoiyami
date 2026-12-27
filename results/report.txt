@@ -1,6 +1,22 @@
 GL llvmpipe (LLVM 20.1.2, 256 bits) | 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
 spawn 0 80 0
-chunks: java.lang.AssertionError: Timed out waiting for predicate
-01_spawn_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no | load 1 s, 359 ms per tick
-02_cabin_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no | load 0 s, 429 ms per tick
-03_cabin_high: IrisRenderingPipeline pack=Yoiyami.zip error=no | load 4 s, 997 ms per tick
+chunks loaded: 25
+01_day_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 295 ms per tick
+02_day_low: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 2 s, 299 ms per tick
+03_night_medium: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 271 ms per tick
+04_fireflies: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 309 ms per tick
+05_lamp_listed: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 273 ms per tick
+06_lamp_unlisted: IrisRenderingPipeline pack=YoiyamiModTest.zip error=no gl=0 | load 0 s, 271 ms per tick
+07_lamp2_unlisted: IrisRenderingPipeline pack=YoiyamiModTest.zip error=no gl=0 | load 0 s, 301 ms per tick
+08_rain_inside: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 2 s, 759 ms per tick
+09_rain_outside: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 657 ms per tick
+10_autumn: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 255 ms per tick
+11_winter: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 258 ms per tick
+12_aurora: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 265 ms per tick
+13_snow_before: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 262 ms per tick
+14_snow_walkers: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 311 ms per tick
+15_snow_prints: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 302 ms per tick
+chunks loaded: 0
+16_nether: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 1 s, 312 ms per tick
+chunks loaded: 152
+17_end: IrisRenderingPipeline pack=Yoiyami.zip error=no gl=0 | load 0 s, 276 ms per tick
