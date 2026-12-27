@@ -1,0 +1,11 @@
+// The same pack in the real game on NeoForge. Version 21.1.x is Minecraft 1.21.1.
+plugins {
+	id 'java-library'
+	id 'net.neoforged.moddev' version '2.0.139'
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+neoForge {
+	version = project.property('neo_version')
+	runs { client { client(); gameDirectory = project.file('run'); jvmArgument '-Xmx5G' } }
+	mods { yoiyami_headless { sourceSet sourceSets.main } }
+}

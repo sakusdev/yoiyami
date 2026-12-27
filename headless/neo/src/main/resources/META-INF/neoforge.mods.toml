@@ -1,0 +1,7 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+[[mods]]
+modId = "yoiyami_headless"
+version = "1.0.0"
+displayName = "Yoiyami headless test"

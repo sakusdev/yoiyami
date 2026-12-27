@@ -17,10 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: 'nature1', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: nature1 }
-          - { name: 'nature2', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: nature2 }
-          - { name: 'nature3', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: nature3 }
-          - { name: 'things', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: things }
+          - { name: 'neo-1.21.1', mc: '1.21.1', loader: neoforge, neo: '21\.1', scenes: neo }
     env:
       SCENES: ${{ matrix.scenes }}
       LIBGL_ALWAYS_SOFTWARE: '1'
@@ -40,16 +37,28 @@ jobs:
           sudo sed -i 's/1280x1024x24/1920x1080x24/' /usr/bin/xvfb-run
           xvfb-run -a glxinfo -B | tee glinfo.txt
       - name: mods, pack and settings
-        run: python3 headless/prepare.py ${{ matrix.mc }} "$GITHUB_WORKSPACE" 2>&1 | tee prepare.txt
+        run: python3 headless/prepare.py ${{ matrix.mc }} "$GITHUB_WORKSPACE" ${{ matrix.loader || 'fabric' }} 2>&1 | tee prepare.txt
       - name: gradle
         run: |
           curl -fsSL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
           unzip -q /tmp/g.zip -d /tmp
       - name: run the game
+        if: ${{ matrix.loader != 'neoforge' }}
         run: |
           cd headless
           timeout 65m /tmp/gradle-9.9.4/bin/gradle shots -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.api }} --no-daemon --stacktrace > gradle.txt 2>&1 || echo "exit $?" >> gradle.txt
           tail -60 gradle.txt
+      - name: run the game on NeoForge
+        if: ${{ matrix.loader == 'neoforge' }}
+        run: |
+          cd headless/neo
+          V=$(curl -fsSL https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml | grep -oE '<version>${{ matrix.neo }}\.[0-9]+</version>' | tail -1 | sed 's/<[^>]*>//g')
+          echo "neoforge $V" | tee -a "$GITHUB_WORKSPACE/prepare.txt"
+          timeout 55m xvfb-run -a /tmp/gradle-9.9.4/bin/gradle runClient -Pneo_version=$V --no-daemon --stacktrace > ../gradle.txt 2>&1 || echo "exit $?" >> ../gradle.txt
+          tail -60 ../gradle.txt
+          mkdir -p ../run/out ../run/logs && cp run/screenshots/* ../run/out/ || true
+          cp run/logs/latest.log ../run/logs/ || true
+          cp -r run/crash-reports ../run/ || true
       - name: keep the results
         if: always()
         run: |
