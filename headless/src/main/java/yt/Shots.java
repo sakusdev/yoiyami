@@ -34,10 +34,10 @@ public class Shots implements FabricClientGameTest {
 			ctx.getInput().resizeWindow(lake ? 1920 : 1280, lake ? 1080 : 720);
 			ctx.runOnClient(mc -> { mc.options.hideGui = true; mc.options.renderDistance().set(7); mc.options.simulationDistance().set(5); });
 			say("GL " + ctx.computeOnClient(mc -> org.lwjgl.opengl.GL11.glGetString(org.lwjgl.opengl.GL11.GL_RENDERER) + " | " + org.lwjgl.opengl.GL11.glGetString(org.lwjgl.opengl.GL11.GL_VERSION)));
-			sp = lake || only.equals("smoke") ? ctx.worldBuilder().create() : ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(c -> c.setSeed("yoiyami")).create();
+			sp = lake || only.equals("smoke") || only.equals("debug") ? ctx.worldBuilder().create() : ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(c -> c.setSeed("yoiyami")).create();
 			try {
 				rules();
-				if (lake) lake(); else scenes(only.equals("smoke"));
+				if (lake) lake(); else if (only.equals("debug")) debug(); else scenes(only.equals("smoke"));
 			} finally {
 				sp.close();
 			}
@@ -50,6 +50,55 @@ public class Shots implements FabricClientGameTest {
 		save();
 	}
 
+	/** Looks into the volumes and uniforms of the lamp light. */
+	private void debug() throws Exception {
+		y0 = 63; x0 = z0 = 0;
+		look(x0 - 14, y0 + 9, z0 - 18, x0, y0 + 2, z0);
+		bare(); chunks(40); build(); time(14200);
+		look(x0 - 8, y0 + 4.2, z0 - 11, x0 + 1, y0 + 2, z0);
+		shot("d1_night", "MEDIUM", Map.of(), 25);
+		for (int i = 0; i < 3; i++) { ctx.waitTicks(1); ctx.runOnClient(mc -> dump()); }
+		shot("d2_night", null, Map.of(), 10);
+	}
+	private static Object field(Object o, String n) throws Exception {
+		for (Class<?> c = o.getClass(); c != null; c = c.getSuperclass()) try { var f = c.getDeclaredField(n); f.setAccessible(true); return f.get(o); } catch (NoSuchFieldException e) { }
+		throw new NoSuchFieldException(n + " in " + o.getClass());
+	}
+	private void dump() {
+		try {
+			Object pm = iris("getPipelineManager"), pl = pm.getClass().getMethod("getPipelineNullable").invoke(pm);
+			for (Object im : (Iterable<?>) field(pl, "customImages")) {
+				String n = (String) field(im, "name");
+				int id = (Integer) im.getClass().getMethod("getId").invoke(im);
+				boolean list = n.equals("lightListImg"), vox = n.equals("voxelMap"), vol = n.equals("lightVolumeImg");
+				if (!list && !vox && !vol) continue;
+				int d = vox ? 128 : 256;
+				java.nio.ByteBuffer b = org.lwjgl.system.MemoryUtil.memCalloc(128 * 64 * d * (vox ? 4 : 8));
+				org.lwjgl.opengl.GL11.glPixelStorei(org.lwjgl.opengl.GL11.GL_PACK_ALIGNMENT, 1);
+				org.lwjgl.opengl.GL45.glGetTextureImage(id, 0, vox ? 0x8D94 : list ? 0x8D99 : 0x1908, vox ? 0x1405 : list ? 0x1403 : 0x140B, b);
+				int[] c = new int[2]; int emit = 0;
+				for (int k = 0; k < 128 * 64 * d; k++) {
+					if (vox) { int q = b.getInt(k * 4); if (q != 0) c[0]++; int m = q & 255; if (m >= 100 && m < 200) emit++; }
+					else if ((b.getLong(k * 8) & 0xFFFFFFFFFFFFL) != 0) c[k / (128 * 64 * 128)]++;
+				}
+				org.lwjgl.system.MemoryUtil.memFree(b);
+				say("  " + n + " id " + id + " filled " + c[0] + " / " + c[1] + (vox ? " emitters " + emit : ""));
+			}
+			Object sc = field(pl, "shadowCompositeRenderer");
+			for (Object p : (Iterable<?>) field(sc, "passes")) for (Object cp : (Object[]) field(p, "computes")) if (cp != null) {
+				int id = (Integer) cp.getClass().getMethod("getProgramId").invoke(cp);
+				StringBuilder o = new StringBuilder("  compute " + id + " groups " + cp.getClass().getMethod("getWorkGroups", float.class, float.class).invoke(cp, 1280f, 720f));
+				for (String u : new String[] {"cameraPosition", "previousCameraPosition", "frameCounter", "voxelIds", "lightListImg", "lightVolumeImg", "bounceImg", "voxelColorImg"}) {
+					int l = org.lwjgl.opengl.GL20.glGetUniformLocation(id, u);
+					if (l < 0) { o.append(' ').append(u).append(" -"); continue; }
+					if (u.endsWith("Position")) { float[] v = new float[3]; org.lwjgl.opengl.GL20.glGetUniformfv(id, l, v); o.append(' ').append(u).append(' ').append(java.util.Arrays.toString(v)); }
+					else o.append(' ').append(u).append(' ').append(org.lwjgl.opengl.GL20.glGetUniformi(id, l));
+				}
+				say(o.toString());
+			}
+			say("  gl " + org.lwjgl.opengl.GL11.glGetError());
+		} catch (Throwable t) { say("dump: " + t); }
+	}
 	private void rules() {
 		for (String c : new String[] {"gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false", "gamerule sendCommandFeedback false", "gamerule randomTickSpeed 0", "gamerule doFireTick false",
 			"gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false", "gamerule send_command_feedback false", "gamerule random_tick_speed 0",
