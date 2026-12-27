@@ -31,7 +31,8 @@ public class Shots implements FabricClientGameTest {
 		try {
 			Files.createDirectories(run.resolve("out"));
 			boolean lake = only.equals("lake");
-			ctx.getInput().resizeWindow(lake ? 1920 : 1280, lake ? 1080 : 720);
+			boolean big = lake || only.startsWith("naturephoto");
+			ctx.getInput().resizeWindow(big ? 1920 : 1280, big ? 1080 : 720);
 			ctx.runOnClient(mc -> { mc.options.hideGui = true; mc.options.renderDistance().set(only.startsWith("nature") ? 10 : 7); mc.options.simulationDistance().set(5); });
 			say("GL " + ctx.computeOnClient(mc -> org.lwjgl.opengl.GL11.glGetString(org.lwjgl.opengl.GL11.GL_RENDERER) + " | " + org.lwjgl.opengl.GL11.glGetString(org.lwjgl.opengl.GL11.GL_VERSION)));
 			sp = lake || only.equals("smoke") || only.equals("debug") || only.equals("things") ? ctx.worldBuilder().create() : ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(c -> c.setSeed("yoiyami")).create();
@@ -281,11 +282,16 @@ public class Shots implements FabricClientGameTest {
 		String[][] C = {
 			{"forest", "2500", "", "MEDIUM", "0", "", "SEASONS=4"}, {"forest", "1200", "after", "MEDIUM", "0", ""}, {"meadow", "3500", "", "MEDIUM", "0", ""}, {"snowy_plains", "1200", "", "MEDIUM", "0", ""},
 			{"mangrove_swamp", "800", "", "MEDIUM", "0", "w"}, {"windswept_hills", "10800", "", "MEDIUM", "1", ""}, {"sunflower_plains", "2000", "", "LOW", "0", ""}, {"sunflower_plains", "2000", "", "MEDIUM", "0", ""}, {"sunflower_plains", "2000", "", "ULTRA", "0", ""},
-			{"desert", "3000", "rain", "MEDIUM", "0", ""}, {"badlands", "5000", "", "MEDIUM", "1", ""}, {"taiga", "300", "", "MEDIUM", "0", ""}, {"deep_ocean", "12600", "", "MEDIUM", "14", "w"}};
+			{"badlands", "5000", "", "MEDIUM", "1", ""}, {"badlands", "5000", "rain", "MEDIUM", "1", ""}, {"taiga", "300", "", "MEDIUM", "0", ""}, {"deep_ocean", "12600", "", "MEDIUM", "14", "w"}};
+		String[][] D = {
+			{"beach", "12300", "", "PHOTO", "1", "w"}, {"cherry_grove", "1000", "", "PHOTO", "2", ""}, {"warm_ocean", "5000", "under", "PHOTO", "0", "w"}, {"forest", "2500", "", "PHOTO", "0", "", "SEASONS=4"}};
+		String[][] G = {
+			{"jagged_peaks", "1500", "", "PHOTO", "2", ""}, {"river", "9000", "", "PHOTO", "1", "w"}, {"taiga", "300", "", "PHOTO", "0", ""}, {"village", "13300", "", "PHOTO", "1", ""}, {"badlands", "5000", "rain", "PHOTO", "1", ""}};
+		if (which.startsWith("naturephoto")) { A = which.endsWith("2") ? G : D; }
 		int n = 0; String last = "";
 		for (String[] q : which.equals("nature3") ? C : which.equals("nature2") ? B : A) {
 			n++;
-			String name = String.format("n%s%02d_%s", which.equals("nature3") ? "c" : which.equals("nature2") ? "b" : "a", n, q[0]);
+			String name = String.format("n%s%02d_%s", which.startsWith("naturephoto") ? "p" + which.substring(11) : which.equals("nature3") ? "c" : which.equals("nature2") ? "b" : "a", n, q[0]);
 			Map<String, String> more = new LinkedHashMap<>(Map.of("CLOUD_SPEED", "0.0"));
 			for (int i = 6; i < q.length; i++) more.put(q[i].split("=")[0], q[i].split("=")[1]);
 			try {

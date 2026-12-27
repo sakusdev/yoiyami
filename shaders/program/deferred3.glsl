@@ -182,6 +182,15 @@ void main() {
         vec4 ci = highCloudsFast(dir, vCloudLightDir, env, cp);
         sky = sky * ci.a + ci.rgb;
         vec4 c = textureLod(colortex9, rtHalf(uv), 0.0);
+  #ifndef PHOTO_MODE
+        if (c.a < 0.999) {
+            // the clouds are drawn at half size: bring their edges back
+            vec2 o = pixelSize * 2.6;
+            vec4 a = textureLod(colortex9, rtHalf(uv + vec2(o.x, 0.0)), 0.0) + textureLod(colortex9, rtHalf(uv - vec2(o.x, 0.0)), 0.0) + textureLod(colortex9, rtHalf(uv + vec2(0.0, o.y)), 0.0) + textureLod(colortex9, rtHalf(uv - vec2(0.0, o.y)), 0.0);
+            c += clamp((c - a * 0.25) * 1.1, -0.35 * abs(c) - 0.02, 0.35 * abs(c) + 0.02);
+            c = vec4(max(c.rgb, vec3(0.0)), sat(c.a));
+        }
+  #endif
         sky = sky * c.a + c.rgb;
 #endif
     }

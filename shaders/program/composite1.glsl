@@ -113,7 +113,7 @@ void main() {
         vec3 dir = scene / max(dist, 1e-4);
         float d = length(scene.xz) / farView;
         float f = 1.0 - exp(-pow(d * 1.12, 9.0) * 1.6);
-        col = mix(col, skyClear(normalize(vec3(dir.x, max(dir.y, 0.0), dir.z))), f);
+        col = mix(col, skyClear(dir), f);
     }
 #endif
 

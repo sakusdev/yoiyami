@@ -671,7 +671,16 @@ void main() {
 #endif
 
 #ifdef GB_EMISSIVE
-    mt.emission = 1.0;
+    // Written as light, not as a surface: depending on the version, the game draws bolts and beams after the lighting pass
+    if (glcolor.a < 0.6) discard;           // the faint shell around a beacon beam
+    {
+        vec3 c = lin / max(maxOf(lin), 0.05) * (0.35 + 0.65 * maxOf(lin)) * 2.3 * EMISSION_STRENGTH;
+        outScene = vec4(c, 15.0 + 0.98);
+        outAlbedo = vec4(0.0, 0.0, 0.0, (float(MAT_EMISSIVE) + 0.25) / 255.0);
+        outNormal = vec4(encodeNormal(flatN), pack2x8(encodeNormal(flatN)), pack2x8(lmcoord));
+        outMaterial = vec4(0.0, 0.04, 0.0, 0.0);
+        return;
+    }
 #endif
 #ifdef GB_ENTITY
     if (entityId == 10001) mt.emission = 1.0;

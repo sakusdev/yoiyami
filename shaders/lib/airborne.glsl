@@ -42,19 +42,19 @@ bool belowLeaves(vec3 scene) {
     return false;
 }
 vec4 fallingLeaves(vec3 dir, float dist, float amount) {
-    const float C = 2.4, V = 5.5, R = 0.085;
+    const float C = 1.7, V = 2.9, R = 0.082;
     float t0 = frameTimeCounter, angle = 1.0 / (gbufferProjection[1].y * viewSize.y);
     vec3 base = vec3(mod(cameraPosition.xz, C * 512.0), cameraPosition.y).xzy;
     ivec2 last = ivec2(1 << 20);
-    for (int i = 0; i < 11; i++) {
-        float t = 1.0 + float(i) * (0.95 + float(i) * 0.055);
+    for (int i = 0; i < 13; i++) {
+        float t = 0.9 + float(i) * (0.80 + float(i) * 0.045);
         if (t > dist) break;
         vec3 p = base + dir * t;
         ivec2 cell = ivec2(floor(p.xz / C));
         if (cell == last) continue;
         last = cell;
         vec3 h = hash33(vec3(cell & 511, 7.0));
-        if (h.x > 0.42 * amount) continue;
+        if (h.x > 0.72 * amount) continue;
         vec3 k = hash33(vec3(cell & 511, 23.0));
         float fall = t0 * (0.50 + 0.35 * k.x) - h.z * V;
         float id = floor((p.y + fall) / V + 0.5);

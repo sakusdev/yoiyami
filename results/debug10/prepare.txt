@@ -1,3 +1,0 @@
-mod iris-fabric-1.9.7+mc1.21.10.jar 1.9.7+1.21.10-fabric 2025-12-18T21:18:30.951875Z
-iris asks for [('AANobbMI', 'sFfidWgd')]
-mod sodium-fabric-0.7.3+mc1.21.10.jar mc1.21.10-0.7.3-fabric 2025-11-10T18:51:15.477709Z

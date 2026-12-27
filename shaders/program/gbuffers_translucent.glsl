@@ -115,19 +115,19 @@ uniform sampler2D depthtex1;
 #include "/lib/swash.glsl"
 uniform usampler3D voxelIds;
 #define HAVE_VOXEL_IDS
-// horizontal distance to the nearest bank, 9 when there is none close by
-float bankDistance(vec3 scene) {
+// x: horizontal distance to the nearest bank, 9 when there is none close by, y: how open the water is around here
+vec2 bankDistance(vec3 scene) {
     vec3 v = sceneToVoxel(scene - vec3(0.0, 0.3, 0.0));
-    if (!insideVoxel(v)) return 9.0;
+    if (!insideVoxel(v)) return vec2(9.0, 1.0);
     ivec3 c = ivec3(floor(v));
     vec2 f = fract(v.xz) - 0.5;
-    float d = 9.0;
+    float d = 9.0, wide = 0.0;
     for (int z = -2; z <= 2; z++) for (int x = -2; x <= 2; x++) {
         uint raw = texelFetch(voxelIds, c + ivec3(x, 0, z), 0).r;
-        if (voxelOpen(raw)) continue;
+        if (voxelOpen(raw)) { wide += 1.0 / 25.0; continue; }
         d = min(d, length(max(abs(vec2(x, z) - f) - 0.5, vec2(0.0))));
     }
-    return d;
+    return vec2(d, wide);
 }
   #endif
 #endif
@@ -316,7 +316,8 @@ void main() {
 #if defined VOXEL_LIGHT && defined GB_TERRAIN && defined SHORE_WAVES
             // small waves travelling to the bank, broken into lace
             if (fN.y > 0.5 && dist < 44.0 && lmcoord.y > 0.5) {
-                float bd = bankDistance(vScene);
+                vec2 bank = bankDistance(vScene);
+                float bd = bank.x;
                 if (bd < 2.0) {
                     vec2 fr = swashFront(world.xz);
                     float wob = textureLod(noisetex, world.xz * 0.55, 0.0).g, lace = textureLod(noisetex, world.xz * 1.35 + vec2(wob, -wob) * 0.12, 0.0).r;
@@ -325,7 +326,7 @@ void main() {
                     float trail = step(0.0, dd) * exp(-dd * 2.6) * 0.55;
                     float foam = (crestF * smoothstep(0.30, 0.55, lace) + trail * smoothstep(0.47, 0.62, lace)) * fr.y;
                     foam += smoothstep(0.22, 0.0, bd + (wob - 0.5) * 0.2) * smoothstep(0.42, 0.60, lace) * 0.30;
-                    foam *= smoothstep(44.0, 26.0, dist);
+                    foam *= smoothstep(44.0, 26.0, dist) * smoothstep(0.30, 0.72, bank.y);      // no surf in ditches and ponds
                     col = mix(col, (env.py * skyL + env.direct * sh * sat(L.y) * (1.0 / PI)) * 0.62, sat(foam) * 0.44);
                 }
             }
