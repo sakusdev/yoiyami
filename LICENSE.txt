@@ -1,0 +1,167 @@
+宵闇 Yoiyami Shaders 利用規約 1.0
+(English version below)
+
+© 2026 sakusdev
+配布元: https://github.com/sakusdev/yoiyami
+
+この規約は、このリポジトリと配布zipに含まれるすべてのファイルに適用されます。
+images フォルダの画像を「画像」、それ以外のファイルを「本作品」と呼びます。
+本作品や画像を複製、改変、配布した時点で、この規約に同意したものとみなします。
+
+日本語版と英語版の規約に相違がある場合は、日本語版の規約が優先します。
+
+
+1. 自由にできること
+
+  次のことは、連絡や許可なしに行えます。
+
+  (1) 本作品を使って遊ぶこと。個人やサーバの仲間うちで改造して使うこと。
+  (2) 本作品を使った動画、配信、スクリーンショットを公開し、収益を得ること。
+  (3) 本作品を、無料で入手できるModパックに同梱すること。
+      設定を変えた状態でもかまいません。このファイル（LICENSE.txt）を一緒に
+      入れてください。
+  (4) 第2条の条件を守って、改造版を配布すること。
+
+
+2. 改造版を配布するときの条件
+
+  (1) 本作品のファイルを変更したもの、および本作品のコードを写して作ったファイルは、
+      読んで編集できる形で、この規約のもとで公開してください。
+      独立して自作したファイルには、この規約を適用しなくてもかまいません。
+  (2) 改造版には別の名前を付けてください。名前に「宵闇」「Yoiyami」は使えません。
+      大文字と小文字、かな表記などを変えたものも同じです。
+      説明文に「Yoiyami Shaders を元にしています」と書くことはできます。
+  (3) このファイルと著作権表示を残し、変更した旨を同梱ファイルに書いてください。
+  (4) 無料で入手できるようにしてください。
+
+
+3. できないこと
+
+  (1) 転載。改造していない本作品を、ほかの配布サイトなどで配布することはできません。
+      設定の初期値、名前、コメントを変えただけのものなど、見た目や動作が
+      ほとんど変わらないものを配布することも、転載とみなします。
+      紹介するときは、配布元のページにリンクしてください。
+      第1条(3)のModパックへの同梱と、GitHubの機能によるフォークは、転載に含みません。
+  (2) 販売。本作品、改造版、またはそれらを含むものについて、代金や会費の支払いを
+      入手の条件にすることはできません。期間限定の先行公開も同じです。
+      配布ページの広告や、任意の寄付を受け取ることは、販売に含みません。
+  (3) 本作品を自分が作ったものと偽ること。
+
+
+4. 保証と責任
+
+  本作品と画像は現状のまま提供され、動作を含むいかなる保証もありません。
+  これらを使って生じた損害について、作者は、法令で認められる範囲で責任を負いません。
+
+
+5. 画像
+
+  画像には、第1条から第3条の代わりに、次の条件が適用されます。
+
+  (1) 本作品を紹介、レビュー、報道するために、連絡や許可なしに使えます。
+      収益化している動画や記事でも使えます。
+  (2) その目的の範囲で、切り抜き、縮小、文字入れなどの加工ができます。
+      本作品の見た目を偽るような加工はできません。
+  (3) 使うときは「画像: Yoiyami Shaders by sakusdev」のようなクレジットか、
+      配布元のページへのリンクを付けてください。
+  (4) 本作品の紹介以外の目的では使えません。改造版やほかの作品の宣伝に使うこと、
+      素材として再配布すること、画像やそれを使った商品を販売することはできません。
+      GitHubの機能によるフォークに画像が含まれることは、かまいません。
+
+
+6. その他
+
+  (1) この規約に違反した場合、本作品と画像を利用する許可は終了します。
+  (2) 規約が改定されても、すでに公開された版には、その版に付いている規約が適用されます。
+  (3) この規約にない使い方や例外の相談は、配布元のページのIssuesで受け付けます。
+
+
+======================================================================
+
+Yoiyami Shaders Terms of Use 1.0
+(Translation for reference)
+
+© 2026 sakusdev
+Official page: https://github.com/sakusdev/yoiyami
+
+These terms apply to every file in this repository and in the distributed zip.
+The pictures in the images folder are called "the Pictures", and all other files
+are called "the Work". By copying, modifying or distributing the Work or the
+Pictures, you accept these terms.
+
+If there is any discrepancy between the Japanese and English versions, the Japanese
+version prevails.
+
+
+1. What you may do
+
+  You may do the following without asking.
+
+  (1) Play with the Work, and modify it for yourself or within your own server
+      group.
+  (2) Publish videos, streams and screenshots made with the Work, and earn money
+      from them.
+  (3) Include the Work in a modpack that is free to obtain, with changed settings
+      if you like. Keep this file (LICENSE.txt) with it.
+  (4) Distribute modified versions that meet the conditions in section 2.
+
+
+2. Conditions for distributing a modified version
+
+  (1) Files of the Work that you changed, and files that contain code copied from
+      the Work, must be published in readable, editable form under these terms.
+      These terms do not have to apply to files you wrote independently.
+  (2) Give the modified version a different name. The name must not contain
+      "宵闇" or "Yoiyami", in any capitalization or script (such as "よいやみ").
+      You may state in its description that it is based on Yoiyami Shaders.
+  (3) Keep this file and the copyright notice, and state in an included file that
+      you made changes.
+  (4) Make it available free of charge.
+
+
+3. What you may not do
+
+  (1) Reupload. You may not distribute the unmodified Work on other download sites
+      or similar places. Distributing a version that looks and works almost the
+      same, such as one with only its default settings, name or comments changed,
+      also counts as a reupload. Link to the official page instead.
+      Modpacks under section 1 (3) and forks made with GitHub's own features are
+      not reuploads.
+  (2) Sell. You may not make payment or a paid membership a condition for
+      obtaining the Work, a modified version, or anything that contains them.
+      This includes paid early access.
+      Advertising on a download page and voluntary donations are not sales.
+  (3) Claim that you created the Work.
+
+
+4. No warranty
+
+  The Work and the Pictures are provided as is, without warranty of any kind. To the
+  extent permitted by law, the author is not liable for any damage arising from
+  their use.
+
+
+5. The Pictures
+
+  Instead of sections 1 to 3, the following conditions apply to the Pictures.
+
+  (1) You may use them without asking in order to introduce, review or report on
+      the Work, including in monetized videos and articles.
+  (2) Within that purpose you may crop, resize, caption or similarly edit them.
+      You may not edit them in a way that misrepresents how the Work looks.
+  (3) When you use them, add a credit such as "Image: Yoiyami Shaders by sakusdev"
+      or a link to the official page.
+  (4) You may not use them for any purpose other than introducing the Work. You may
+      not use them to promote modified versions or other works, redistribute them as
+      stock material, or sell them or goods made with them.
+      It is fine for forks made with GitHub's own features to contain them.
+
+
+6. Other
+
+  (1) If you break these terms, your permission to use the Work and the
+      Pictures ends.
+  (2) If the terms are revised, each released version stays under the terms that
+      came with it.
+  (3) For uses not covered here, or to ask for an exception, open an issue on the
+      official page.

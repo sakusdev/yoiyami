@@ -1,0 +1,2 @@
+# 「Download ZIP」に画像を含めない
+/images export-ignore

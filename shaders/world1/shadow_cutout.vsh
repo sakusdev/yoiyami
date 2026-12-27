@@ -1,0 +1,6 @@
+#version 400 compatibility
+#extension GL_ARB_shader_image_load_store : enable
+#define WORLD_END
+#define VSH
+#define SHADOW_TERRAIN
+#include "/program/shadow.glsl"

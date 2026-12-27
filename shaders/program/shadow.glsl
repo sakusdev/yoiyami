@@ -1,0 +1,172 @@
+#include "/lib/settings.glsl"
+#include "/lib/uniforms.glsl"
+#include "/lib/common.glsl"
+#include "/lib/materials.glsl"
+
+#ifdef VSH
+#include "/lib/waving.glsl"
+#include "/lib/voxel.glsl"
+uniform mat4 shadowModelViewInverse;
+
+#ifdef SHADOW_TERRAIN
+in vec4 mc_Entity;
+in vec4 mc_midTexCoord;
+  #ifdef VOXEL_LIGHT
+in vec3 at_midBlock;
+in vec4 at_tangent;
+uniform sampler2D gtexture;
+layout(r32ui) uniform uimage3D voxelMap;
+layout(rgba8) uniform writeonly image3D voxelColorImg;
+    #ifdef RAY_FACES
+layout(rgba8) uniform writeonly image3D rayColorImg;
+    #endif
+    #ifdef VOXEL_REFLECTIONS
+layout(rgba16) uniform writeonly image3D rayUVImg;
+    #endif
+  #endif
+#endif
+
+#if defined SHADOW_ENTITIES && defined VOXEL_LIGHT && defined WATER_RIPPLES
+#include "/lib/ripples.glsl"
+layout(r32ui) uniform uimage2D rippleTouch;
+uniform usampler3D voxelIds;
+#endif
+
+out vec2 texcoord;
+out vec4 glcolor;
+flat out int vMat;
+
+float shadowDistortion(vec2 p) { return length(p) * 0.90 + 0.10; }
+
+void main() {
+    texcoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
+    glcolor = gl_Color;
+    vMat = 0;
+    vec4 view = gl_ModelViewMatrix * gl_Vertex;
+
+#ifdef SHADOW_TERRAIN
+    int id = int(floor(mc_Entity.x + 0.5));
+    vMat = id >= 10000 ? id - 10000 : 0;
+    vec3 scene = (shadowModelViewInverse * view).xyz;
+
+  #ifdef VOXEL_LIGHT
+    ivec3 v = ivec3(floor(sceneToVoxel(scene + at_midBlock / 64.0)));
+    if (all(greaterThanEqual(v, ivec3(0))) && all(lessThan(v, VOXEL_SIZE))) {
+        uint bits = vMat > 0 ? uint(min(vMat, 253)) : 254u;
+    #ifdef RAY_FACES
+        // average colour, light level and sprite of this face, for rays that hit it later
+        if ((gl_VertexID & 3) == 0 && vMat != MAT_WATER && (!matIsFoliage(vMat) || vMat == MAT_LEAVES)) {
+            vec2 hs = abs(texcoord - mc_midTexCoord.xy);
+            vec2 spritePx = hs * 2.0 * vec2(textureSize(gtexture, 0));
+            vec4 a4 = vec4(0.0);
+            for (int k = 0; k < 4; k++) {
+                vec4 q = textureLod(gtexture, mc_midTexCoord.xy + hs * (vec2(k & 1, k >> 1) - 0.5), min(4.0, log2(max(spritePx.x, 1.0)) - 1.0));
+                a4 += vec4(q.rgb * q.a, q.a);
+            }
+            if (a4.a > 1.6) {                            // overlays that cover only part of a face do not count
+                vec3 fn = normalize(mat3(shadowModelViewInverse) * (gl_NormalMatrix * gl_Normal));
+                vec3 lin = toLinear(a4.rgb / a4.a * gl_Color.rgb);
+      #ifdef NATURAL_ALBEDO
+                lin = naturalAlbedo(lin, spritePx.x > 20.0 ? 0.35 : 1.0);
+      #endif
+                vec2 lv = floor(clamp(gl_MultiTexCoord1.xy / 16.0, vec2(0.0), vec2(15.0)));
+                int pg = fn.y > 0.5 ? 0 : fn.y < -0.5 ? 1 : fn.x > 0.5 ? 2 : fn.x < -0.5 ? 3 : fn.z > 0.0 ? 4 : 5;
+                imageStore(rayColorImg, v + ivec3(0, 0, pg * VOXEL_SIZE.z), vec4(sqrt(lin), (lv.y * 16.0 + lv.x) / 255.0));
+      #ifdef VOXEL_REFLECTIONS
+                imageStore(rayUVImg, v + ivec3(0, 0, (pg < 2 ? pg : pg < 4 ? 2 : 3) * VOXEL_SIZE.z), vec4(mc_midTexCoord.xy, hs));
+      #endif
+            }
+        }
+    #endif
+        // Water & foliage never need partial/octant bits or voxelColorImg: 1 atomic per quad
+        if (vMat == MAT_WATER || matIsFoliage(vMat)) {
+            if ((gl_VertexID & 3) == 0) imageAtomicOr(voxelMap, v, bits);
+        } else {
+            vec3 am = abs(at_midBlock);
+            // a corner that is not half a block from the centre belongs to a slab, stair, door...
+            if (any(lessThan(am, vec3(31.0)))) bits |= 256u;
+            bool skipOct = voxelSeeThrough(bits) || voxelEmits(bits);
+            // corners on the half-block grid tell which eighths are filled (only read for solid partial blocks)
+            if (!skipOct && all(lessThan(min(am, abs(am - 32.0)), vec3(0.6)))) {
+                mat3 r = mat3(shadowModelViewInverse);
+                vec3 n = normalize(r * (gl_NormalMatrix * gl_Normal));
+                vec3 t = normalize(r * (gl_NormalMatrix * at_tangent.xyz));
+                vec3 b = cross(t, n) * (at_tangent.w < 0.0 ? -1.0 : 1.0);
+                vec2 q = sign(mc_midTexCoord.xy - texcoord);
+                vec3 inside = 0.5 - at_midBlock / 64.0 + (t * q.x + b * q.y - n) * 0.25;
+                ivec3 o = ivec3(step(vec3(0.5), inside));
+                bits |= 1u << uint(9 + o.x + o.y * 2 + o.z * 4);
+            }
+            imageAtomicOr(voxelMap, v, bits);
+    #ifdef BLOCK_BOUNCE
+            if (!skipOct && (gl_VertexID & 3) == 0) {
+                vec4 c = textureLod(gtexture, mc_midTexCoord.xy, 4.0);
+                imageStore(voxelColorImg, v, vec4(c.rgb * gl_Color.rgb, 1.0));
+            }
+    #endif
+        }
+    }
+  #endif
+
+#ifndef WORLD_NETHER
+    if (matIsFoliage(vMat)) {
+        float sky = sat((gl_MultiTexCoord1.y - 8.0) / 232.0);
+        vec3 w0 = scene + cameraPosition;
+        bool top = texcoord.y < mc_midTexCoord.y;
+        scene += organicOffset(vMat, w0, top) + wavingOffset(vMat, w0, top, sky);
+        view = shadowModelView * vec4(scene, 1.0);
+    }
+#endif
+#endif
+#if defined SHADOW_ENTITIES && defined VOXEL_LIGHT && defined WATER_RIPPLES
+    // bodies and boats that stick out of the water disturb it
+    {
+        vec3 es = (shadowModelViewInverse * view).xyz;
+        vec3 ev = sceneToVoxel(es);
+        if (insideVoxel(ev) && all(lessThan(abs(es.xz), vec2(15.5)))) {
+            ivec3 ec = ivec3(floor(ev));
+            if ((texelFetch(voxelIds, ec, 0).r & 255u) == 1u && (texelFetch(voxelIds, ec + ivec3(0, 1, 0), 0).r & 255u) != 1u) {
+                ivec2 rc = ivec2(floor((es.xz + cameraPosition.xz) / RIPPLE_CELL)) - rippleOrigin(cameraPosition);
+                for (int k = 0; k < 9; k++) imageAtomicOr(rippleTouch, clamp(rc + ivec2(k % 3 - 1, k / 3 - 1), ivec2(0), ivec2(RIPPLE_SIZE - 1)), 1u);
+            }
+        }
+    }
+#endif
+
+#ifdef WORLD_NETHER
+    // Nether never reads the shadow map; shadow pass only populates the voxel grid above.
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+#else
+    gl_Position = gl_ProjectionMatrix * view;
+    gl_Position.xy /= shadowDistortion(gl_Position.xy);
+    gl_Position.z *= 0.25;
+#endif
+}
+#endif
+
+#ifdef FSH
+in vec2 texcoord;
+in vec4 glcolor;
+flat in int vMat;
+uniform sampler2D gtexture;
+
+/* RENDERTARGETS: 0 */
+layout(location = 0) out vec4 outColor;
+
+void main() {
+#if defined SHADOW_SOLID
+    // Opaque shadow casters never need alpha discard or shadowcolor0 tinting -> enables Early-Z
+    outColor = vec4(1.0);
+#elif defined SHADOW_CUTOUT
+    if (textureLod(gtexture, texcoord, 0.0).a < 0.1) discard;
+    outColor = vec4(1.0);
+#else
+    if (vMat == MAT_WATER) { outColor = vec4(1.0, 1.0, 1.0, 0.0); return; }
+    vec4 c = textureLod(gtexture, texcoord, 0.0);
+    if (c.a < 0.1) discard;
+    c.rgb *= glcolor.rgb;
+    float a = sat(c.a * 1.35);
+    outColor = vec4(mix(vec3(1.0), c.rgb, a), 1.0);
+#endif
+}
+#endif
