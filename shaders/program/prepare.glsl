@@ -111,6 +111,9 @@ void main() {
         L += vec3(1.00, 0.58, 0.36) * 0.040 * dusk * low * exp(-e * 3.6) * t2;
         L += vec3(0.52, 0.36, 0.56) * 0.016 * dusk * low * exp(-sq((e - 0.34) * 3.6)) * (0.35 + 0.65 * toward);
         L += vec3(0.80, 0.52, 0.56) * 0.018 * dusk * low * exp(-sq((e - 0.17) * 8.0)) * sq(1.0 - toward);
+        // between the orange and the blue a real evening sky is pale, never olive
+        float olive = sat((min(L.r, L.g) - L.b) / max(L.g, 1e-5)) * (1.0 - sat((L.r / max(L.g, 1e-5) - 1.05) * 1.7));
+        L = mix(L, luma(L) * vec3(1.13, 0.98, 0.80), 0.62 * olive * sat(dusk));
     }
     // thin cloud cover: a bright, cool and even dome, whitest near the horizon
     float oc = vSkyParams.z;

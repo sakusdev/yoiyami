@@ -55,7 +55,7 @@ jobs:
         if: ${{ matrix.loader != 'neoforge' }}
         run: |
           cd headless
-          for i in 1 2 3; do /tmp/gradle-9.9.4/bin/gradle compileJava downloadAssets -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.api }} --no-daemon > pre.txt 2>&1 && break; sleep $((40 * i)); done
+          for i in 1 2 3 4 5 6; do /tmp/gradle-9.9.4/bin/gradle compileJava downloadAssets -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.api }} --no-daemon > pre.txt 2>&1 && break; sleep $((60 * i)); done
           timeout 65m /tmp/gradle-9.9.4/bin/gradle shots -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.api }} --no-daemon --stacktrace > gradle.txt 2>&1 || echo "exit $?" >> gradle.txt
           tail -60 gradle.txt
       - name: run the game on NeoForge

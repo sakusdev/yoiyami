@@ -65,6 +65,7 @@ layout(location = 0) out vec4 outScene;
 #if defined SOFT_PARTICLES && !defined GB_WEATHER
 // Smoke and dust without the pixels: the sprite is found from one corner, then read through a wide smooth filter.
 // Returns false for everything that is not a whole small sprite, such as crumbs of a broken block.
+float spritePx = 0.0;
 bool smoothSprite(out vec4 col) {
     col = vec4(0.0);
     vec2 d = vCorner - vAnchor.xy;
@@ -72,6 +73,7 @@ bool smoothSprite(out vec4 col) {
     vec2 size = (texcoord - vAnchor.zw) / d, ts = vec2(textureSize(gtexture, 0));
     vec2 n = abs(size) * ts;
     if (min(n.x, n.y) < 6.5 || max(n.x, n.y) > 34.0 || abs(n.x - n.y) > 0.6) return false;
+    spritePx = n.x;
     vec2 o = vAnchor.zw - vAnchor.xy * size;
     vec2 lo = min(o, o + size) * ts, hi = max(o, o + size) * ts;
     ivec2 a = ivec2(lo + 0.5), b = ivec2(hi + 0.5) - 1;
@@ -95,11 +97,11 @@ void main() {
     if (offRegion()) discard;
     vec4 c = texture(gtexture, texcoord) * glcolor;
 #ifndef GB_WEATHER
-    float shade = 1.0, clear = 0.0;
+    float shade = 1.0, clear = 0.0, dim = 1.0;
     bool lamp = lmcoord.x > 0.985;
   #ifdef SOFT_PARTICLES
     vec4 sm;
-    if (!lamp && smoothSprite(sm)) {
+    if (smoothSprite(sm) && (!lamp || spritePx > 12.0)) {      // sparks stay sharp, the puffs of an explosion do not
         sm *= glcolor;
         if (sm.b > 0.2 && sm.b - max(sm.r, sm.g * 0.8) > 0.45 * sm.b) c = vec4(sm.rgb, sm.a * 0.8);      // a drop, not a square
         float grey = 1.0 - smoothstep(0.16, 0.34, (maxOf(sm.rgb) - minOf(sm.rgb)) / max(maxOf(sm.rgb), 0.02));
@@ -109,7 +111,8 @@ void main() {
             float a = sm.a * smoothstep(0.10, 0.85, sm.a / max(glcolor.a, 0.05) + (nz - 0.5) * 0.7) * 0.62;
             float zb = texelFetch(depthtex1, ivec2(gl_FragCoord.xy), 0).r;
             if (zb > 0.56) a *= sat((linearDepth(zb) - linearDepth(gl_FragCoord.z)) * 2.6);
-            c = mix(c, vec4(mix(sm.rgb, vec3(0.80) * glcolor.rgb, 0.45), a), grey);
+            c = mix(c, vec4(mix(sm.rgb, vec3(0.80) * glcolor.rgb, 0.80), a), grey);
+            if (lamp) dim = 1.0 - 0.85 * grey;
             shade = mix(1.0, 0.78 + 0.44 * vCorner.y, grey);
         }
     }
@@ -147,7 +150,7 @@ void main() {
     outScene = vec4(mix(albedo * lit * 1.2, rain, isRain), c.a * mix(0.85, 0.24, isRain));
 #else
     // fully lit particles (flames, sparks, portal dust) glow
-    float glow = smoothstep(0.985, 1.0, lmcoord.x) * smoothstep(0.12, 0.55, maxOf(albedo));
+    float glow = dim * smoothstep(0.985, 1.0, lmcoord.x) * smoothstep(0.12, 0.55, maxOf(albedo));
     vec3 col = albedo * lit * shade + albedo * glow * 2.2 * EMISSION_STRENGTH;
     col = mix(col, lit * vec3(0.80, 0.88, 0.92), clear);
     if (isEyeInWater == 1) c.a *= smoothstep(0.50, 0.15, length(vCorner - 0.5));
