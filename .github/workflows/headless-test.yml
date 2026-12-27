@@ -17,10 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: '1.21.4', mc: '1.21.4', api: '0.119.4+1.21.4', scenes: smoke }
-          - { name: '1.21.8', mc: '1.21.8', api: '0.136.1+1.21.8', scenes: smoke }
-          - { name: '1.21.10', mc: '1.21.10', api: '0.138.4+1.21.10', scenes: smoke }
-          - { name: '1.21.11', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: smoke }
+          - { name: 'nature1', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: nature1 }
+          - { name: 'nature2', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: nature2 }
+          - { name: 'things', mc: '1.21.11', api: '0.141.7+1.21.11', scenes: things }
     env:
       SCENES: ${{ matrix.scenes }}
       LIBGL_ALWAYS_SOFTWARE: '1'
@@ -60,7 +59,7 @@ jobs:
           cp headless/run/out/report.txt $R/ 2>/dev/null || true
           cp headless/run/crash-reports/* $R/ 2>/dev/null || true
           sudo apt-get install -y -qq imagemagick > /dev/null || true
-          for f in headless/run/out/*.png; do [ -e "$f" ] && convert "$f" -quality 92 "$R/$(basename "${f%.png}").jpg"; done
+          for f in headless/run/out/*.png; do [ -e "$f" ] && convert "$f" -quality 86 "$R/$(basename "${f%.png}").jpg"; done
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add -A -f $R && git commit -q -m "headless results ${{ matrix.name }} for ${GITHUB_SHA::7}"

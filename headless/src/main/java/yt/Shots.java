@@ -32,12 +32,12 @@ public class Shots implements FabricClientGameTest {
 			Files.createDirectories(run.resolve("out"));
 			boolean lake = only.equals("lake");
 			ctx.getInput().resizeWindow(lake ? 1920 : 1280, lake ? 1080 : 720);
-			ctx.runOnClient(mc -> { mc.options.hideGui = true; mc.options.renderDistance().set(7); mc.options.simulationDistance().set(5); });
+			ctx.runOnClient(mc -> { mc.options.hideGui = true; mc.options.renderDistance().set(only.startsWith("nature") ? 10 : 7); mc.options.simulationDistance().set(5); });
 			say("GL " + ctx.computeOnClient(mc -> org.lwjgl.opengl.GL11.glGetString(org.lwjgl.opengl.GL11.GL_RENDERER) + " | " + org.lwjgl.opengl.GL11.glGetString(org.lwjgl.opengl.GL11.GL_VERSION)));
-			sp = lake || only.equals("smoke") || only.equals("debug") ? ctx.worldBuilder().create() : ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(c -> c.setSeed("yoiyami")).create();
+			sp = lake || only.equals("smoke") || only.equals("debug") || only.equals("things") ? ctx.worldBuilder().create() : ctx.worldBuilder().setUseConsistentSettings(false).adjustSettings(c -> c.setSeed("yoiyami")).create();
 			try {
 				rules();
-				if (lake) lake(); else if (only.equals("debug")) debug(); else scenes(only.equals("smoke"));
+				if (lake) lake(); else if (only.equals("debug")) debug(); else if (only.startsWith("nature")) nature(only); else if (only.equals("things")) things(); else scenes(only.equals("smoke"));
 			} finally {
 				sp.close();
 			}
@@ -266,6 +266,219 @@ public class Shots implements FabricClientGameTest {
 			}
 			return new int[] {8, 60, 8};
 		});
+	}
+	// ── the natural world ──
+	/** place, time, weather, profile, extra height, wants water */
+	private void nature(String which) throws Exception {
+		String[][] A = {
+			{"forest", "2500", "", "MEDIUM", "0", ""}, {"plains", "11900", "", "MEDIUM", "1", ""}, {"beach", "12300", "", "MEDIUM", "1", "w"},
+			{"desert", "6000", "", "MEDIUM", "1", ""}, {"desert", "12200", "rain", "MEDIUM", "1", ""}, {"swamp", "300", "", "MEDIUM", "0", "w"}, {"jungle", "4000", "", "MEDIUM", "0", ""},
+			{"snowy_taiga", "2500", "", "MEDIUM", "0", ""}, {"snowy_plains", "5000", "rain", "MEDIUM", "0", ""}, {"dark_forest", "7000", "rain", "MEDIUM", "0", ""}};
+		String[][] B = {
+			{"cherry_grove", "1000", "", "MEDIUM", "2", ""}, {"jagged_peaks", "1500", "", "MEDIUM", "2", ""}, {"badlands", "12000", "", "MEDIUM", "2", ""}, {"river", "9000", "", "MEDIUM", "1", "w"},
+			{"warm_ocean", "5000", "under", "MEDIUM", "0", "w"}, {"ocean", "3000", "under", "MEDIUM", "0", "w"}, {"lush_caves", "5000", "cave", "MEDIUM", "0", ""}, {"dripstone_caves", "5000", "cave", "MEDIUM", "0", ""},
+			{"village", "13300", "", "MEDIUM", "5", ""}, {"village", "18000", "", "MEDIUM", "1", ""}, {"village", "4000", "", "HIGH", "3", ""}, {"savanna", "10500", "", "MEDIUM", "1", ""}};
+		int n = 0; String last = "";
+		for (String[] q : which.equals("nature2") ? B : A) {
+			n++;
+			String name = String.format("n%s%02d_%s", which.equals("nature2") ? "b" : "a", n, q[0]);
+			try {
+				if (!q[0].equals(last)) {
+					bare();
+					if (!travel(q[0], q[2])) { say(name + ": no such place nearby"); continue; }
+					last = q[0];
+				}
+				time(Integer.parseInt(q[1]));
+				rain(q[2].equals("rain") ? 1f : 0f);
+				double[] v = vantage(q[0], q[2], Double.parseDouble(q[4]), q[5].equals("w"));
+				say(String.format(java.util.Locale.ROOT, "%s at %.1f %.1f %.1f yaw %.0f score %.1f", name, v[0], v[1], v[2], v[3], v[5]));
+				cmd(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", v[0], v[1] - 1.62, v[2], v[3], v[4]));
+				ctx.waitTicks(10);
+				shot(name, q[3], Map.of("CLOUD_SPEED", "0.0"), 30);
+			} catch (Throwable t) { say(name + " FAILED " + t); }
+		}
+	}
+	private int px, py, pz;
+	private boolean travel(String place, String how) throws Exception {
+		int[] p = sp.getServer().computeOnServer(s -> {
+			ServerLevel l = s.overworld();
+			if (place.equals("village")) { BlockPos b = l.findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE, new BlockPos(0, 64, 0), 60, false); return b == null ? null : new int[] {b.getX(), 70, b.getZ()}; }
+			var f = l.findClosestBiome3d(h -> h.unwrapKey().map(k -> k.toString().endsWith("minecraft:" + place + "]")).orElse(false), new BlockPos(0, how.equals("cave") ? 20 : 80, 0), 6400, 32, 64);
+			return f == null ? null : new int[] {f.getFirst().getX(), f.getFirst().getY(), f.getFirst().getZ()};
+		});
+		if (p == null) return false;
+		px = p[0]; py = p[1]; pz = p[2];
+		cmd("tp @a " + px + " 160 " + pz);
+		generate("overworld", px, pz, 11);
+		chunks(130);
+		return true;
+	}
+	/** Looks for a spot with a view, the way somebody would who wants to take a picture. */
+	private double[] vantage(String place, String how, double lift, boolean water) throws Exception {
+		return sp.getServer().computeOnServer(s -> {
+			ServerLevel l = s.overworld();
+			double[] best = {px, 120, pz, 0, 10, -1e9};
+			BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+			boolean cave = how.equals("cave"), under = how.equals("under");
+			for (int dx = -48; dx <= 48; dx += 6) for (int dz = -48; dz <= 48; dz += 6) for (int lev = 0; lev < (cave ? 14 : 1); lev++) {
+				int x = px + dx, z = pz + dz, y;
+				if (cave) {
+					y = py - 28 + lev * 4;
+					if (!l.getBlockState(m.set(x, y, z)).isAir()) continue;
+					while (y > l.getMinY() + 2 && l.getBlockState(m.set(x, y - 1, z)).isAir()) y--;
+					if (!l.getBlockState(m.set(x, y + 1, z)).isAir() || !l.getBlockState(m.set(x, y + 2, z)).isAir()) continue;
+				} else if (under) {
+					int top = l.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), fl = l.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+					if (top - fl < 7) continue;
+					y = fl + 2;
+				} else {
+					y = l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+					var g = l.getBlockState(m.set(x, y - 1, z));
+					if (g.is(net.minecraft.tags.BlockTags.LEAVES) || g.is(net.minecraft.tags.BlockTags.LOGS) || !g.getFluidState().isEmpty()) continue;
+				}
+				double ex = x + .5, ey = y + 1.62 + lift, ez = z + .5;
+				if (!cave && !under && !l.getBlockState(m.set(x, (int) Math.floor(ey), z)).isAir()) continue;
+				for (int a = 0; a < 16; a++) {
+					double yaw = a * 22.5, sum = 0, sq = 0, near = 1e9; int wet = 0, n = 0, own = 0;
+					for (int k = -3; k <= 3; k++) for (int j = 0; j < 2; j++) {
+						double t = Math.toRadians(yaw + k * 12), pit = Math.toRadians(j == 0 ? 0 : 9), cx = -Math.sin(t) * Math.cos(pit), cy = -Math.sin(pit), cz = Math.cos(t) * Math.cos(pit), d = 1;
+						for (; d < 80; d += 1) {
+							m.set((int) Math.floor(ex + cx * d), (int) Math.floor(ey + cy * d), (int) Math.floor(ez + cz * d));
+							var b = l.getBlockState(m);
+							if (!b.getFluidState().isEmpty() && !under) { wet++; break; }
+							if (b.isAir() || !b.getFluidState().isEmpty()) continue;
+							if (b.canOcclude() || b.is(net.minecraft.tags.BlockTags.LEAVES)) break;
+						}
+						double c = Math.min(d, cave ? 30 : under ? 40 : 60); sum += c; sq += c * c; n++; near = Math.min(near, d);
+						String key = l.getBiome(m).unwrapKey().map(Object::toString).orElse("");
+						if (place.equals("village") || key.endsWith("minecraft:" + place + "]")) own++;
+					}
+					double mean = sum / n, dev = Math.sqrt(Math.max(sq / n - mean * mean, 0));
+					double score = mean * .6 + dev * 1.6 + own * 3 - (near < 5 ? 25 : 0) + (water ? Math.min(wet, 7) * 6 : -wet * 2);
+					if (place.equals("village")) { double t = Math.toRadians(yaw), dd = Math.hypot(ex - px, ez - pz), dot = (-Math.sin(t) * (px - ex) + Math.cos(t) * (pz - ez)) / Math.max(dd, 1); score += dot * 40 - Math.abs(dd - 26); }
+					if (score > best[5]) best = new double[] {ex, ey, ez, yaw, cave ? 2 : lift > 3 ? 9 : 3, score};
+				}
+			}
+			return best;
+		});
+	}
+
+	// ── creatures, things in the hand, effects ──
+	private void client(String what, java.util.function.Consumer<net.minecraft.client.Minecraft> f) { try { ctx.runOnClient(f::accept); } catch (Throwable t) { say(what + ": " + t); } }
+	private void mob(String type, double x, double z, int yaw, String nbt) { cmd(String.format(java.util.Locale.ROOT, "summon minecraft:%s %.2f %d %.2f {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[%df,0f]%s}", type, x0 + x, y0, z0 + z, yaw, nbt)); }
+	private void stand(double x, double z, double tx, double ty, double tz, String mode) {
+		cmd("gamemode " + mode + " @a");
+		double ex = x0 + x, ez = z0 + z, dx = x0 + tx - ex, dy = ty - 1.62, dz = z0 + tz - ez;
+		cmd(String.format(java.util.Locale.ROOT, "tp @a %.3f %d %.3f %.2f %.2f", ex, y0, ez, Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)))));
+		ctx.waitTicks(6);
+	}
+	private void hand(String main, String off) { cmd("item replace entity @a weapon.mainhand with minecraft:" + main); cmd("item replace entity @a weapon.offhand with minecraft:" + off); ctx.waitTicks(12); }
+	private void clearMobs() { cmd("execute as @e[type=!minecraft:player] at @s run tp @s ~ ~-80 ~"); cmd("kill @e[type=!minecraft:player]"); ctx.waitTicks(3); }
+
+	private void things() throws Exception {
+		x0 = z0 = 0; y0 = 63;
+		sp.getServer().runOnServer(s -> s.overworld().getChunk(0, 0));
+		look(x0, y0 + 9, z0 - 18, x0, y0 + 2, z0);
+		bare(); generate("overworld", 0, 0, 8); chunks(60);
+		build();
+		// a street of things behind the house
+		int W = 20;
+		fill(-24, -1, 16, 24, -1, 60, "smooth_stone"); fill(-24, 0, 16, 24, 14, 60, "air");
+		time(3000);
+		for (int i = 0; i < 2; i++) {
+			mob("cow", -7, 26, 160, ""); mob("sheep", -5, 25, 190, ",Color:14b"); mob("pig", -3, 26, 170, ""); mob("villager", -1, 25, 180, ",VillagerData:{type:\"minecraft:plains\",profession:\"minecraft:librarian\",level:3}");
+			mob("iron_golem", 1.4, 26.4, 180, ""); mob("horse", 4, 26, 150, ""); mob("wolf", 5.6, 24.6, 200, ""); mob("slime", 7.4, 25.6, 180, ",Size:2");
+			mob("zombie", -6, 29, 180, ""); mob("skeleton", -4, 29, 180, ""); mob("creeper", -2, 29, 180, ",powered:1b"); mob("enderman", 0, 30, 180, ""); mob("spider", 3, 29.5, 180, ""); mob("blaze", 5.4, 29, 180, ""); mob("allay", 7, 29, 180, ""); mob("glow_squid", 9, 28, 180, "");
+			if (i == 0) clearMobs();
+		}
+		cmd("summon minecraft:armor_stand " + (x0 - 9) + " " + y0 + " " + (z0 + 26) + " {Rotation:[180f,0f],ShowArms:1b}");
+		for (String[] e : new String[][] {{"head", "diamond_helmet"}, {"chest", "diamond_chestplate"}, {"legs", "netherite_leggings"}, {"feet", "golden_boots"}}) cmd("item replace entity @e[type=minecraft:armor_stand] armor." + e[0] + " with minecraft:" + e[1] + "[enchantments={\"minecraft:protection\":4}]");
+		stand(0, 17.5, 0, 1.2, 28, "spectator");
+		shot("t01_mobs_day", "MEDIUM", Map.of(), 25);
+		time(15000);
+		shot("t02_mobs_night", "MEDIUM", Map.of(), 25);
+		cmd("effect give @e[type=!minecraft:player] minecraft:glowing 1000"); time(3000);
+		shot("t03_mobs_glowing", null, Map.of(), 8);
+		clearMobs();
+
+		// special blocks
+		fill(-16, -1, 20, 16, -1, 40, "smooth_stone");
+		String[] row1 = {"chest[facing=north]", "ender_chest[facing=north]", "enchanting_table", "anvil[facing=west]", "brewing_stand", "bell[facing=north]", "lectern[facing=north]", "decorated_pot", "shulker_box[facing=up]", "conduit", "end_rod", "campfire", "soul_campfire", "candle[candles=4,lit=true]", "oak_sign[rotation=8]{front_text:{has_glowing_text:1b,color:\"cyan\",messages:[\"Yoiyami\",\"glow\",\"\",\"\"]}}", "white_banner[rotation=8]", "skeleton_skull[rotation=8]", "flower_pot", "amethyst_cluster", "sculk_sensor"};
+		for (int i = 0; i < row1.length; i++) set(-10 + i, 0, 25, row1[i]);
+		String[] row2 = {"ice", "blue_ice", "slime_block", "honey_block", "tinted_glass", "red_stained_glass", "yellow_stained_glass", "green_stained_glass", "blue_stained_glass", "purple_stained_glass", "glass", "sea_lantern", "glowstone", "shroomlight", "magma_block", "crying_obsidian", "copper_bulb[lit=true]", "redstone_block", "diamond_block", "lapis_block"};
+		for (int i = 0; i < row2.length; i++) set(-10 + i, 0, 28, row2[i]);
+		String[] row3 = {"gold_block", "iron_block", "copper_block", "netherite_block", "emerald_block", "quartz_block", "polished_andesite", "bookshelf", "bricks", "white_wool", "snow_block", "sand", "gravel", "hay_block", "pumpkin", "jack_o_lantern[facing=north]", "furnace[facing=north,lit=true]", "tnt", "white_concrete", "black_concrete"};
+		for (int i = 0; i < row3.length; i++) set(-10 + i, 1, 31, row3[i]);
+		cmd("summon minecraft:glow_item_frame " + (x0 - 6) + " " + (y0 + 1) + " " + (z0 + 30) + " {Facing:2b,Item:{id:\"minecraft:clock\",count:1}}");
+		cmd("summon minecraft:item " + (x0 + 2) + " " + (y0 + 0.2) + " " + (z0 + 23) + " {Item:{id:\"minecraft:diamond_sword\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:sharpness\":5}}},PickupDelay:32767,Age:-32768}");
+		cmd("summon minecraft:item " + (x0 - 2) + " " + (y0 + 0.2) + " " + (z0 + 23) + " {Item:{id:\"minecraft:lantern\",count:3},PickupDelay:32767,Age:-32768}");
+		time(3000);
+		stand(-4.5, 20.5, -4.5, 0.8, 27, "spectator"); shot("t04_blocks_left", "MEDIUM", Map.of(), 25);
+		stand(5, 20.5, 5, 0.8, 27, "spectator"); shot("t05_blocks_right", null, Map.of(), 10);
+		time(15000);
+		stand(-4.5, 20.5, -4.5, 0.8, 27, "spectator"); shot("t06_blocks_left_night", null, Map.of(), 12);
+		stand(5, 20.5, 5, 0.8, 27, "spectator"); shot("t07_blocks_right_night", null, Map.of(), 10);
+
+		// portals and a beacon
+		fill(-16, 0, 40, 16, 12, 58, "air");
+		fill(-8, 0, 50, -5, 4, 50, "obsidian"); fill(-7, 1, 50, -6, 3, 50, "nether_portal[axis=x]");
+		fill(2, -2, 46, 4, -2, 48, "iron_block"); set(3, -1, 47, "beacon"); set(3, 0, 47, "air");
+		for (int i = 0; i < 3; i++) { set(8 + i, 0, 44, "end_portal_frame[facing=south,eye=true]"); set(8 + i, 0, 48, "end_portal_frame[facing=north,eye=true]"); set(7, 0, 45 + i, "end_portal_frame[facing=east,eye=true]"); set(11, 0, 45 + i, "end_portal_frame[facing=west,eye=true]"); }
+		fill(8, 0, 45, 10, 0, 47, "end_portal");
+		stand(0, 39, 0.5, 2.2, 48, "spectator"); ctx.waitTicks(100); shot("t08_portals_night", "MEDIUM", Map.of(), 25);
+		time(4000); shot("t09_portals_day", null, Map.of(), 10);
+
+		// the hand, on foot, with the hotbar showing
+		client("hud", mc -> mc.options.hideGui = false);
+		time(16500);
+		stand(-9, -9, 0, 1.0, 0, "creative");
+		hand("torch", "air"); shot("t10_hand_torch_night", "MEDIUM", Map.of(), 25);
+		hand("diamond_sword[enchantments={\"minecraft:sharpness\":5}]", "shield"); time(3000); shot("t11_hand_sword_day", null, Map.of(), 12);
+		hand("filled_map", "red_stained_glass"); shot("t12_hand_map_glass", null, Map.of(), 12);
+		hand("lantern", "soul_torch"); time(16500); stand(5, -5, -6, 1, -8, "creative"); shot("t13_hand_two_lamps", null, Map.of(), 12);
+		// somebody with armour, from outside
+		hand("diamond_sword[enchantments={\"minecraft:sharpness\":5}]", "torch");
+		cmd("item replace entity @a armor.chest with minecraft:iron_chestplate"); cmd("item replace entity @a armor.head with minecraft:golden_helmet");
+		client("camera", mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT)); shot("t14_third_person_night", null, Map.of(), 12);
+		time(2500); shot("t15_third_person_day", null, Map.of(), 12);
+		client("camera", mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+
+		// water: from above, on it, and below
+		fill(-12, -9, -40, 12, -1, -16, "sand"); fill(-11, -8, -39, 11, -1, -17, "water"); fill(-12, 0, -40, 12, 6, -16, "air");
+		for (int i = 0; i < 12; i++) set(-8 + i * 7 % 17, -8, -36 + i * 5 % 17, i % 3 == 0 ? "sea_pickle[pickles=4,waterlogged=true]" : "seagrass");
+		set(4, -7, -30, "sea_lantern"); set(-3, -1, -20, "lily_pad"); set(-3, 0, -20, "lily_pad"); set(-2, 0, -21, "lily_pad");
+		hand("air", "air");
+		cmd("summon minecraft:oak_boat " + (x0 + 1) + " " + y0 + " " + (z0 - 22)); mob("cod", 3, -26, 0, ""); mob("dolphin", -4, -27, 60, "");
+		ctx.waitTicks(20);
+		client("hud", mc -> mc.options.hideGui = true);
+		stand(-1, -14.5, 1, -1.0, -24, "creative"); shot("t16_water_boat", "MEDIUM", Map.of(), 25);
+		cmd("gamemode spectator @a"); view(x0 - 6, y0 - 4, z0 - 20, 205, -8); shot("t17_under_water", null, Map.of(), 14);
+		view(x0 + 0, y0 - 6, z0 - 34, 0, -48); shot("t18_under_water_up", null, Map.of(), 8);
+		time(15000); view(x0 - 6, y0 - 4, z0 - 20, 205, 8); shot("t19_under_water_night", null, Map.of(), 14);
+		clearMobs();
+
+		// what happens to the eyes
+		time(16500); cmd("gamemode creative @a"); stand(-9, -9, 0, 1.0, 0, "creative");
+		for (String[] e : new String[][] {{"night_vision", "t20"}, {"blindness", "t21"}, {"darkness", "t22"}}) { cmd("effect give @a minecraft:" + e[0] + " 60 0 true"); ctx.waitTicks(24); shot(e[1] + "_" + e[0], null, Map.of(), 8); cmd("effect clear @a"); ctx.waitTicks(24); }
+		time(3000);
+		set(-9, 0, -9, "powder_snow"); set(-9, 1, -9, "powder_snow"); stand(-8.5, -8.5, 0, 1.0, 0, "spectator"); shot("t23_powder_snow", null, Map.of(), 8);
+		set(-9, 0, -9, "lava"); set(-9, 1, -9, "lava"); shot("t24_in_lava", null, Map.of(), 8);
+		set(-9, 0, -9, "air"); set(-9, 1, -9, "air");
+
+		// particles, lightning, outline, screens
+		stand(-9, -9, 0, 1.0, 0, "creative"); client("hud", mc -> mc.options.hideGui = false);
+		for (int i = 0; i < 2; i++) { cmd("particle minecraft:explosion " + (x0 - 2) + " " + (y0 + 1) + " " + (z0 - 6) + " 0.5 0.5 0.5 0 4 force"); cmd("particle minecraft:witch " + (x0 - 6) + " " + (y0 + 1) + " " + (z0 - 5) + " 0.4 0.4 0.4 0 40 force"); cmd("particle minecraft:campfire_signal_smoke " + (x0 - 4) + " " + (y0 + 1) + " " + (z0 - 7) + " 0.3 0.5 0.3 0.01 14 force"); cmd("particle minecraft:end_rod " + (x0 - 7) + " " + (y0 + 1) + " " + (z0 - 3) + " 0.4 0.4 0.4 0.02 30 force"); cmd("particle minecraft:flame " + (x0 - 5) + " " + (y0 + 1) + " " + (z0 - 6) + " 0.4 0.4 0.4 0.02 30 force"); ctx.waitTicks(3); }
+		shot("t25_particles_day", null, Map.of(), 1);
+		time(16500); ctx.waitTicks(60);
+		for (int i = 0; i < 2; i++) { cmd("particle minecraft:witch " + (x0 - 6) + " " + (y0 + 1) + " " + (z0 - 5) + " 0.4 0.4 0.4 0 40 force"); cmd("particle minecraft:campfire_signal_smoke " + (x0 - 4) + " " + (y0 + 1) + " " + (z0 - 7) + " 0.3 0.5 0.3 0.01 14 force"); cmd("particle minecraft:end_rod " + (x0 - 7) + " " + (y0 + 1) + " " + (z0 - 3) + " 0.4 0.4 0.4 0.02 30 force"); cmd("particle minecraft:flame " + (x0 - 5) + " " + (y0 + 1) + " " + (z0 - 6) + " 0.4 0.4 0.4 0.02 30 force"); ctx.waitTicks(3); }
+		shot("t26_particles_night", null, Map.of(), 1);
+		cmd("weather thunder 100000"); sp.getServer().runOnServer(s -> { s.overworld().setRainLevel(1f); s.overworld().setThunderLevel(1f); }); client("rain", mc -> { mc.level.setRainLevel(1f); mc.level.setThunderLevel(1f); });
+		ctx.waitTicks(20); cmd("summon minecraft:lightning_bolt " + (x0 + 14) + " " + y0 + " " + (z0 + 12)); ctx.waitTicks(2); shot("t27_lightning", null, Map.of(), 1);
+		rain(0f); client("thunder", mc -> mc.level.setThunderLevel(0f)); sp.getServer().runOnServer(s -> s.overworld().setThunderLevel(0f)); time(3000);
+		stand(-3, -6, -2, 0.5, -3, "creative"); shot("t28_block_outline", null, Map.of(), 20);
+		client("screen", mc -> mc.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true))); ctx.waitTicks(4); shot("t29_menu", null, Map.of(), 6);
+		client("screen", mc -> mc.setScreen(null));
+		client("hud", mc -> mc.options.hideGui = true); cmd("gamemode spectator @a");
 	}
 	private void time(int t) { cmd("time set " + t); ctx.waitTicks(2); }
 	private void rain(float r) {
