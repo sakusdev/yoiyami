@@ -96,7 +96,7 @@ vec3 shadowPCSSFast(vec3 scene, vec3 baseNdc, vec3 n, vec3 L, float rot, float m
   #ifdef PHOTO_MODE
     const int BLOCKERS = 20;
   #else
-    const int BLOCKERS = 6;
+    const int BLOCKERS = 4;
   #endif
     const float INV_BLOCKERS = 1.0 / float(BLOCKERS);
     vec2 rotDir = vogelStart(rot);

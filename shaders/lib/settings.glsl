@@ -2,11 +2,11 @@
 #define LIB_SETTINGS
 
 // ───────── 影 / Shadows ─────────
-const int   shadowMapResolution = 2048;     // [1024 1536 2048 3072 4096 6144 8192]
-const float shadowDistance      = 112.0;    // [64.0 80.0 96.0 112.0 128.0 160.0 192.0 224.0 256.0 320.0]
-#define SHADOW_SAMPLES 8        // [4 6 8 12 16 24 32]
+const int   shadowMapResolution = 1536;     // [1024 1536 2048 3072 4096 6144 8192]
+const float shadowDistance      = 96.0;     // [64.0 80.0 96.0 112.0 128.0 160.0 192.0 224.0 256.0 320.0]
+#define SHADOW_SAMPLES 6        // [4 6 8 12 16 24 32]
 #define SHADOW_SOFTNESS 1.0      // [0.25 0.50 0.75 1.0 1.5 2.0 3.0]
-#define COLORED_SHADOWS
+//#define COLORED_SHADOWS
 #define CONTACT_SHADOWS
 
 // ───────── 間接光 / Indirect light ─────────
@@ -18,7 +18,7 @@ const float shadowDistance      = 112.0;    // [64.0 80.0 96.0 112.0 128.0 160.0
 #define AUTO_LIGHTS
 #define MOVING_LIGHTS
 #define BLOCKLIGHT_RAYS 1        // [1 2 4]
-#define BLOCK_BOUNCE
+//#define BLOCK_BOUNCE
 #define BOUNCE_STRENGTH 1.0      // [0.0 0.25 0.50 0.75 1.0 1.25 1.5 2.0]
 #define FLICKER
 #define AIR_GLOW 1.0             // [0.0 0.25 0.50 0.75 1.0 1.5 2.0 3.0]
@@ -65,7 +65,7 @@ const float shadowDistance      = 112.0;    // [64.0 80.0 96.0 112.0 128.0 160.0
 #define WATER_CAUSTICS
 #define SSR_QUALITY 1            // [0 1 2 3]
 //#define RAY_REFLECTIONS
-#define WATER_RIPPLES
+//#define WATER_RIPPLES
 #define SHORE_WAVES
 
 // ───────── ネザーとエンド / Nether and End ─────────
@@ -78,7 +78,7 @@ const float shadowDistance      = 112.0;    // [64.0 80.0 96.0 112.0 128.0 160.0
 #define AUTO_PBR
 #define LABPBR
 #define AUTO_RELIEF
-#define PARALLAX
+//#define PARALLAX
 #define PARALLAX_DEPTH 1.0       // [0.25 0.50 0.75 1.0 1.25 1.5 2.0]
 #define SMOOTH_TEXTURES
 #define SOFT_EDGES
@@ -111,13 +111,13 @@ const float shadowDistance      = 112.0;    // [64.0 80.0 96.0 112.0 128.0 160.0
 
 // ───────── カメラ / Camera ─────────
 //#define PHOTO_MODE
-#define RENDER_SCALE 75          // [50 60 67 75 85 100]
+#define RENDER_SCALE 67          // [50 60 67 75 85 100]
 #define TAA
 #define SHARPENING 0.4           // [0.0 0.2 0.3 0.4 0.5 0.6 0.8 1.0]
 #define BLOOM_STRENGTH 1.0       // [0.0 0.25 0.50 0.75 1.0 1.5 2.0 3.0]
 #define VIGNETTE 1.0             // [0.0 0.25 0.50 0.75 1.0 1.5 2.0]
 #define FILM_GRAIN 1.0           // [0.0 0.5 1.0 1.5 2.0 3.0]
-#define LENS_EFFECTS
+//#define LENS_EFFECTS
 #define LETTERBOX 0              // [0 185 200 235 239]
 //#define DOF
 #define DOF_STRENGTH 1.0         // [0.25 0.5 0.75 1.0 1.5 2.0 3.0]
@@ -133,7 +133,7 @@ const float sunPathRotation = -35.0; // [-60.0 -50.0 -45.0 -40.0 -35.0 -30.0 -25
 
 // ───────── 固定値 / Fixed directives (not options) ─────────
 const float shadowDistanceRenderMul  = 1.0;
-const float entityShadowDistanceMul  = 0.35;
+const float entityShadowDistanceMul  = 0.25;
 const float shadowIntervalSize       = 2.0;
 const bool  shadowHardwareFiltering  = false;
 const bool  shadowtex0Nearest        = true;

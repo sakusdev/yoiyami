@@ -60,7 +60,7 @@ void main() {
     if (depth >= 1.0) return;
     vec4 g3 = texelFetch(colortex11, px, 0);
     float smoothness = g3.r, f0 = g3.g;
-    if (smoothness < 0.42) return;
+    if (smoothness < 0.50) return;
     bool metal = isMetal(f0);
 
     vec2 uv = (vec2(px) + 0.5) * pixelSize;
@@ -73,9 +73,9 @@ void main() {
     float nv = sat(dot(Nv, Vv));
     vec3 albedo = metal ? toLinear(texelFetch(colortex1, px, 0).rgb) : vec3(0.0);
     vec3 F = metal ? fresnelSchlick(nv, metalF0(f0, albedo)) : vec3(fresnelRough(nv, f0, smoothness * smoothness));
-    float fade = smoothstep(0.42, 0.62, smoothness);
+    float fade = smoothstep(0.50, 0.68, smoothness);
     vec3 k = F * fade;
-    if (maxOf(k) < 0.008) return;
+    if (maxOf(k) < 0.015) return;
 
     // jitter the normal by roughness; TAA averages the result
     float rough = sq(1.0 - smoothness);
@@ -90,7 +90,7 @@ void main() {
     float rnv = dot(R, Nv);
     if (rnv < 0.02) R = normalize(R + Nv * (0.04 - rnv));
 
-    vec3 hit = isHand(depth) ? vec3(0.0) : traceSSR(depthtex1, view + Nv * 0.02 * (1.0 + -view.z * 0.02), R, r2, SSR_STEPS);
+    vec3 hit = (isHand(depth) || -view.z > 48.0 || rough > 0.35) ? vec3(0.0) : traceSSR(depthtex1, view + Nv * 0.02 * (1.0 + -view.z * 0.02), R, r2, SSR_STEPS);
     vec3 refl;
     if (hit.z >= 0.999) {
         refl = min(textureLod(colortex4, rt(hit.xy), 0.0).rgb, vec3(24.0));

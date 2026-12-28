@@ -35,13 +35,13 @@ uniform sampler2D noisetex;
 layout(location = 0) out vec4 outCloud;
 
 #if CLOUD_QUALITY == 1
-const int CL_STEPS = 12, CL_LIGHT = 3;
+const int CL_STEPS = 9, CL_LIGHT = 2;
 #elif CLOUD_QUALITY == 2
-const int CL_STEPS = 28, CL_LIGHT = 5;
+const int CL_STEPS = 18, CL_LIGHT = 3;
 #elif defined PHOTO_MODE
 const int CL_STEPS = 150, CL_LIGHT = 8;
 #else
-const int CL_STEPS = 56, CL_LIGHT = 6;
+const int CL_STEPS = 36, CL_LIGHT = 4;
 #endif
 // photo mode renders the clouds at full resolution
 #ifdef PHOTO_MODE

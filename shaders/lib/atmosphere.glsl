@@ -35,8 +35,8 @@ vec3 atmTransmittanceLo(vec3 o, float lo, vec3 d) {
     float t = atmSphereLo(o, lo, d, ATM_TOP).y;
     vec3 od = vec3(0.0);
     float prev = 0.0;
-    for (int i = 0; i < 7; i++) {
-        float x = float(i + 1) * (1.0 / 7.0);
+    for (int i = 0; i < 5; i++) {
+        float x = float(i + 1) * (1.0 / 5.0);
         float te = t * x * x;
         float dt = te - prev;
         od += atmDensity(length(o + d * (prev + dt * 0.5)) - ATM_R) * dt;
@@ -65,8 +65,8 @@ vec3 atmScatter(vec3 dir, vec3 sunD, vec3 moonD) {
 
     vec3 L = vec3(0.0), T = vec3(1.0);
     float prev = 0.0;
-    for (int i = 0; i < 14; i++) {
-        float x = float(i + 1) * (1.0 / 14.0);
+    for (int i = 0; i < 10; i++) {
+        float x = float(i + 1) * (1.0 / 10.0);
         float te = t * x * x;
         float dt = te - prev;
         vec3 p = o + dir * (prev + dt * 0.5);

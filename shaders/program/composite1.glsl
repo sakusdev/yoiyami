@@ -134,19 +134,20 @@ void main() {
     }
 #endif
 
-    // 3x3 joint bilateral over the half resolution buffer
+    // 5-tap cross joint bilateral over the half resolution buffer
     ivec2 hs = ivec2(viewSize) / 2;
     ivec2 b = px / 2;
     ivec2 hsMax = hs - 1;
     float invZ = -12.0 * INV_LN2 / max(z, 0.1);
-    const float BW[3] = float[3](2.0, 1.3, 0.8);
+    const ivec2 OFF[5] = ivec2[5](ivec2(0, 0), ivec2(1, 0), ivec2(-1, 0), ivec2(0, 1), ivec2(0, -1));
+    const float BW[5]  = float[5](2.0, 1.2, 1.2, 1.2, 1.2);
     vec4 acc = vec4(0.0);
     float ws = 0.0;
-    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-        ivec2 q = clamp(b + ivec2(x, y), ivec2(0), hsMax);
+    for (int i = 0; i < 5; i++) {
+        ivec2 q = clamp(b + OFF[i], ivec2(0), hsMax);
         ivec2 q2 = q * 2;
         float zq = zAt(q2, seenDepth(q2));
-        float w = exp2(abs(zq - z) * invZ) * BW[abs(x) + abs(y)] + 1e-5;
+        float w = exp2(abs(zq - z) * invZ) * BW[i] + 1e-5;
         acc += texelFetch(colortex8, q, 0) * w;
         ws += w;
     }

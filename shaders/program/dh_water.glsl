@@ -59,7 +59,7 @@ void main() {
     float dist = length(vScene);
     vec3 N = normalize(vNormal);
     if (N.y > 0.5) {
-        vec2 s = waterWaves(world.xz, 5).yz * 1.1 / (1.0 + dist * 0.0045);
+        vec2 s = waterWaves(world.xz, 3).yz * 1.1 / (1.0 + dist * 0.0045);
         N = normalize(vec3(-s.x, 1.0, -s.y));
         float g = dot(N, V);
         if (g < 0.02) N = normalize(N + V * (0.02 - g));

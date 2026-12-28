@@ -62,9 +62,9 @@ flat in vec3 vBoltPos, vBoltDir;
   #ifdef PHOTO_MODE
 const int AURORA_STEPS = 48;
   #elif CLOUD_QUALITY >= 2
-const int AURORA_STEPS = 20;
+const int AURORA_STEPS = 14;
   #else
-const int AURORA_STEPS = 11;
+const int AURORA_STEPS = 8;
   #endif
 #endif
 #ifdef WORLD_END
@@ -93,8 +93,8 @@ vec4 sampleGI(vec2 uv, float dist, vec3 N) {
 
     float rot = ignT(gl_FragCoord.xy, frameCounter);
     vec2 d = GOLDEN_ROT * vogelStart(rot);
-    const float R_SCALE = 3.4 / 3.0; // 3.4 * sqrt((i + 0.5) / 9.0) = (3.4/3) * sqrt(i + 0.5)
-    for (int i = 1; i < 9; i++) {
+    const float R_SCALE = 2.8 * 0.5;
+    for (int i = 1; i < 5; i++) {
         vec2 suv = uv + (d * (sqrt(float(i) + 0.5) * R_SCALE)) * hp;
         d = GOLDEN_ROT * d;
         float z = textureLod(colortex6, rtHalf(suv), 0.0).r;
@@ -114,15 +114,15 @@ vec4 sampleGI(vec2 uv, float dist, vec3 N) {
 float contactShadow(vec3 P, vec3 Lv, float dither) {
 #ifdef CONTACT_SHADOWS
     float len = 0.35 + -P.z * 0.012;
-    vec3 stepV = Lv * (len * (1.0 / 8.0));
+    vec3 stepV = Lv * (len * (1.0 / 5.0));
     vec3 p0 = P + stepV * (dither + 0.3);
-    // Project linearly in homogeneous clip space (2 mat4 muls total instead of 8)
+    // Project linearly in homogeneous clip space (2 mat4 muls total instead of 5)
     vec4 h = gbufferProjection * vec4(p0, 1.0);
     vec4 dh = gbufferProjection * vec4(stepV, 0.0);
     vec2 jitter = getJitter();
     float pz = -p0.z;
     float maxThick = len * 0.9;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 5; i++) {
         vec3 ndc = h.xyz / h.w;
         vec3 s = vec3(ndc.xy + jitter, ndc.z) * 0.5 + 0.5;
         if (s.x < 0.0 || s.y < 0.0 || s.x > 1.0 || s.y > 1.0) return 1.0;
@@ -265,7 +265,7 @@ void main() {
         }
         vec3 sh = mix(vec3(far01), near3, distSh);
         if (sh.r + sh.g + sh.b > 0.0) {
-            if (!isHand(depth) && !lod && !foliage && dist < 60.0)
+            if (!isHand(depth) && !lod && !foliage && dist < 28.0)
                 sh *= contactShadow(view + dirToView(fN) * (0.002 * dist), dirToView(L), rot);
             sh *= cloudShadowFast(scene + cameraPosition, L, cp);
             if (distSh > 0.0 && !lod && sh.r + sh.g + sh.b > 0.0) {
@@ -333,8 +333,8 @@ void main() {
         float ws = 1.0, inv = -30.0 * INV_LN2 / dist;
         vec2 d = vogelStart(ignT(gl_FragCoord.xy, frameCounter)) * 1.35;
         ivec2 lim = ivec2(viewSize) - 1;
-        for (int i = 0; i < 6; i++) {
-            ivec2 q = clamp(px + ivec2(round(d * (1.0 + float(i) * 0.42))), ivec2(0), lim);
+        for (int i = 0; i < 4; i++) {
+            ivec2 q = clamp(px + ivec2(round(d * (1.0 + float(i) * 0.55))), ivec2(0), lim);
             d = GOLDEN_ROT * d;
             float wz = exp2(abs(linearDepth(texelFetch(depthtex1, q, 0).r) - dist) * inv);
             if (wz < 1e-4) continue;

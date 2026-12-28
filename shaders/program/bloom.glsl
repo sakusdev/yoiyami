@@ -31,25 +31,23 @@ void main() {
         vec2 q = (uv - t.xy) / t.z;
         vec2 pad = 5.0 / (hs * t.z);
         if (q.x < -pad.x || q.y < -pad.y || q.x > 1.0 + pad.x || q.y > 1.0 + pad.y) continue;
+        // Exact 5-tap bilinear-paired Gaussian (matches k = -4..4 of exp(-k^2 / 9.5))
+        const float OFF[2] = float[2](1.4217022, 3.3236951);
+        const float W[2]   = float[2](0.2959246, 0.1090106);
 #ifdef BLOOM_H
-        // Precomputed normalized Gaussian weights for exp(-k^2 / 9.5), k = 0..5 (zero exp calls)
-        const float W[6] = float[6](0.1850646, 0.1665744, 0.1214682, 0.0717607, 0.0343463, 0.0133181);
         float stepX = 1.0 / (hs.x * t.z);
         float lod = float(i) + 2.0;
-        vec3 acc = min(textureLod(colortex0, clamp(q, 0.001, 0.999), lod).rgb, vec3(300.0)) * W[0];
-        for (int k = 1; k <= 5; k++) {
-            float dx = float(k) * stepX;
+        vec3 acc = min(textureLod(colortex0, clamp(q, 0.001, 0.999), lod).rgb, vec3(300.0)) * 0.1901287;
+        for (int k = 0; k < 2; k++) {
+            float dx = OFF[k] * stepX;
             vec3 a = min(textureLod(colortex0, clamp(q + vec2(dx, 0.0), 0.001, 0.999), lod).rgb, vec3(300.0));
             vec3 b = min(textureLod(colortex0, clamp(q - vec2(dx, 0.0), 0.001, 0.999), lod).rgb, vec3(300.0));
             acc += (a + b) * W[k];
         }
 #else
-        // Exact 7-tap bilinear-paired vertical Gaussian (equivalent to 11 discrete taps, zero exp calls)
-        const float OFF[3] = float[3](1.4217022, 3.3236951, 5.0000000);
-        const float W[3]   = float[3](0.2880426, 0.1061070, 0.0133181);
         float stepY = 1.0 / (hs.y * t.z);
-        vec3 acc = textureLod(colortex10, clamp(q, -pad, 1.0 + pad) * t.z + t.xy, 0.0).rgb * 0.1850646;
-        for (int k = 0; k < 3; k++) {
+        vec3 acc = textureLod(colortex10, clamp(q, -pad, 1.0 + pad) * t.z + t.xy, 0.0).rgb * 0.1901287;
+        for (int k = 0; k < 2; k++) {
             float dy = OFF[k] * stepY;
             vec2 s1 = clamp(q + vec2(0.0,  dy), -pad, 1.0 + pad) * t.z + t.xy;
             vec2 s2 = clamp(q + vec2(0.0, -dy), -pad, 1.0 + pad) * t.z + t.xy;

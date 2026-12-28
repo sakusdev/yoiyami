@@ -42,11 +42,11 @@ flat in vec4 vCloudP;
   #if defined PHOTO_MODE
 const int RAYS = 4, RAY_STEPS = 128;
   #elif RAY_GI == 1
-const int RAYS = 1, RAY_STEPS = 56;
+const int RAYS = 1, RAY_STEPS = 40;
   #elif RAY_GI == 2
-const int RAYS = 2, RAY_STEPS = 72;
+const int RAYS = 2, RAY_STEPS = 52;
   #else
-const int RAYS = 4, RAY_STEPS = 96;
+const int RAYS = 4, RAY_STEPS = 68;
   #endif
 #endif
 /* RENDERTARGETS: 5,6 */
@@ -56,11 +56,11 @@ layout(location = 1) out vec4 outHist;
 #if defined PHOTO_MODE
 const int GI_SLICES = 6, GI_STEPS = 18;
 #elif GI_QUALITY == 1
-const int GI_SLICES = 1, GI_STEPS = 4;
+const int GI_SLICES = 1, GI_STEPS = 3;
 #elif GI_QUALITY == 2
-const int GI_SLICES = 2, GI_STEPS = 5;
+const int GI_SLICES = 1, GI_STEPS = 5;
 #else
-const int GI_SLICES = 3, GI_STEPS = 8;
+const int GI_SLICES = 2, GI_STEPS = 6;
 #endif
 
 uint sectorBits(float lo, float hi) {
@@ -82,6 +82,7 @@ void main() {
     vec2 jitter = getJitter();
     vec2 uv = (vec2(full) + 0.5) * pixelSize;
     vec3 P = screenToViewNoHand(uv, depth, jitter);
+    if (-P.z >= 96.0) return;
     vec4 g2 = texelFetch(colortex2, full, 0);
     vec3 fN = decodeNormal(unpack2x8(g2.z));
     vec3 N = dirToView(fN);
@@ -157,17 +158,18 @@ void main() {
         }
         vis += 1.0 - float(bitCount(occ)) * (1.0 / 32.0);
     }
+    float dFade = smoothstep(96.0, 64.0, -P.z);
     gi /= float(GI_SLICES);
     vis /= float(GI_SLICES);
-    vis = mix(1.0, vis, exp(P.z * 0.006));
-    gi *= 1.55;
+    vis = mix(1.0, vis, exp(P.z * 0.006) * dFade);
+    gi *= 1.55 * dFade;
 
 #if defined VOXEL_GI && !defined WORLD_NETHER
     // The same question again, asked of the block map: what lies in this direction that the
     // screen does not show? It adds its light and takes away the sky behind it.
     vec3 origS = scene + fN * 0.04;
     vec3 v0 = sceneToVoxel(origS);
-    if (insideVoxel(v0)) {
+    if (-P.z < 64.0 && insideVoxel(v0)) {
         vec3 T = normalize(cross(fN, abs(fN.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0))), B = cross(fN, T);
         LightEnv env = LightEnv(vDirect, vec3(0.0), vPX, vNX, vPY, vNY, vPZ, vNZ);
         CloudParams cp = CloudParams(vCloudP.xy, vCloudP.z, vCloudP.w, 0.0);
@@ -182,7 +184,7 @@ void main() {
             float ph = r.x * TAU, rad = sqrt(r.y);
             vec3 dir = normalize(T * (cos(ph) * rad) + B * (sin(ph) * rad) + fN * sqrt(max(1.0 - r.y, 1e-4)));
             RayHit h;
-            if (!castRay(v0, dir, 72.0, RAY_STEPS, r.z, h)) continue;
+            if (!castRay(v0, dir, 48.0, RAY_STEPS, r.z, h)) continue;
             vec3 hs = origS + dir * h.t;
             vec3 hv = sceneToView(hs);
             bool seen = false;

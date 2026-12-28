@@ -140,8 +140,8 @@ vec4 cloudMarchFast(vec3 dir, float dither, int steps, int lightSteps, float max
     vec3 L = vec3(0.0);
     float T = 1.0, wsum = 0.0, dsum = 0.0;
     // coarse search for the first cloud along the ray, then short steps from there
-    float dc = (t1 - t0) * (1.0 / 14.0), tIn = -1.0;
-    for (int i = 0; i < 14; i++) {
+    float dc = (t1 - t0) * (1.0 / 10.0), tIn = -1.0;
+    for (int i = 0; i < 10; i++) {
         float t = t0 + (float(i) + dither) * dc;
         if (cloudDensityFast(cameraPosition + dir * t, 0, 0.0, 0.0, cp) > 0.0) { tIn = max(t - dc, t0); break; }
     }
@@ -154,8 +154,8 @@ vec4 cloudMarchFast(vec3 dir, float dither, int steps, int lightSteps, float max
 #ifdef PHOTO_MODE
         float fade3 = 1.0, fade4 = 1.0;
 #else
-        float fade4 = 1.0 - smoothstep(1600.0, 2600.0, t);
-        float fade3 = 1.0 - smoothstep(3800.0, 5200.0, t);
+        float fade4 = 0.0;
+        float fade3 = 1.0 - smoothstep(1800.0, 3000.0, t);
 #endif
         float d = cloudDensityFast(p, primDetail, fade3, fade4, cp);
         float here = t;
@@ -164,7 +164,7 @@ vec4 cloudMarchFast(vec3 dir, float dither, int steps, int lightSteps, float max
         if (d < 1e-4) continue;
         float od = 0.0, ls = 18.0, lt = 0.0;
         for (int j = 0; j < lightSteps; j++) {
-            int lDetail = (detail && j < 2) ? 1 : 0;
+            int lDetail = (detail && j == 0) ? 1 : 0;
             od += cloudDensityFast(p + lightDir * (lt + ls * 0.5), lDetail, 0.0, 0.0, cp) * ls;
             lt += ls; ls *= 1.95;
         }
@@ -177,9 +177,9 @@ vec4 cloudMarchFast(vec3 dir, float dither, int steps, int lightSteps, float max
         L += S * w;
         wsum += w; dsum += w * here;
         T *= st;
-        if (T < 0.015) break;
+        if (T < 0.03) break;
     }
-    T = linstep(0.015, 1.0, T);
+    T = linstep(0.03, 1.0, T);
     if (T >= 0.9999) return vec4(0.0, 0.0, 0.0, 1.0);
     if (wsum > 0.0) meanDist = dsum / wsum;
     // aerial perspective: distant clouds sink into the haze
@@ -214,21 +214,17 @@ float sheetField(vec2 q) {
     float a = textureLod(noisetex, q * (1.0 / 7400.0), 0.0).r;
     float b = textureLod(noisetex, q * (1.0 / 2700.0) + a * 0.22, 0.0).g;
     float c = textureLod(noisetex, q * (1.0 / 900.0) + b * 0.30, 0.0).r;
-    float d = textureLod(noisetex, q * (1.0 / 270.0) + c * 0.34, 0.0).g;
-    return a * 0.36 + b * 0.32 + c * 0.21 + d * 0.11;
+    return a * 0.36 + b * 0.32 + c * 0.21 + 0.055;
 }
 float sheetFieldEarly(vec2 q, float thresh) {
     float a = textureLod(noisetex, q * (1.0 / 7400.0), 0.0).r;
-    float s = a * 0.36;
-    if (s + 0.64 <= thresh) return 0.0;
+    float s = a * 0.36 + 0.055;
+    if (s + 0.53 <= thresh) return 0.0;
     float b = textureLod(noisetex, q * (1.0 / 2700.0) + a * 0.22, 0.0).g;
     s += b * 0.32;
-    if (s + 0.32 <= thresh) return 0.0;
+    if (s + 0.21 <= thresh) return 0.0;
     float c = textureLod(noisetex, q * (1.0 / 900.0) + b * 0.30, 0.0).r;
-    s += c * 0.21;
-    if (s + 0.11 <= thresh) return 0.0;
-    float d = textureLod(noisetex, q * (1.0 / 270.0) + c * 0.34, 0.0).g;
-    return s + d * 0.11;
+    return s + c * 0.21;
 }
 // Layered grey cloud deck seen from below, the usual northern sky
 vec4 stratusFast(vec3 dir, vec3 lightDir, LightEnv env, float oc, vec2 wind) {

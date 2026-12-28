@@ -8,10 +8,10 @@ vec3 embersFast(vec3 dir, float dist, vec3 tint, vec3 base, vec3 params) {
     float coldOrPale = params.x, density = params.y, angle = params.z;
     float S = 0.0;
     ivec3 last = ivec3(1 << 20);
-    float maxDist = min(dist, 22.0);
-    float stopT = min(dist, 27.0);
-    for (int i = 0; i < 16; i++) {
-        float t = 0.7 + float(i) * (1.0 + float(i) * 0.06);
+    float maxDist = min(dist, 20.0);
+    float stopT = min(dist, 24.0);
+    for (int i = 0; i < 10; i++) {
+        float t = 0.7 + float(i) * (1.65 + float(i) * 0.12);
         if (t > stopT) break;
         ivec3 cell = ivec3(floor((base + dir * t) * INV_C));
         if (cell == last) continue;

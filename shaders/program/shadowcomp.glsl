@@ -60,7 +60,7 @@ bool cellSees(ivec3 c, ivec3 o) {
     float t = 0.0;
     ivec3 st = ivec3(sign(dir)), p = c, end = c + o;
     vec3 tm = 0.5 * inv;
-    for (int i = 0; i < 46; i++) {
+    for (int i = 0; i < 32; i++) {
         t = min(tm.x, min(tm.y, tm.z));
         if (tm.x < tm.y && tm.x < tm.z) { p.x += st.x; tm.x += inv.x; }
         else if (tm.y < tm.z)           { p.y += st.y; tm.y += inv.y; }
@@ -109,12 +109,14 @@ void main() {
             else if (id == MAT_LEAVES) L *= 0.8;
             else if (id >= 30 && id <= 45) L *= glassTint(id);
         }
-        // re-check one of the four entries each frame
-        int k = (frameCounter >> 1) & 3;
-        if (bestCode[k] != 0u) {
-            ivec3 o = listOffset(bestCode[k]);
-            bestCode[k] &= 32767u;
-            if (o == ivec3(0) || cellSees(c, o)) bestCode[k] |= 32768u;
+        // re-check one of the four entries on half of cells each frame (8-frame full refresh)
+        if (((c.x ^ c.y ^ c.z ^ frameCounter) & 1) == 0) {
+            int k = (frameCounter >> 1) & 3;
+            if (bestCode[k] != 0u) {
+                ivec3 o = listOffset(bestCode[k]);
+                bestCode[k] &= 32767u;
+                if (o == ivec3(0) || cellSees(c, o)) bestCode[k] |= 32768u;
+            }
         }
   #ifdef BLOCK_BOUNCE
         vec3 own = inVolume(p) ? imageLoad(bounceImg, p + pageR).rgb : vec3(0.0);
