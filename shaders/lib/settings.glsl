@@ -18,7 +18,7 @@ const float shadowDistance      = 96.0;     // [64.0 80.0 96.0 112.0 128.0 160.0
 #define AUTO_LIGHTS
 #define MOVING_LIGHTS
 #define BLOCKLIGHT_RAYS 1        // [1 2 4]
-//#define BLOCK_BOUNCE
+#define BLOCK_BOUNCE
 #define BOUNCE_STRENGTH 1.0      // [0.0 0.25 0.50 0.75 1.0 1.25 1.5 2.0]
 #define FLICKER
 #define AIR_GLOW 1.0             // [0.0 0.25 0.50 0.75 1.0 1.5 2.0 3.0]

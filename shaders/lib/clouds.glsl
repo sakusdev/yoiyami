@@ -162,7 +162,7 @@ vec4 cloudMarchFast(vec3 dir, float dither, int steps, int lightSteps, float max
         t += d < 1e-4 ? dt * 1.8 : dt;
         dt *= 1.035;
         if (d < 1e-4) continue;
-        float od = 0.0, ls = 18.0, lt = 0.0;
+        float od = 0.0, ls = lightSteps < 3 ? 41.0 : 18.0, lt = 0.0;
         for (int j = 0; j < lightSteps; j++) {
             int lDetail = (detail && j == 0) ? 1 : 0;
             od += cloudDensityFast(p + lightDir * (lt + ls * 0.5), lDetail, 0.0, 0.0, cp) * ls;
