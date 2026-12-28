@@ -16,11 +16,11 @@ vec3 traceVoxels(vec3 a, vec3 b, ivec3 end) {
     float t = 0.0;
     for (int i = 0; i < 50; i++) {
         if (p == end) return tr;
-        float tn = min(min(tm.x, tm.y), min(tm.z, len));
         uint raw = texelFetch(voxelIds, p, 0).r;
         if (raw != 0u) {
             int id = int(raw & 255u);
             if (voxelPartial(raw)) {
+                float tn = min(min(tm.x, tm.y), min(tm.z, len));
                 if (voxelShapeHit(raw, a + dir * (t + 0.004) - vec3(p), a + dir * tn - vec3(p))) return vec3(0.0);
                 if (id >= 30 && id <= 45) tr *= glassTint(id);
             } else if (i > 0) {
@@ -31,10 +31,9 @@ vec3 traceVoxels(vec3 a, vec3 b, ivec3 end) {
             }
             if (maxOf(tr) < 0.02) return vec3(0.0);
         }
-        t = tn;
-        if (tm.x < tm.y && tm.x < tm.z) { p.x += st.x; tm.x += inv.x; }
-        else if (tm.y < tm.z)           { p.y += st.y; tm.y += inv.y; }
-        else                            { p.z += st.z; tm.z += inv.z; }
+        if (tm.x < tm.y && tm.x < tm.z) { t = tm.x; p.x += st.x; tm.x += inv.x; }
+        else if (tm.y < tm.z)           { t = tm.y; p.y += st.y; tm.y += inv.y; }
+        else                            { t = tm.z; p.z += st.z; tm.z += inv.z; }
         if (t >= len) return tr;
     }
     return tr;

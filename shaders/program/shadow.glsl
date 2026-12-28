@@ -35,18 +35,23 @@ layout(r32ui) uniform uimage2D rippleTouch;
 #include "/lib/tracks.glsl"
 layout(r32ui) uniform writeonly uimage2D trackImg;
 #endif
-#if defined SHADOW_ENTITIES && defined VOXEL_LIGHT && (defined WATER_RIPPLES || defined FOOTPRINTS)
-uniform usampler3D voxelIds;
+#if defined SHADOW_ENTITIES && defined LIVE_LIGHTS
+uniform int entityId, currentRenderedItemId;
+#endif
+#if defined SHADOW_ENTITIES && defined VOXEL_LIGHT && (defined WATER_RIPPLES || defined FOOTPRINTS || defined LIVE_LIGHTS)
+layout(r32ui) uniform uimage3D voxelMap;
+#define blockAt(c) imageLoad(voxelMap, c).r
 #endif
 #if defined SHADOW_TERRAIN && defined VOXEL_LIGHT && defined AUTO_LIGHTS
 // Colour of the glowing part of a sprite: bright and colourful texels count most
 int glowId(vec2 tc, float level) {
     vec2 hs = abs(tc - mc_midTexCoord.xy);
     float px = maxOf(vec3(hs * 2.0 * vec2(textureSize(gtexture, 0)), 1.0)), lod = clamp(log2(px) - 3.0, 0.0, 4.0);
+    vec2 stepUv = hs * 0.4, startUv = mc_midTexCoord.xy - hs * 0.8;
     vec3 acc = vec3(0.0);
     float ws = 1e-5;
-    for (int i = 0; i < 25; i++) {
-        vec4 q = textureLod(gtexture, mc_midTexCoord.xy + hs * ((vec2(i % 5, i / 5) + 0.5) * 0.4 - 1.0), lod);
+    for (int gy = 0; gy < 5; gy++) for (int gx = 0; gx < 5; gx++) {
+        vec4 q = textureLod(gtexture, startUv + stepUv * vec2(gx, gy), lod);
         vec3 c = toLinear(q.rgb * gl_Color.rgb);
         float mx = maxOf(c), w = q.a * mx * mx * (0.15 + (mx - minOf(c)) / max(mx, 1e-3));
         acc += c * w; ws += w;
@@ -76,9 +81,15 @@ void main() {
 
   #ifdef VOXEL_LIGHT
     ivec3 v = ivec3(floor(sceneToVoxel(scene + at_midBlock.xyz / 64.0)));
-    if (all(greaterThanEqual(v, ivec3(0))) && all(lessThan(v, VOXEL_SIZE))) {
-        uint bits = vMat > 0 ? uint(min(vMat, 253)) : 254u;
+    if (all(lessThan(uvec3(v), uvec3(VOXEL_SIZE)))) {
+        uint bits = vMat == MAT_PORTAL ? 123u : vMat > 0 ? uint(min(vMat, 253)) : 254u;
         bool autoLight = false;
+        bool haveFn = false;
+        vec3 fn = vec3(0.0);
+    #ifdef BLOCK_BOUNCE
+        bool haveAvg = false;
+        vec3 avgCol = vec3(0.0);
+    #endif
     #ifdef AUTO_LIGHTS
         // blocks of other mods: lamps tell their light level, glass and leaves show in their texture
         if (vMat == 0) {
@@ -98,16 +109,24 @@ void main() {
         if ((gl_VertexID & 3) == 0 && vMat != MAT_WATER && (!matIsFoliage(vMat) || vMat == MAT_LEAVES)) {
             vec2 hs = abs(texcoord - mc_midTexCoord.xy);
             vec2 spritePx = hs * 2.0 * vec2(textureSize(gtexture, 0));
+            float lod = min(4.0, log2(max(spritePx.x, 1.0)) - 1.0);
             vec4 a4 = vec4(0.0);
             for (int k = 0; k < 4; k++) {
-                vec4 q = textureLod(gtexture, mc_midTexCoord.xy + hs * (vec2(k & 1, k >> 1) - 0.5), min(4.0, log2(max(spritePx.x, 1.0)) - 1.0));
+                vec4 q = textureLod(gtexture, mc_midTexCoord.xy + hs * (vec2(k & 1, k >> 1) - 0.5), lod);
                 a4 += vec4(q.rgb * q.a, q.a);
             }
             if (a4.a > 1.6) {                            // overlays that cover only part of a face do not count
-                vec3 fn = normalize(mat3(shadowModelViewInverse) * (gl_NormalMatrix * gl_Normal));
-                vec3 lin = toLinear(a4.rgb / a4.a * gl_Color.rgb);
-      #if defined WORLD_OVERWORLD && SEASONS != 0
-                if (!evergreen) lin = seasonTint(lin, gl_Color.rgb, seasonWeights(seasonCool(temperature)), vMat == MAT_LEAVES, 0.5, 0.5);
+                fn = normalize(mat3(shadowModelViewInverse) * (gl_NormalMatrix * gl_Normal));
+                haveFn = true;
+                vec3 col = a4.rgb / a4.a * gl_Color.rgb;
+      #ifdef BLOCK_BOUNCE
+                avgCol = col;
+                haveAvg = true;
+      #endif
+                vec3 lin = toLinear(col);
+      #if defined WORLD_OVERWORLD && SEASONS != 0 && SEASONS != 3
+                if (!evergreen && min(gl_Color.r, gl_Color.g) - gl_Color.b > 0.03)
+                    lin = seasonTint(lin, gl_Color.rgb, seasonWeights(seasonCool(temperature)), vMat == MAT_LEAVES, 0.5, 0.5);
       #endif
       #ifdef NATURAL_ALBEDO
                 lin = naturalAlbedo(lin, spritePx.x > 20.0 ? 0.35 : 1.0);
@@ -132,7 +151,7 @@ void main() {
             // corners on the half-block grid tell which eighths are filled (only read for solid partial blocks)
             if (!skipOct && all(lessThan(min(am, abs(am - 32.0)), vec3(0.6)))) {
                 mat3 r = mat3(shadowModelViewInverse);
-                vec3 n = normalize(r * (gl_NormalMatrix * gl_Normal));
+                vec3 n = haveFn ? fn : normalize(r * (gl_NormalMatrix * gl_Normal));
                 vec3 t = normalize(r * (gl_NormalMatrix * at_tangent.xyz));
                 vec3 b = cross(t, n) * (at_tangent.w < 0.0 ? -1.0 : 1.0);
                 vec2 q = sign(mc_midTexCoord.xy - texcoord);
@@ -144,8 +163,8 @@ void main() {
             if (autoLight) imageAtomicMax(voxelMap, v, bits); else imageAtomicOr(voxelMap, v, bits);
     #ifdef BLOCK_BOUNCE
             if (!skipOct && (gl_VertexID & 3) == 0) {
-                vec4 c = textureLod(gtexture, mc_midTexCoord.xy, 4.0);
-                imageStore(voxelColorImg, v, vec4(c.rgb * gl_Color.rgb, 1.0));
+                vec3 vc = haveAvg ? avgCol : textureLod(gtexture, mc_midTexCoord.xy, 4.0).rgb * gl_Color.rgb;
+                imageStore(voxelColorImg, v, vec4(vc, 1.0));
             }
     #endif
         }
@@ -162,42 +181,66 @@ void main() {
     }
 #endif
 #endif
-#if defined SHADOW_ENTITIES && defined VOXEL_LIGHT && defined WATER_RIPPLES
-    // bodies and boats that stick out of the water disturb it
+#if defined SHADOW_ENTITIES && defined VOXEL_LIGHT && (defined WATER_RIPPLES || defined LIVE_LIGHTS || defined FOOTPRINTS)
     {
         vec3 es = (shadowModelViewInverse * view).xyz;
-        vec3 ev = sceneToVoxel(es);
-        if (insideVoxel(ev) && all(lessThan(abs(es.xz), vec2(15.5)))) {
+        vec2 absEs = abs(es.xz);
+  #if defined WATER_RIPPLES || defined FOOTPRINTS
+        vec3 ev = vec3(0.0);
+        bool inNear = all(lessThan(absEs, vec2(15.5)));
+        if (inNear) { ev = sceneToVoxel(es); inNear = insideVoxel(ev); }
+  #endif
+  #ifdef WATER_RIPPLES
+        // bodies and boats that stick out of the water disturb it
+        if (inNear) {
             ivec3 ec = ivec3(floor(ev));
-            if ((texelFetch(voxelIds, ec, 0).r & 255u) == 1u && (texelFetch(voxelIds, ec + ivec3(0, 1, 0), 0).r & 255u) != 1u) {
-                ivec2 rc = ivec2(floor((es.xz + cameraPosition.xz) / RIPPLE_CELL)) - rippleOrigin(cameraPosition);
-                for (int k = 0; k < 9; k++) imageAtomicOr(rippleTouch, clamp(rc + ivec2(k % 3 - 1, k / 3 - 1), ivec2(0), ivec2(RIPPLE_SIZE - 1)), 1u);
+            if ((blockAt(ec) & 255u) == 1u && (blockAt(ec + ivec3(0, 1, 0)) & 255u) != 1u) {
+                ivec2 rc = ivec2(floor((es.xz + cameraPosition.xz) * (1.0 / RIPPLE_CELL))) - rippleOrigin(cameraPosition);
+                for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
+                    imageAtomicOr(rippleTouch, clamp(rc + ivec2(dx, dy), ivec2(0), ivec2(RIPPLE_SIZE - 1)), 1u);
             }
         }
-    }
-#endif
-
-#if defined SHADOW_ENTITIES && defined FOOTPRINTS
-    // whatever touches the ground leaves a print there
-    {
-        vec3 es = (shadowModelViewInverse * view).xyz;
-        if (all(lessThan(abs(es.xz), vec2(15.4))) && insideVoxel(sceneToVoxel(es))) {
+  #endif
+  #ifdef LIVE_LIGHTS
+        // light that moves: written into the block map as if a lamp stood there for this frame
+        if ((gl_VertexID & 3) == 0) {
+            bool item = currentRenderedItemId >= 10100 && currentRenderedItemId < 10200;
+            int lid = item ? currentRenderedItemId - 10000 : entityId >= 10100 && entityId < 10200 ? entityId - 10000 : 0;
+            if (lid > 0) {
+                // what the player holds is lit from the eye instead, see heldLight
+                bool own = item && dot(relativeEyePosition, relativeEyePosition) < 1.0 && dot(es + relativeEyePosition, es + relativeEyePosition) < 4.0;
+                vec3 lev = sceneToVoxel(es + vec3(0.0, item ? 0.15 : 0.45, 0.0));
+                if (!own && insideVoxel(lev)) {
+                    ivec3 ec = ivec3(floor(lev));
+                    uint val = uint(lid) | 256u | LIVE_BIT, old = imageAtomicCompSwap(voxelMap, ec, 0u, val);
+                    if (old >= 10u && old < 17u) old = imageAtomicCompSwap(voxelMap, ec, old, val) == old ? 0u : 1u;       // standing in grass
+                    if (old == 0u || (old & LIVE_BIT) != 0u) imageAtomicOr(voxelMap, ivec3(0), LIVE_ANY);
+                }
+            }
+        }
+  #endif
+  #ifdef FOOTPRINTS
+        // whatever touches the ground leaves a print there
+        if (inNear && all(lessThan(absEs, vec2(15.4)))) {
             vec3 w = es + cameraPosition;
-            uint below = texelFetch(voxelIds, ivec3(floor(sceneToVoxel(es - vec3(0.0, 0.07, 0.0)))), 0).r;
+            uint below = blockAt(ivec3(floor(ev - vec3(0.0, 0.07, 0.0))));
             if (below != 0u && !voxelSeeThrough(below) && !voxelEmits(below) && (fract(w.y + 0.03) < 0.09 || (voxelPartial(below) && fract((w.y + 0.03) * 8.0) < 0.6))) {
                 // the sides of a leg point outward: press from its corners to the inside
                 vec3 n = mat3(shadowModelViewInverse) * (gl_NormalMatrix * gl_Normal);
                 vec2 inward = abs(n.y) < 0.6 * length(n) ? -normalize(n.xz + 1e-6) : vec2(0.0);
-                uint now = (1u << 31) | (trackTime() << 18);
+                uint nowY = (1u << 31) | (trackTime() << 18) | (uint(int(floor(w.y - 0.06)) & 255) << 10);
+                vec2 baseP = w.xz * TRACK_CELLS;
                 for (int s = 0; s < 3; s++) {
-                    ivec2 c = ivec2(floor(w.xz * TRACK_CELLS + inward * (0.6 + float(s) * 1.6)));
-                    for (int k = 0; k < 9; k++) {
-                        ivec2 q = c + ivec2(k % 3 - 1, k / 3 - 1);
-                        imageStore(trackImg, q & (TRACK_SIZE - 1), uvec4(now | trackKey(q, w.y)));
+                    ivec2 c = ivec2(floor(baseP + inward * (0.6 + float(s) * 1.6)));
+                    for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
+                        ivec2 q = c + ivec2(dx, dy);
+                        ivec2 t = (q >> 9) & 31;
+                        imageStore(trackImg, q & (TRACK_SIZE - 1), uvec4(nowY | (uint(t.x) << 5) | uint(t.y)));
                     }
                 }
             }
         }
+  #endif
     }
 #endif
 

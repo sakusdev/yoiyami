@@ -13,7 +13,7 @@ const ivec3 workGroups = ivec3(16, 8, 16);
 #include "/lib/materials.glsl"
 #include "/lib/voxel.glsl"
 
-uniform usampler3D voxelIds;
+layout(r32ui) uniform readonly uimage3D voxelMap;   // not as a sampler: Iris 1.10 leaves the atlas sampler on unit 0, which breaks integer textures there
 layout(rgba16f) uniform image3D lightVolumeImg;
 layout(rgba16ui) uniform uimage3D lightListImg;
 layout(rgba16f) uniform image3D bounceImg;
@@ -21,18 +21,8 @@ layout(rgba8) uniform readonly image3D voxelColorImg;
 
 const ivec3 DIRS[6] = ivec3[6](ivec3(1, 0, 0), ivec3(-1, 0, 0), ivec3(0, 1, 0), ivec3(0, -1, 0), ivec3(0, 0, 1), ivec3(0, 0, -1));
 
-// 8 KB shared 10x10x10 tile reused across lightList, lightVolume and bounce passes (~4x fewer global 3D imageLoads)
-shared uvec2 sTile[1000];
-shared uint sAnyList;
-shared uint sAnyLVol;
-shared uint sAnyBounce;
-
-int sIdx(ivec3 l) { return (l.z * 10 + l.y) * 10 + l.x; }
-uvec4 unpackList(uvec2 pk) { return uvec4(pk.x & 65535u, pk.x >> 16u, pk.y & 65535u, pk.y >> 16u); }
-vec3  unpackVec3(uvec2 pk) { return vec3(unpackHalf2x16(pk.x), unpackHalf2x16(pk.y).x); }
-
-bool inVolume(ivec3 c) { return all(greaterThanEqual(c, ivec3(0))) && all(lessThan(c, VOXEL_SIZE)); }
-uint voxelAt(ivec3 c) { return inVolume(c) ? texelFetch(voxelIds, c, 0).r : 0u; }
+bool inVolume(ivec3 c) { return all(lessThan(uvec3(c), uvec3(VOXEL_SIZE))); }
+uint voxelAt(ivec3 c) { return inVolume(c) ? imageLoad(voxelMap, c).r : 0u; }
 
 uint  bestCode[4];
 float bestWeight[4];
@@ -87,20 +77,12 @@ bool cellSees(ivec3 c, ivec3 o) {
 
 void main() {
     ivec3 c = ivec3(gl_GlobalInvocationID);
-    uint tid = gl_LocalInvocationIndex;
     int cur = frameCounter & 1, prv = 1 - cur;
-    ivec3 pageR = ivec3(0, 0, prv * VOXEL_SIZE.z), pageW = ivec3(0, 0, cur * VOXEL_SIZE.z);
-    ivec3 camDelta = ivec3(floor(cameraPosition)) - ivec3(floor(previousCameraPosition));
-    ivec3 baseP = ivec3(gl_WorkGroupID) * 8 + camDelta - ivec3(1);
-    ivec3 lc = ivec3(gl_LocalInvocationID) + ivec3(1);
-
-    if (tid == 0u) { sAnyList = 0u; sAnyLVol = 0u; sAnyBounce = 0u; }
-    memoryBarrierShared();
-    barrier();
-
-    uint raw = texelFetch(voxelIds, c, 0).r;
+    ivec3 p = c + ivec3(floor(cameraPosition)) - ivec3(floor(previousCameraPosition));
+    uint raw = imageLoad(voxelMap, c).r;
     int id = int(raw & 255u);
     bool emits = voxelEmits(raw), open = voxelOpen(raw);
+    ivec3 pageR = ivec3(0, 0, prv * VOXEL_SIZE.z), pageW = ivec3(0, 0, cur * VOXEL_SIZE.z);
 
     for (int k = 0; k < 4; k++) { bestCode[k] = 0u; bestWeight[k] = 0.0; }
     vec3 L = vec3(0.0), B = vec3(0.0);
@@ -108,37 +90,24 @@ void main() {
         L = lightSourceColor(id) * lightSourcePower(id);
         offer(listEncode(ivec3(0)) | 32768u, 1e6);
     }
-
-    // ── Phase 1: Tiled lightListImg load + candidate propagation ──
-    bool foundList = emits;
-    for (uint idx = tid; idx < 1000u; idx += 512u) {
-        uint lz = idx / 100u;
-        uint rem = idx - lz * 100u;
-        uint ly = rem / 10u;
-        uint lx = rem - ly * 10u;
-        if (int(lx == 0u || lx == 9u) + int(ly == 0u || ly == 9u) + int(lz == 0u || lz == 9u) < 2) {
-            ivec3 gp = baseP + ivec3(lx, ly, lz);
-            uvec2 pk = uvec2(0u);
-            if (inVolume(gp)) {
-                uvec4 lv = imageLoad(lightListImg, gp + pageR);
-                if (lv.x != 0u) {
-                    pk = uvec2(lv.x | (lv.y << 16u), lv.z | (lv.w << 16u));
-                    foundList = true;
-                }
-            }
-            sTile[idx] = pk;
+    if (emits || open) {
+        if (inVolume(p)) {
+            uvec4 selfL = imageLoad(lightListImg, p + pageR);
+            if (selfL.x != 0u) offerList(selfL, c, ivec3(0));
         }
-    }
-    if (foundList) atomicOr(sAnyList, 1u);
-    memoryBarrierShared();
-    barrier();
-
-    if ((emits || open) && sAnyList != 0u) {
-        uvec2 selfPk = sTile[sIdx(lc)];
-        if (selfPk.x != 0u) offerList(unpackList(selfPk), c, ivec3(0));
+        vec3 S = vec3(0.0);
         for (int i = 0; i < 6; i++) {
-            uvec2 pk = sTile[sIdx(lc + DIRS[i])];
-            if (pk.x != 0u) offerList(unpackList(pk), c, DIRS[i]);
+            ivec3 q = p + DIRS[i];
+            if (!inVolume(q)) continue;
+            if (!emits) S += imageLoad(lightVolumeImg, q + pageR).rgb;
+            uvec4 l = imageLoad(lightListImg, q + pageR);
+            if (l.x != 0u) offerList(l, c, DIRS[i]);
+        }
+        if (!emits) {
+            L = S * (0.985 / 6.0);
+            if (id == MAT_WATER) L *= vec3(0.86, 0.95, 0.97);
+            else if (id == MAT_LEAVES) L *= 0.8;
+            else if (id >= 30 && id <= 45) L *= glassTint(id);
         }
         // re-check one of the four entries each frame
         int k = (frameCounter >> 1) & 3;
@@ -147,115 +116,59 @@ void main() {
             bestCode[k] &= 32767u;
             if (o == ivec3(0) || cellSees(c, o)) bestCode[k] |= 32768u;
         }
-    }
-    barrier();
-
-    // ── Phase 2: Tiled lightVolumeImg load + colour spread ──
-    bool foundLVol = false;
-    for (uint idx = tid; idx < 1000u; idx += 512u) {
-        uint lz = idx / 100u;
-        uint rem = idx - lz * 100u;
-        uint ly = rem / 10u;
-        uint lx = rem - ly * 10u;
-        if (int(lx == 0u || lx == 9u) + int(ly == 0u || ly == 9u) + int(lz == 0u || lz == 9u) < 2) {
-            ivec3 gp = baseP + ivec3(lx, ly, lz);
-            uvec2 pk = uvec2(0u);
-            if (inVolume(gp)) {
-                vec3 lv = imageLoad(lightVolumeImg, gp + pageR).rgb;
-                if (lv.r + lv.g + lv.b > 0.0) {
-                    pk = uvec2(packHalf2x16(lv.rg), packHalf2x16(vec2(lv.b, 0.0)));
-                    foundLVol = true;
-                }
-            }
-            sTile[idx] = pk;
-        }
-    }
-    if (foundLVol) atomicOr(sAnyLVol, 1u);
-    memoryBarrierShared();
-    barrier();
-
-    if (!emits && open && sAnyLVol != 0u) {
-        vec3 S = vec3(0.0);
-        for (int i = 0; i < 6; i++) {
-            uvec2 pk = sTile[sIdx(lc + DIRS[i])];
-            if ((pk.x | pk.y) != 0u) S += unpackVec3(pk);
-        }
-        L = S * (0.985 / 6.0);
-        if (id == MAT_WATER) L *= vec3(0.86, 0.95, 0.97);
-        else if (id == MAT_LEAVES) L *= 0.8;
-        else if (id >= 30 && id <= 45) L *= glassTint(id);
-    }
-
   #ifdef BLOCK_BOUNCE
-    barrier();
-    // ── Phase 3: Tiled bounceImg load + wall bounce ──
-    bool foundBounce = false;
-    for (uint idx = tid; idx < 1000u; idx += 512u) {
-        uint lz = idx / 100u;
-        uint rem = idx - lz * 100u;
-        uint ly = rem / 10u;
-        uint lx = rem - ly * 10u;
-        if (int(lx == 0u || lx == 9u) + int(ly == 0u || ly == 9u) + int(lz == 0u || lz == 9u) < 2) {
-            ivec3 gp = baseP + ivec3(lx, ly, lz);
-            uvec2 pk = uvec2(0u);
-            if (inVolume(gp)) {
-                vec3 bv = imageLoad(bounceImg, gp + pageR).rgb;
-                if (bv.r + bv.g + bv.b > 0.0) {
-                    pk = uvec2(packHalf2x16(bv.rg), packHalf2x16(vec2(bv.b, 0.0)));
-                    foundBounce = true;
+        vec3 own = inVolume(p) ? imageLoad(bounceImg, p + pageR).rgb : vec3(0.0);
+        bool lit = bestCode[0] != 0u || own.r + own.g + own.b > 1e-5;
+        if (!lit) {
+            // Unlit region (majority of volume): check bounceImg first and skip voxelMap fetch when 0
+            for (int i = 0; i < 6; i++) {
+                ivec3 pq = p + DIRS[i];
+                if (!inVolume(pq)) continue;
+                vec3 nbB = imageLoad(bounceImg, pq + pageR).rgb;
+                if (nbB.r + nbB.g + nbB.b > 0.0) {
+                    uint nb = voxelAt(c + DIRS[i]);
+                    if (voxelOpen(nb) || voxelEmits(nb)) B += nbB;
                 }
             }
-            sTile[idx] = pk;
-        }
-    }
-    if (foundBounce) atomicOr(sAnyBounce, 1u);
-    memoryBarrierShared();
-    barrier();
-
-    if ((emits || open) && (sAnyBounce != 0u || sAnyList != 0u)) {
-        vec3 own = sAnyBounce != 0u ? unpackVec3(sTile[sIdx(lc)]) : vec3(0.0);
-        bool lit = bestCode[0] != 0u || own.r + own.g + own.b > 1e-5;
-        bool lightPrep = false;
-        int nVis = 0;
-        vec3 visOff[4], visCol[4];
-        for (int i = 0; i < 6; i++) {
-            ivec3 q = c + DIRS[i];
-            uint nb = voxelAt(q);
-            if (voxelOpen(nb) || voxelEmits(nb)) {
-                if (sAnyBounce != 0u) {
-                    uvec2 pk = sTile[sIdx(lc + DIRS[i])];
-                    if ((pk.x | pk.y) != 0u) B += unpackVec3(pk);
-                }
-            } else if (lit) {
-                if (!lightPrep && bestCode[0] != 0u) {
-                    for (int j = 0; j < 4; j++) {
-                        if ((bestCode[j] & 32768u) == 0u) continue;
-                        ivec3 o = listOffset(bestCode[j]);
-                        if (o == ivec3(0)) continue;
-                        int lid = int(voxelAt(c + o) & 255u);
-                        visOff[nVis] = vec3(o);
-                        visCol[nVis] = lightSourceColor(lid) * lightSourcePower(lid);
-                        nVis++;
+        } else {
+            bool lightPrep = false;
+            int nVis = 0;
+            vec3 visOff[4], visCol[4];
+            for (int i = 0; i < 6; i++) {
+                ivec3 q = c + DIRS[i];
+                uint nb = voxelAt(q);
+                if (voxelOpen(nb) || voxelEmits(nb)) {
+                    if (inVolume(p + DIRS[i])) B += imageLoad(bounceImg, p + DIRS[i] + pageR).rgb;
+                } else {
+                    if (!lightPrep && bestCode[0] != 0u) {
+                        for (int j = 0; j < 4; j++) {
+                            if ((bestCode[j] & 32768u) == 0u) continue;
+                            ivec3 o = listOffset(bestCode[j]);
+                            if (o == ivec3(0)) continue;
+                            int lid = int(voxelAt(c + o) & 255u);
+                            visOff[nVis] = vec3(o);
+                            visCol[nVis] = lightSourceColor(lid) * lightSourcePower(lid);
+                            nVis++;
+                        }
+                        lightPrep = true;
                     }
-                    lightPrep = true;
+                    vec3 E = vec3(0.0);
+                    vec3 dirF = vec3(DIRS[i]);
+                    for (int j = 0; j < nVis; j++) {
+                        vec3 d = visOff[j] - dirF * 0.5;
+                        float d2 = dot(d, d);
+                        float dl = sqrt(d2);
+                        float nl = max(dot(d, -dirF), 0.0) / dl;
+                        E += visCol[j] * (nl / (d2 + 0.5) * sq(sat(1.0 - dl * (1.0 / 16.0))));
+                    }
+                    vec3 alb = toLinear(imageLoad(voxelColorImg, q).rgb);
+                    B += min(alb, vec3(0.80)) * (E * 1.6 + own);
                 }
-                vec3 E = vec3(0.0);
-                vec3 dirF = vec3(DIRS[i]);
-                for (int j = 0; j < nVis; j++) {
-                    vec3 d = visOff[j] - dirF * 0.5;
-                    float d2 = dot(d, d);
-                    float dl = sqrt(d2);
-                    float nl = max(dot(d, -dirF), 0.0) / dl;
-                    E += visCol[j] * (nl / (d2 + 0.5) * sq(sat(1.0 - dl * (1.0 / 16.0))));
-                }
-                vec3 alb = toLinear(imageLoad(voxelColorImg, q).rgb);
-                B += min(alb, vec3(0.80)) * (E * 1.6 + own);
             }
         }
         B *= 0.975 / 6.0;
-    }
   #endif
-
+    }
     imageStore(lightVolumeImg, c + pageW, vec4(L, 1.0));
     imageStore(bounceImg, c + pageW, vec4(B, 1.0));
     imageStore(lightListImg, c + pageW, uvec4(bestCode[0], bestCode[1], bestCode[2], bestCode[3]));

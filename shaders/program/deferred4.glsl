@@ -6,19 +6,33 @@
 #include "/lib/materials.glsl"
 #include "/lib/skymap.glsl"
 #include "/lib/lighting.glsl"
+#ifdef VOXEL_REFLECTIONS
+#include "/lib/weather.glsl"
+#endif
 #ifdef VSH
 flat out vec3 vPX, vNX, vPY, vNY, vPZ, vNZ;
 flat out vec3 vDirect, vLightDir;
+#ifdef VOXEL_REFLECTIONS
+flat out vec4 vCloudP;
+#endif
 void main() {
     gl_Position = regionQuad(ftransform());
     LightEnv e = fetchLightEnv();
     vPX = e.px; vNX = e.nx; vPY = e.py; vNY = e.ny; vPZ = e.pz; vNZ = e.nz;
     vDirect = e.direct; vLightDir = lightDirScene();
+#ifdef VOXEL_REFLECTIONS
+    float oc = overcastBase();
+    float covC = mix(CLOUD_COVERAGE * (1.0 - 0.34 * oc), 0.95, rainStrength);
+    vCloudP = vec4(vec2(0.86, 0.35) * frameTimeCounter * 5.0 * CLOUD_SPEED, 0.86 - covC * 0.80, oc);
+#endif
 }
 #endif
 #ifdef FSH
 flat in vec3 vPX, vNX, vPY, vNY, vPZ, vNZ;
 flat in vec3 vDirect, vLightDir;
+#ifdef VOXEL_REFLECTIONS
+flat in vec4 vCloudP;
+#endif
 uniform sampler2D colortex0, colortex1, colortex2, colortex4, colortex11;
 uniform sampler2D depthtex1;
 uniform sampler2D noisetex;
@@ -86,22 +100,29 @@ void main() {
 #ifdef VOXEL_REFLECTIONS
         if (!isHand(depth)) {
             vec3 fN = decodeNormal(unpack2x8(g2.z));
-            if (dot(Rs, fN) > 0.0) vox = rayReflection(viewToScene(view) + fN * 0.04, Rs, r1, 0.0016 + rough * 0.20, LightEnv(vDirect, vec3(0.0), vPX, vNX, vPY, vNY, vPZ, vNZ), vLightDir);
+            if (dot(Rs, fN) > 0.0) {
+                CloudParams cp = CloudParams(vCloudP.xy, vCloudP.z, vCloudP.w, 0.0);
+                vox = rayReflectionFast(viewToScene(view) + fN * 0.04, Rs, r1, 0.0016 + rough * 0.20, LightEnv(vDirect, vec3(0.0), vPX, vNX, vPY, vNY, vPZ, vNZ), vLightDir, cp);
+            }
             if (vox.a < 0.999 && hit.z <= 0.0) { hit = ssrTail(depthtex1, view, R); hit.z *= smoothstep(0.36, 0.10, Rs.y) * (1.0 - vox.a); }
         }
 #endif
-#ifdef WORLD_OVERWORLD
-        float skyV = smoothstep(0.45, 0.95, lm.y);
         vec3 env = vec3(0.0);
-        if (skyV > 0.0) env = skyCloudy(vec3(Rs.x, abs(Rs.y) * 0.98 + 0.02, Rs.z)) * skyV;
-        if (skyV < 1.0) {
-            LightEnv le = LightEnv(vec3(0.0), vec3(0.0), vPX, vNX, vPY, vNY, vPZ, vNZ);
-            env += ambientFrom(le, Rs) * 0.10 * lm.y * (1.0 - skyV);
-        }
+        if (vox.a < 0.999) {
+#ifdef WORLD_OVERWORLD
+            float skyV = smoothstep(0.45, 0.95, lm.y);
+            if (skyV > 0.0) env = skyCloudy(vec3(Rs.x, abs(Rs.y) * 0.98 + 0.02, Rs.z)) * skyV;
+            if (skyV < 1.0) {
+                LightEnv le = LightEnv(vec3(0.0), vec3(0.0), vPX, vNX, vPY, vNY, vPZ, vNZ);
+                env += ambientFrom(le, Rs) * 0.10 * lm.y * (1.0 - skyV);
+            }
 #else
-        vec3 env = skyClear(Rs) * 0.8;
+            env = skyClear(Rs) * 0.8;
 #endif
-        if (vox.a > 0.0) env = mix(env, vox.rgb, vox.a);
+            if (vox.a > 0.0) env = mix(env, vox.rgb, vox.a);
+        } else {
+            env = vox.rgb;
+        }
         refl = hit.z > 0.0 ? mix(env, min(textureLod(colortex4, rt(hit.xy), 0.0).rgb, vec3(24.0)), hit.z) : env;
     }
 

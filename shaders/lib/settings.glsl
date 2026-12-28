@@ -16,6 +16,7 @@ const float shadowDistance      = 112.0;    // [64.0 80.0 96.0 112.0 128.0 160.0
 #define AO_STRENGTH 1.0          // [0.0 0.25 0.50 0.75 1.0 1.25 1.5]
 #define COLORED_LIGHT
 #define AUTO_LIGHTS
+#define MOVING_LIGHTS
 #define BLOCKLIGHT_RAYS 1        // [1 2 4]
 #define BLOCK_BOUNCE
 #define BOUNCE_STRENGTH 1.0      // [0.0 0.25 0.50 0.75 1.0 1.25 1.5 2.0]
@@ -43,6 +44,10 @@ const float shadowDistance      = 112.0;    // [64.0 80.0 96.0 112.0 128.0 160.0
 #define AURORA 1                 // [0 1 2]
 #define AURORA_BRIGHTNESS 1.0    // [0.25 0.50 0.75 1.0 1.5 2.0 3.0]
 #define FIREFLIES 1.0            // [0.0 0.5 1.0 1.5 2.0 3.0]
+#define CLIMATE_AIR
+#define SANDSTORM 1.0            // [0.0 0.5 1.0 1.5 2.0]
+#define DIAMOND_DUST
+#define FALLING_LEAVES
 #define SNOW_TRACKS
 //#define RAINY_WINDOWS
 
@@ -87,11 +92,13 @@ const float shadowDistance      = 112.0;    // [64.0 80.0 96.0 112.0 128.0 160.0
 #define RAIN_PUDDLES
 #define OPAQUE_REFLECTIONS
 #define WAVING_PLANTS
+#define SOFT_PARTICLES
 
 // ───────── 明るさ / Brightness ─────────
 #define NIGHT_BRIGHTNESS 1.0     // [0.25 0.50 0.75 1.0 1.5 2.0 3.0 4.0 6.0]
 #define CAVE_BRIGHTNESS 1.0      // [0.0 0.5 1.0 2.0 4.0 8.0 16.0 32.0]
 #define BLOCKLIGHT_BRIGHTNESS 1.0 // [0.50 0.75 1.0 1.25 1.5 2.0]
+#define SHADOW_LIFT 1.0          // [0.0 0.25 0.50 0.75 1.0 1.25 1.5]
 #define EXPOSURE 0.0             // [-2.0 -1.5 -1.0 -0.75 -0.5 -0.25 0.0 0.25 0.5 0.75 1.0 1.5 2.0]
 #define AUTO_EXPOSURE
 
@@ -177,7 +184,15 @@ const vec4 shadowcolor0ClearColor = vec4(1.0, 1.0, 1.0, 1.0);
 #endif
 #ifdef AUTO_LIGHTS
 #endif
+#ifdef MOVING_LIGHTS
+#endif
 #ifdef SNOW_TRACKS
+#endif
+#ifdef CLIMATE_AIR
+#endif
+#ifdef DIAMOND_DUST
+#endif
+#ifdef FALLING_LEAVES
 #endif
 #ifdef RAINY_WINDOWS
 #endif
@@ -227,6 +242,8 @@ const vec4 shadowcolor0ClearColor = vec4(1.0, 1.0, 1.0, 1.0);
 #endif
 #ifdef WAVING_PLANTS
 #endif
+#ifdef SOFT_PARTICLES
+#endif
 #ifdef AUTO_EXPOSURE
 #endif
 #ifdef TAA
@@ -266,6 +283,9 @@ const vec4 shadowcolor0ClearColor = vec4(1.0, 1.0, 1.0, 1.0);
   #endif
   #if defined VOXEL_GI || defined VOXEL_REFLECTIONS
     #define RAY_FACES
+  #endif
+  #ifdef MOVING_LIGHTS
+    #define LIVE_LIGHTS
   #endif
   #if defined SNOW_TRACKS && defined WORLD_OVERWORLD
     #define FOOTPRINTS

@@ -9,18 +9,24 @@ const ivec3 workGroups = ivec3(32, 32, 1);
 #include "/lib/voxel.glsl"
 #include "/lib/ripples.glsl"
 layout(rg16f) uniform image2D rippleImg;
-uniform usampler2D rippleMarks;
-uniform usampler3D voxelIds;
+// as images, not samplers: see shadowcomp.glsl
+layout(r32ui) uniform readonly uimage2D rippleTouch;
+layout(r32ui) uniform readonly uimage3D voxelMap;
 
 int pageR = (1 - (frameCounter & 1)) * RIPPLE_SIZE, pageW = (frameCounter & 1) * RIPPLE_SIZE;
 vec2 prevAt(ivec2 p) {
-    if (any(lessThan(p, ivec2(0))) || any(greaterThanEqual(p, ivec2(RIPPLE_SIZE)))) return vec2(0.0);
+    if (any(greaterThanEqual(uvec2(p), uvec2(RIPPLE_SIZE)))) return vec2(0.0);
     vec2 v = imageLoad(rippleImg, ivec2(p.x, p.y + pageR)).rg;
     return v.x == v.x && v.y == v.y ? v : vec2(0.0);
 }
+float prevHeightAt(ivec2 p) {
+    if (any(greaterThanEqual(uvec2(p), uvec2(RIPPLE_SIZE)))) return 0.0;
+    float v = imageLoad(rippleImg, ivec2(p.x, p.y + pageR)).r;
+    return v == v ? v : 0.0;
+}
 bool waterAt(vec3 scene) {
     vec3 v = sceneToVoxel(scene);
-    return insideVoxel(v) && (texelFetch(voxelIds, ivec3(floor(v)), 0).r & 255u) == 1u;
+    return insideVoxel(v) && (imageLoad(voxelMap, ivec3(floor(v))).r & 255u) == 1u;
 }
 
 void main() {
@@ -28,8 +34,8 @@ void main() {
     ivec2 org = rippleOrigin(cameraPosition);
     ivec2 p = c + org - rippleOrigin(previousCameraPosition);
     vec2 h = prevAt(p);
-    float n = prevAt(p + ivec2(1, 0)).x + prevAt(p - ivec2(1, 0)).x + prevAt(p + ivec2(0, 1)).x + prevAt(p - ivec2(0, 1)).x;
-    float dg = prevAt(p + ivec2(1, 1)).x + prevAt(p - ivec2(1, 1)).x + prevAt(p + ivec2(1, -1)).x + prevAt(p + ivec2(-1, 1)).x;
+    float n = prevHeightAt(p + ivec2(1, 0)) + prevHeightAt(p - ivec2(1, 0)) + prevHeightAt(p + ivec2(0, 1)) + prevHeightAt(p - ivec2(0, 1));
+    float dg = prevHeightAt(p + ivec2(1, 1)) + prevHeightAt(p - ivec2(1, 1)) + prevHeightAt(p + ivec2(1, -1)) + prevHeightAt(p + ivec2(-1, 1));
     float lap = n * 0.2 + dg * 0.05 - h.x;
     float dt = clamp(frameTime, 0.001, 0.05);
     float c2 = min(sq(2.6 * dt / RIPPLE_CELL) * 3.3, 1.7);
@@ -37,7 +43,7 @@ void main() {
     v *= exp(-dt * 0.35);
 
     // whatever stands in the surface pushes it down
-    if (texelFetch(rippleMarks, c, 0).r != 0u) v = mix(v, -0.20, 0.55);
+    if (imageLoad(rippleTouch, c).r != 0u) v = mix(v, -0.20, 0.55);
     // the player, even where the shadow pass leaves the player out
     vec3 eye = -relativeEyePosition;
     vec2 cell = (vec2(c + org) + 0.5) * RIPPLE_CELL - cameraPosition.xz - eye.xz;

@@ -60,6 +60,8 @@ vec3 naturalAlbedo(vec3 lin, float own) {
     vec3 q = mix(lin, vec3(luma(lin)), 0.10 + 0.26 * g);
     return mix(lin, q * mix(vec3(0.82), vec3(0.80, 0.72, 0.62), g), own);
 }
+// Ice is nearly colourless, the blue comes with thickness
+vec3 iceAlbedo(vec3 lin) { return mix(vec3(luma(lin)), lin, 0.17) * vec3(0.94, 1.00, 1.02); }
 int matBase(int m) { return m == MAT_EVERGREEN ? MAT_LEAVES : m == MAT_SNOW ? MAT_SOIL : m; }
 bool matIsFoliage(int m) { return m >= 10 && m <= 16; }
 
@@ -70,7 +72,7 @@ vec3 hueColor(float h) { return sat(abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0
 int autoLightId(vec3 c, float level) {
     float mx = maxOf(c), d = mx - minOf(c), s = d / max(mx, 1e-4);
     int i = 0;
-    if (s > 0.22) {
+    if (s > 0.22 || (s > 0.05 && c.b > c.r)) {                // a cool white is told from a warm one early
         float h = c.r == mx ? (c.g - c.b) / d : c.g == mx ? 2.0 + (c.b - c.r) / d : 4.0 + (c.r - c.g) / d;
         h = fract(h / 6.0 + 1.0);
         i = s < 0.55 ? 1 + int(h * 15.0 + 0.5) % 15 : 16 + int(h * 16.0 + 0.5) % 16;
@@ -92,7 +94,7 @@ vec3 lightSourceColor(int m) {
     if (m == 109) return vec3(1.00, 0.66, 0.26); // ochre froglight
     if (m == 110) return vec3(0.52, 1.00, 0.48); // verdant froglight
     if (m == 111) return vec3(0.96, 0.54, 1.00); // pearlescent froglight
-    if (m == 112) return vec3(0.62, 0.38, 1.00); // amethyst, nether portal
+    if (m == 112) return vec3(0.62, 0.38, 1.00); // amethyst
     if (m == 113) return vec3(0.46, 0.14, 1.00); // crying obsidian, respawn anchor
     if (m == 114) return vec3(1.00, 0.56, 0.26); // redstone lamp, copper bulb
     if (m == 115) return vec3(1.00, 0.38, 0.10); // lit furnaces
@@ -103,9 +105,11 @@ vec3 lightSourceColor(int m) {
     if (m == 120) return vec3(0.08, 0.62, 0.72); // sculk
     if (m == 121) return vec3(0.42, 1.00, 0.52); // copper torch and lantern
     if (m == 122) return vec3(0.60, 0.30, 1.00); // enchanting table, brewing
+    if (m == 124) return vec3(0.42, 0.62, 1.00); // the window into the End
+    if (m == 123) return vec3(0.52, 0.20, 1.00); // nether portal
     if (m >= MAT_AUTO0) {                        // found by itself, see autoLightId
         int i = (m - MAT_AUTO0) & 31;
-        if (i == 0) return vec3(1.00, 0.84, 0.66);
+        if (i == 0) return vec3(1.00, 0.88, 0.74);
         vec3 c = hueColor(i < 16 ? float(i - 1) / 15.0 : float(i - 16) / 16.0);
         return mix(vec3(1.0), c, i < 16 ? 0.46 : 0.78);
     }
@@ -115,9 +119,17 @@ vec3 lightSourceColor(int m) {
 float lightSourcePower(int m) {
     if (m >= MAT_AUTO0) return m >= MAT_AUTO0 + 32 ? 1.0 : 0.45;
     if (m == 102 || m == 112 || m == 119 || m == 120 || m == 122) return 0.35;
-    if (m == 116 || m == 117 || m == 113) return 0.5;
+    if (m == 116 || m == 117 || m == 113 || m == 123) return 0.5;
     if (m == 105 || m == 103 || m == 104) return 1.3;
     return 1.0;
+}
+
+// How far the light of a creature or a dropped lamp reaches, as a light level
+float liveLightLevel(int m) {
+    if (m == 100 || m == 103 || m == 104 || m == 106 || m == 107 || m == 105) return 13.5;
+    if (m == 101 || m == 108 || m == 113 || m == 109 || m == 111) return 11.0;
+    if (m == 117) return 9.0;
+    return 7.0;
 }
 
 struct Material {

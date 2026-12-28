@@ -1,13 +1,20 @@
 #ifndef LIB_WAVING
 #define LIB_WAVING
 
+// Fronts of wind that travel across the land, 0..1
+float windGust(vec2 p) {
+    float t = frameTimeCounter, a = dot(p, vec2(0.93, 0.36)), b = dot(p, vec2(-0.36, 0.93));
+    float f = 0.5 + 0.5 * sin(a * 0.085 - t * 1.15 + 1.7 * sin(b * 0.045 + t * 0.11)), f2 = 0.5 + 0.5 * sin(a * 0.21 - t * 1.90 + 1.2 * sin(b * 0.09 + 2.0));
+    return f * f * f * (0.55 + 0.45 * f2);
+}
+
 vec3 plantWave(vec3 w, float amount) {
     float t = frameTimeCounter;
-    float gust = 0.55 + 0.45 * sin(t * 0.7 + w.x * 0.045 + w.z * 0.06) + rainStrength * 0.8;
+    float g = windGust(w.xz), gust = 0.50 + 0.65 * g + rainStrength * 0.8;
     float a = sin(t * 1.9 + w.x * 0.55 + w.z * 0.35 + w.y * 0.2);
     float b = sin(t * 2.7 + w.x * 0.32 - w.z * 0.71 + 1.3);
     float c = sin(t * 4.3 + (w.x + w.z) * 1.9 + w.y * 1.1);
-    return vec3(a * 0.62 + c * 0.16 + 0.30, -abs(a) * 0.10, b * 0.62 - c * 0.14) * amount * gust;
+    return (vec3(a * 0.62 + c * 0.16 + 0.20, -abs(a) * 0.10, b * 0.62 - c * 0.14) * gust + vec3(0.93, -0.22, 0.36) * (1.15 * g + 0.5 * rainStrength)) * amount;
 }
 
 // `top` is true for vertices on the upper edge of the texture, `sky` the sky light level

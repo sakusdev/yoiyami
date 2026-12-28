@@ -3,7 +3,8 @@
 // Block map, light colour, light positions and bounce light around the camera,
 // 128 x 64 x 128 cells. Volumes that carry over between frames are stacked twice along Z.
 //
-// voxelIds: bits 0-7 material, bit 8 "not a full cube", bits 9-16 filled eighths of the block
+// voxelIds: bits 0-7 material, bit 8 "not a full cube", bits 9-16 filled eighths of the block,
+// bit 17 "carried by something that moves". Cell (0,0,0): bit 20 is set while such a light exists.
 
 const ivec3 VOXEL_SIZE = ivec3(128, 64, 128);
 
@@ -19,6 +20,7 @@ bool voxelSeeThrough(uint raw) {
 }
 // Can light spread through this cell at all?
 bool voxelOpen(uint raw) { return voxelSeeThrough(raw) || voxelPartial(raw); }
+const uint LIVE_BIT = 131072u, LIVE_ANY = 1048576u;
 bool voxelEmits(uint raw) { uint id = raw & 255u; return id >= 100u && id < 200u; }
 
 // Does the segment a-b (inside one cell, 0..1) cross a filled eighth of a slab, stair or door?

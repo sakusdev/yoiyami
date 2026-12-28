@@ -5,6 +5,12 @@ const vec3 WATER_ABSORB  = vec3(0.275, 0.122, 0.128);
 const vec3 WATER_SCATTER = vec3(0.0078, 0.0094, 0.0090);
 
 vec3 waterExtinction() { return (WATER_ABSORB + WATER_SCATTER) / WATER_CLARITY; }
+// The same water for an eye that is in it: it has adapted, and sees far
+const vec3 DIVE_EXT = vec3(0.115, 0.052, 0.042);
+const vec3 DIVE_SCATTER = vec3(0.0150, 0.0190, 0.0185);
+vec3 diveExtinction() { return DIVE_EXT / WATER_CLARITY; }
+// Skylight left at a light level: the game takes one level per block of water, real water takes far less
+vec3 diveLight(float l) { return exp(-diveExtinction() * (1.0 - l) * 13.0) * smoothstep(0.0, 0.10, l); }
 
 // Precomputed octave parameters: (dir.x, dir.y, freq, speed = sqrt(9*freq)*0.52)
 const vec4 WAVE_PARAMS[14] = vec4[14](
@@ -39,9 +45,10 @@ const float WAVE_CAUSTIC_AF[8] = float[8](
 // Sum of sharpened directional waves. Each octave is displaced by the slope of
 // the ones before it, which gathers detail on the crests.
 // Returns height in x and slope in yz.
-vec3 waterWaves(vec2 p, int octaves) {
+vec3 waterWavesFiltered(vec2 p, int octaves, vec2 along, float fpLong, float fpWide) {
     float t = frameTimeCounter * 0.85;
     vec2 q = p, slope = vec2(0.0);
+    vec2 alongLong = along * fpLong;
     float h = 0.0;
     for (int i = 0; i < octaves; i++) {
         vec4 wp = WAVE_PARAMS[i];
@@ -50,7 +57,8 @@ vec3 waterWaves(vec2 p, int octaves) {
         float s = sin(ph), c = cos(ph);
         float w = exp2((s - 1.0) * (1.6 * INV_LN2));
         float dw = 1.6 * c * w;
-        float dwa = dw * amp;
+        float fp = wp.z * (abs(dot(wp.xy, alongLong)) + fpWide);
+        float dwa = dw * amp / (1.0 + fp * fp * 0.55);
         h += w * amp;
         slope += wp.xy * (dwa * wp.z);
         q -= wp.xy * (dwa * 0.32);
@@ -61,9 +69,31 @@ vec3 waterWaves(vec2 p, int octaves) {
     return vec3(h, slope) * (k * WAVE_INV_TOT[clamp(octaves, 1, 14) - 1]);
 }
 
-vec3 waterNormal(vec2 p, float dist) {
+vec3 waterWaves(vec2 p, int octaves) {
+    float t = frameTimeCounter * 0.85;
+    vec2 q = p, slope = vec2(0.0);
+    float h = 0.0;
+    for (int i = 0; i < octaves; i++) {
+        vec4 wp = WAVE_PARAMS[i];
+        float amp = WAVE_AMP[i];
+        float ph = dot(q, wp.xy) * wp.z + t * wp.w + float(i) * 1.7;
+        float s = sin(ph), c = cos(ph);
+        float w = exp2((s - 1.0) * (1.6 * INV_LN2));
+        float dwa = 1.6 * c * w * amp;
+        h += w * amp;
+        slope += wp.xy * (dwa * wp.z);
+        q -= wp.xy * (dwa * 0.32);
+    }
+    float gust = textureLod(noisetex, p * (1.0 / 210.0) + t * 0.0045, 0.0).r;
+    float k = mix(0.30, 1.55, smoothstep(0.25, 0.75, gust)) * (1.0 + rainStrength * 0.6) * WATER_WAVE_HEIGHT;
+    return vec3(h, slope) * (k * WAVE_INV_TOT[clamp(octaves, 1, 14) - 1]);
+}
+
+// v: from the surface to the eye, px: size of a pixel at a distance of 1
+vec3 waterNormal(vec2 p, float dist, vec3 v, float px) {
     int oct = dist < 24.0 ? 14 : (dist < 80.0 ? 10 : 7);
-    vec3 w = waterWaves(p, oct);
+    float wide = dist * px;
+    vec3 w = waterWavesFiltered(p, oct, normalize(v.xz + 1e-5), wide / max(abs(v.y), 0.02), wide);
     vec2 s = w.yz * 1.35 / (1.0 + dist * 0.006);
     return normalize(vec3(-s.x, 1.0, -s.y));
 }

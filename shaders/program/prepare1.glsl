@@ -27,8 +27,10 @@ void main() {
 #if defined WORLD_NETHER
     vDirect = vec3(0.0); vCloud = vec3(0.0);
     vec3 a = skyClear(vec3(0.0, 0.0, 1.0));
-    vPX = vNX = vPZ = vNZ = a * 2.2 + 0.0040;
-    vPY = a * 1.9 + 0.0036; vNY = a * vec3(3.4, 2.6, 2.2) + 0.0046;
+    // seas of lava far below light the undersides and walls of everything
+    vec3 glow = vec3(0.0850, 0.0330, 0.0110);
+    vPX = vNX = vPZ = vNZ = a * 3.6 + 0.0100 + glow * 0.45;
+    vPY = a * 3.2 + 0.0085; vNY = a * vec3(3.4, 2.6, 2.2) + 0.0046 + glow;
 #elif defined WORLD_END
     vDirect = vec3(0.80, 0.74, 0.76) * 0.40; vCloud = vDirect;
     vec3 a = vec3(0.0330, 0.0310, 0.0480);

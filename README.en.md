@@ -10,7 +10,19 @@ A realistic, low-saturation shader pack for Minecraft Java Edition (1.21.x, Iris
 | --- | --- | --- |
 | ![Day](images/yoiyami-2-day.jpg) | ![Sunset](images/yoiyami-3-sunset.jpg) | ![Moonrise](images/yoiyami-4-moonrise.jpg) |
 
-These pictures were rendered in the development environment. They are not in-game screenshots. They use the Photo profile and the companion resource pack Yoiyami Textures.
+The four pictures above were rendered in the development environment, with the Photo profile and the companion resource pack Yoiyami Textures.
+
+### In the game
+
+| ![Evening by the sea](images/ingame-beach.jpg) | ![Cherry grove](images/ingame-cherry.jpg) |
+|:---:|:---:|
+| Evening by the sea | Cherry grove |
+| ![Under water at a coral reef](images/ingame-reef.jpg) | ![Autumn village](images/ingame-autumn.jpg) |
+| Under water at a coral reef | Autumn village |
+| ![Snowy peaks](images/ingame-peaks.jpg) | ![Clear shallows](images/ingame-shallows.jpg) |
+| Snowy peaks | Clear shallows |
+
+These are screenshots of Minecraft 1.21.11 with the Photo profile and vanilla textures.
 
 ## Features
 
@@ -18,10 +30,12 @@ These pictures were rendered in the development environment. They are not in-gam
 - **Truly dark nights and caves**: days are bright, nights depend on your lamps. You can change how dark they get.
 - **Light and reflections from outside the picture**: bounce light from a wall behind you and reflections of buildings you cannot see are computed too (High and above).
 - **Sky and weather**: volumetric clouds, sunrise and sunset, the Milky Way, lightning, settling snow, and a rainbow after rain.
-- **Seasons and nature**: leaves and grass that turn with the seasons, aurora in cold regions, fireflies on summer nights, footprints in the snow.
+- **Moving lights**: dropped torches, lanterns carried by other players, burning creatures, blazes and the like light their surroundings, with shadows.
+- **Seasons and nature**: leaves and grass that turn with the seasons, falling leaves in autumn, aurora in cold regions, fireflies on summer nights, footprints in the snow.
+- **Regional air**: dust haze and sandstorms in deserts, thick mist in swamps, clear air and ice crystals in the cold, and mist that rises after rain.
 - **Rainy windows**: drops run down the glass and show the view upside down (High and above).
-- **Water**: ripples around everything that moves in it, and small waves on the shore.
-- **Nether and End**: cooled crust on lava, heat haze and embers, and a black hole in the End.
+- **Water**: ripples around everything that moves in it, small waves on the shore, and a sea you can see through when you dive.
+- **Nether and End**: cooled crust on lava, heat haze and embers, a black hole in the End, and End portals with depth.
 - **Photography**: depth of field, long exposure, composition guides, and ready-made looks.
 - **Lamps from other mods**: glowing blocks that no list knows become light sources, coloured by their texture.
 
@@ -46,6 +60,7 @@ Switch the **profile** at the top of the shader pack settings.
 ## Compatibility
 
 - Minecraft Java Edition 1.21.x with Iris. OptiFine is not supported.
+- Tested with 1.21.4, 1.21.8, 1.21.10 and 1.21.11 on Fabric, and 1.21.1 on NeoForge.
 - Supports labPBR resource packs. Without one, materials are derived from the vanilla textures.
 - Supports Distant Horizons. Distant terrain does not receive shadows.
 - On macOS, block light falls back to a simpler method.

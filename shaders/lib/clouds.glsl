@@ -200,7 +200,9 @@ vec4 cirrusFast(vec3 dir, vec3 lightDir, LightEnv env, vec2 wind) {
     vec2 s = vec2(q.x * 0.86 + q.y * 0.5, (q.y * 0.86 - q.x * 0.5) * 2.6);
     float n = textureLod(noisetex, s * (1.0 / 9000.0), 0.0).g * 0.55;
     n += textureLod(noisetex, s * (1.0 / 3100.0) + n * 0.25, 0.0).r * 0.30;
+    if (n <= 0.35) return vec4(0.0, 0.0, 0.0, 1.0);
     n += textureLod(noisetex, s * (1.0 / 900.0) + n * 0.30, 0.0).g * 0.15;
+    if (n <= 0.50) return vec4(0.0, 0.0, 0.0, 1.0);
     float d = sq(sat((n - 0.50) * 2.6)) * smoothstep(0.02, 0.30, dir.y) * (1.0 - rainStrength);
     float mu = dot(dir, lightDir);
     vec3 S = env.cloud * (phaseHG(mu, 0.70) * 0.6 + 0.045) + env.py * 0.35;
@@ -215,15 +217,30 @@ float sheetField(vec2 q) {
     float d = textureLod(noisetex, q * (1.0 / 270.0) + c * 0.34, 0.0).g;
     return a * 0.36 + b * 0.32 + c * 0.21 + d * 0.11;
 }
+float sheetFieldEarly(vec2 q, float thresh) {
+    float a = textureLod(noisetex, q * (1.0 / 7400.0), 0.0).r;
+    float s = a * 0.36;
+    if (s + 0.64 <= thresh) return 0.0;
+    float b = textureLod(noisetex, q * (1.0 / 2700.0) + a * 0.22, 0.0).g;
+    s += b * 0.32;
+    if (s + 0.32 <= thresh) return 0.0;
+    float c = textureLod(noisetex, q * (1.0 / 900.0) + b * 0.30, 0.0).r;
+    s += c * 0.21;
+    if (s + 0.11 <= thresh) return 0.0;
+    float d = textureLod(noisetex, q * (1.0 / 270.0) + c * 0.34, 0.0).g;
+    return s + d * 0.11;
+}
 // Layered grey cloud deck seen from below, the usual northern sky
 vec4 stratusFast(vec3 dir, vec3 lightDir, LightEnv env, float oc, vec2 wind) {
     if (oc < 0.02 || dir.y < 0.004 || cameraPosition.y > 1200.0) return vec4(0.0, 0.0, 0.0, 1.0);
     vec2 q = cameraPosition.xz + dir.xz / (dir.y + 0.055) * 1250.0 + wind * 1.4;
     q = vec2(q.x * 0.90 + q.y * 0.43, (q.y * 0.90 - q.x * 0.43) * 1.45);
-    float f = sheetField(q);
+    float thresh = mix(0.80, 0.22, oc);
+    float f = sheetFieldEarly(q, thresh);
+    if (f <= thresh) return vec4(0.0, 0.0, 0.0, 1.0);
+    float d = smoothstep(0.0, 1.0, (f - thresh) * 2.0);
     vec2 l2 = vec2(lightDir.x * 0.90 + lightDir.z * 0.43, (lightDir.z * 0.90 - lightDir.x * 0.43) * 1.45);
     float g = sheetField(q + l2 / max(length(l2), 0.05) * 170.0);
-    float d = smoothstep(0.0, 1.0, (f - mix(0.80, 0.22, oc)) * 2.0);
     float a = 1.0 - exp2(-d * d * (7.0 * INV_LN2));
     vec3 dome = skyClear(vec3(dir.x, max(dir.y, 0.02), dir.z));
     // thick folds are darker below, edges turned to the light are brighter
