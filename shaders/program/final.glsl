@@ -8,24 +8,33 @@
 #include "/lib/weather.glsl"
 uniform sampler2D colortex3;
 #ifdef VSH
-flat out float vExposure;
-flat out vec3 vMood;
-flat out float vEyeSky;
+flat out float vLogExp, vEyeSky, vDay;
+flat out vec3 vExpTint;
+flat out vec4 vGrade;  // x: milkAmt, y: satBase, z: bloomK, w: halThresh
 void main() {
     vEyeSky = smoothstep(0.25, 0.80, float(eyeBrightnessSmooth.y) * (1.0 / 240.0));
     gl_Position = ftransform();
 #ifdef WORLD_OVERWORLD
-    vMood = vec3(dayAmount(), max(overcastBase(), rainStrength), duskAmount() * SUNSET_COLOR);
+    vec3 mood = vec3(dayAmount(), max(overcastBase(), rainStrength), duskAmount() * SUNSET_COLOR);
 #else
-    vMood = vec3(0.0);
+    vec3 mood = vec3(0.0);
 #endif
-    vExposure = exp2(texelFetch(colortex3, ivec2(viewWidth * 0.5, viewHeight * 0.5), 0).a + EXPOSURE);
+    vLogExp = texelFetch(colortex3, ivec2(viewWidth * 0.5, viewHeight * 0.5), 0).a + EXPOSURE;
+    float exposure = exp2(vLogExp);
+    vDay = mood.x;
+    vec3 coldTint = mix(vec3(1.0), vec3(0.945, 1.000, 1.075), mood.x * (0.35 + 0.65 * mood.y) * (1.0 - 0.8 * sat(mood.z)));
+    vExpTint = exposure * coldTint;
+    float bk = (0.055 + 0.05 * rainStrength + (isEyeInWater == 1 ? 0.10 : 0.0)) * BLOOM_STRENGTH;
+#ifdef WORLD_NETHER
+    bk += 0.04 * BLOOM_STRENGTH;
+#endif
+    vGrade = vec4(0.105 * mood.x * mood.y, SATURATION * (1.0 + 0.30 * mood.z), min(bk, 0.6), 1.2 / exposure);
 }
 #endif
 #ifdef FSH
-flat in float vExposure;
-flat in float vEyeSky;
-flat in vec3 vMood;    // x: daylight, y: overcast, z: dusk
+flat in float vLogExp, vEyeSky, vDay;
+flat in vec3 vExpTint;
+flat in vec4 vGrade;
 uniform sampler2D colortex0, colortex10;
 uniform sampler2D noisetex;
 layout(location = 0) out vec4 outColor;
@@ -97,6 +106,7 @@ void main() {
     vec2 uv = gl_FragCoord.xy * pixelSize;
     vec3 orig = texelFetch(colortex0, px, 0).rgb;
     vec3 c = orig;
+    float origLuma = -1.0;
     float around = -1.0;                 // how bright this part of the picture is, blurred
 
 #if defined TAA
@@ -108,6 +118,7 @@ void main() {
         vec3 e = texelFetch(colortex0, min(px + ivec2(1, 0), lim), 0).rgb;
         vec3 w = texelFetch(colortex0, max(px - ivec2(1, 0), ivec2(0)), 0).rgb;
         float ln = luma(n), ls = luma(s), le = luma(e), lw = luma(w), lc = luma(c);
+        origLuma = lc;
         float mn = min(lc, min(min(ln, ls), min(le, lw))), mx = max(lc, max(max(ln, ls), max(le, lw)));
         float amt = sqrt(sat(min(mn, 2.0 * lc + 0.02 - mx) / max(mx, 1e-5))) * -0.20 * SHARPENING * (RENDER_SCALE < 100 ? 1.25 : 1.0);
         c = max((c + (n + s + e + w) * amt) / (1.0 + 4.0 * amt), vec3(0.0));
@@ -127,39 +138,40 @@ void main() {
         vec3 b0 = bloomSample(uv, 0), b1 = bloomSample(uv, 1);
         vec3 b3 = bloomSample(uv, 3), b4 = bloomSample(uv, 4), b5 = bloomSample(uv, 5);
         vec3 b = b0 * 0.30 + b1 * 0.24 + bloomSample(uv, 2) * 0.18 + b3 * 0.13 + b4 * 0.09 + b5 * 0.06;
-        around = luma(b3) * 0.40 + luma(b4) * 0.40 + luma(b5) * 0.20;
-        float k = (0.055 + 0.05 * rainStrength + (isEyeInWater == 1 ? 0.10 : 0.0)) * BLOOM_STRENGTH;
-#ifdef WORLD_NETHER
-        k += 0.04 * BLOOM_STRENGTH;
+#ifdef WORLD_OVERWORLD
+        if (SHADOW_LIFT > 0.0 && vDay > 0.0) around = luma(b3 * 0.40 + b4 * 0.40 + b5 * 0.20);
 #endif
-        c = mix(c, b, min(k, 0.6));
+        c = mix(c, b, vGrade.z);
   #ifdef LENS_EFFECTS
         // halation: strong light scatters back through the red layer of the film (reuses b0, b1)
         vec3 h = (b0 + b1) * 0.5;
-        c += max(h - 1.2 / vExposure, vec3(0.0)) * vec3(0.050, 0.014, 0.004) * BLOOM_STRENGTH;
+        c += max(h - vGrade.w, vec3(0.0)) * vec3(0.050, 0.014, 0.004) * BLOOM_STRENGTH;
   #endif
     }
 
 #ifdef WORLD_OVERWORLD
     // The eye adapts to each part of a bright day on its own: shade opens up, glaring clouds calm down.
     // Works on real brightness, so caves and nights stay as dark as they are.
-    if (SHADOW_LIFT > 0.0) {
-        float own = luma(orig);
+    if (SHADOW_LIFT > 0.0 && vDay > 0.0) {
+        float own = origLuma >= 0.0 ? origLuma : luma(orig);
         if (around < 0.0) around = own;
-        float open = max(smoothstep(0.010, 0.060, around), vEyeSky) * vMood.x;
-        float base = 0.5 * log2(max(around, 2e-4) * max(own, 2e-4)) + log2(vExposure);
-        float up = clamp((-1.25 - base) * 0.48, 0.0, 1.75), down = clamp((base - 0.7) * 0.16, 0.0, 0.5);
-        c *= exp2((up - down) * open * SHADOW_LIFT);
+        float open = max(smoothstep(0.010, 0.060, around), vEyeSky) * vDay;
+        if (open > 0.0) {
+            float base = 0.5 * log2(max(around, 2e-4) * max(own, 2e-4)) + vLogExp;
+            float up = clamp((-1.25 - base) * 0.48, 0.0, 1.75), down = clamp((base - 0.7) * 0.16, 0.0, 0.5);
+            c *= exp2((up - down) * open * SHADOW_LIFT);
+        }
     }
 #endif
-    c *= vExposure;
-    c *= mix(vec3(1.0), vec3(0.945, 1.000, 1.075), vMood.x * (0.35 + 0.65 * vMood.y) * (1.0 - 0.8 * sat(vMood.z)));   // cold daylight
+    c *= vExpTint;
 
     // rod vision: colours drain toward blue-grey where it is really dark
     float l = luma(c);
     float rod = (1.0 - smoothstep(0.004, 0.13, l)) * NIGHT_DESATURATION;
-    float warm = sat((c.r - c.b) / max(maxOf(c), 1e-6) - 0.45);                  // the last glow of a fire is brown, not blood red
-    c = mix(c, l * mix(vec3(0.80, 1.00, 1.24), vec3(1.16, 0.98, 0.74), sat(warm * 2.0)), rod * mix(0.62, 0.70, warm));
+    if (rod > 0.0) {
+        float warm = sat((c.r - c.b) / max(maxOf(c), 1e-6) - 0.45);                  // the last glow of a fire is brown, not blood red
+        c = mix(c, l * mix(vec3(0.80, 1.00, 1.24), vec3(1.16, 0.98, 0.74), sat(warm * 2.0)), rod * mix(0.62, 0.70, warm));
+    }
 
     // vignette before the curve, so it behaves like a lens
     vec2 vc = (uv - 0.5) * vec2(mix(1.0, aspectRatio, 0.35), 1.0);
@@ -169,9 +181,9 @@ void main() {
 
     // grade in display space
     // milky blacks of a damp grey day; nights keep theirs
-    c = mix(c, vec3(0.125, 0.140, 0.158), 0.105 * vMood.x * vMood.y);
+    if (vGrade.x > 0.0) c = mix(c, vec3(0.125, 0.140, 0.158), vGrade.x);
     float y = luma(c);
-    float satu = SATURATION * (1.0 + 0.30 * vMood.z) * mix(1.0, 0.90, smoothstep(0.55, 1.0, y));
+    float satu = vGrade.y * mix(1.0, 0.90, smoothstep(0.55, 1.0, y));
     c = max(mix(vec3(y), c, satu), vec3(0.0));
     vec3 shTint = vec3(0.955, 1.000, 1.060), hiTint = vec3(1.028, 1.002, 0.955);
     vec3 tint = mix(shTint, hiTint, smoothstep(0.08, 0.72, y));

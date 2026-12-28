@@ -49,13 +49,14 @@ void main() {
     float d = length(vScene.xz);
     ivec2 px = ivec2(gl_FragCoord.xy);
     if (d < far - 26.0 + 14.0 * ign(gl_FragCoord.xy) || texelFetch(depthtex1, px, 0).r < 1.0) discard;
-    vec3 V = normalize(gbufferModelViewInverse[3].xyz - vScene), world = vScene + cameraPosition;
-    float dist = length(vScene), skyL = skyLightCurve(lmcoord.y);
+    float skyL = skyLightCurve(lmcoord.y);
     if (vMat != DH_BLOCK_WATER) {      // far glass and ice
         vec3 lin = toLinear(glcolor.rgb);
         outScene = vec4(lin * (vPY * skyL + vDirect * sat(vLightDir.y) * 0.3 * skyL), glcolor.a);
         return;
     }
+    vec3 V = normalize(gbufferModelViewInverse[3].xyz - vScene), world = vScene + cameraPosition;
+    float dist = length(vScene);
     vec3 N = normalize(vNormal);
     if (N.y > 0.5) {
         vec2 s = waterWaves(world.xz, 5).yz * 1.1 / (1.0 + dist * 0.0045);
@@ -67,16 +68,26 @@ void main() {
     F *= mix(1.0, 0.72, smoothstep(200.0, 1500.0, dist));       // rough at this distance: part of it looks up steeper
     float zb = texelFetch(dhDepthTex1, px, 0).r;
     float thick = zb >= 1.0 ? 60.0 : max(dhLinear(zb) - dhLinear(gl_FragCoord.z), 0.0);
-    vec3 T = exp(-waterExtinction() * thick);
+    vec3 T = exp2(-waterExtinction() * (thick * INV_LN2));
     CloudParams cp = CloudParams(vCloudP.xy, vCloudP.z, vCloudP.w, 0.0);
-    float sh = cloudShadowFast(world, vLightDir, cp) * smoothstep(0.80, 0.97, lmcoord.y);
+    float skyOpen = smoothstep(0.80, 0.97, lmcoord.y);
+    float sh = skyOpen > 0.0 ? cloudShadowFast(world, vLightDir, cp) * skyOpen : 0.0;
     vec3 inL = vDirect * sh * (phaseHG(dot(-V, vLightDir), 0.45) * 0.7 + 0.03) * 1.6 + vPY * skyL * 0.42;
     vec3 col = texelFetch(colortex4, px, 0).rgb * T + WATER_SCATTER / (WATER_ABSORB + WATER_SCATTER) * inL * (1.0 - T);
-    vec3 R = reflect(-V, N);
-    R.y = max(R.y, 0.004) + smoothstep(200.0, 1500.0, dist) * 0.05;
-    col = mix(col, skyCloudy(normalize(R)) * smoothstep(0.35, 0.92, lmcoord.y), F);
-    float a = mix(0.030, 0.075, sat(dist / 1400.0)) + rainStrength * 0.03;
-    col += vDirect * sh * min(specGGX(N, V, vLightDir, a), 200.0) * (0.02 + 0.98 * pow5(1.0 - sat(dot(V, normalize(V + vLightDir))))) * 0.9;
+    float skyV = smoothstep(0.35, 0.92, lmcoord.y);
+    if (skyV > 0.0) {
+        vec3 R = reflect(-V, N);
+        R.y = max(R.y, 0.004) + smoothstep(200.0, 1500.0, dist) * 0.05;
+        col = mix(col, skyCloudy(normalize(R)) * skyV, F);
+    } else {
+        col *= (1.0 - F);
+    }
+    float nl = dot(N, vLightDir);
+    if (sh > 0.0 && nl > 0.0 && dot(vDirect, vec3(1.0)) > 1e-6) {
+        float a = mix(0.030, 0.075, sat(dist * (1.0 / 1400.0))) + rainStrength * 0.03;
+        vec3 H = normalize(V + vLightDir);
+        col += vDirect * (sh * min(specGGXFast(sat(dot(N, H)), min(nl, 1.0), nv, a), 200.0) * (0.02 + 0.98 * pow5(1.0 - sat(dot(V, H)))) * 0.9);
+    }
     outScene = vec4(max(col, vec3(0.0)), 1.0);
 }
 #endif

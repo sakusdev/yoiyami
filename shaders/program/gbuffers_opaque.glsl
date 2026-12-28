@@ -24,6 +24,9 @@ flat out int vMat;
 #if defined GB_TERRAIN && defined WORLD_OVERWORLD
 flat out float vSnow;
 flat out vec3 vSeason;
+  #ifdef FOOTPRINTS
+flat out float vTrackNow;
+  #endif
 uniform sampler2D colortex7;
 #endif
 #ifdef GB_TERRAIN
@@ -51,6 +54,9 @@ void main() {
     vec3 st = texelFetch(colortex7, ivec2(9, 0), 0).xyz;
     vSnow = st.x;
     vSeason = seasonWeights(st.z);
+  #ifdef FOOTPRINTS
+    vTrackNow = float(uint(mod(frameTimeCounter, 3600.0) * 2.0));
+  #endif
 #endif
 
     vec3 view = (gl_ModelViewMatrix * gl_Vertex).xyz;
@@ -104,6 +110,9 @@ flat in vec4 vSprite;
 #if defined GB_TERRAIN && defined WORLD_OVERWORLD
 flat in float vSnow;
 flat in vec3 vSeason;
+  #ifdef FOOTPRINTS
+flat in float vTrackNow;
+  #endif
 #endif
 #ifdef GB_TERRAIN
 flat in int vKind;
@@ -121,24 +130,34 @@ uniform int entityId;
 #if defined GB_BLOCK || defined GB_ENTITY
 // The window into the End: layers of stars that slide against each other, over a slow nebula
 vec3 endWindow(vec3 dir, vec3 n, vec3 world) {
+    const vec2 END_CS[7] = vec2[7](
+        vec2( 0.7648422,  0.6442177), vec2(-0.8568888,  0.5155014), vec2(-0.2107958, -0.9775301),
+        vec2( 0.9931849,  0.1165492), vec2(-0.4313768,  0.9021718), vec2(-0.7142657, -0.6998747),
+        vec2( 0.8932061, -0.4496475)
+    );
     vec3 S = vec3(0.0);
     vec3 a = abs(n);
-    float dn = max(abs(dot(dir, n)), 0.08);
+    float invDn = 1.0 / max(abs(dot(dir, n)), 0.08);
     for (int i = 0; i < 7; i++) {
-        float z = 0.6 + float(i) * (0.9 + 0.5 * float(i)), ang = 0.7 + float(i) * 1.9;
-        vec3 p = world + dir * (z / dn);
+        float fi = float(i);
+        float z = 0.6 + fi * (0.9 + 0.5 * fi);
+        vec3 p = world + dir * (z * invDn);
         vec2 q = a.y > 0.5 ? p.xz : a.x > 0.5 ? p.zy : p.xy;
-        q = mat2(cos(ang), sin(ang), -sin(ang), cos(ang)) * q + vec2(0.0, frameTimeCounter * (0.03 + 0.01 * float(i)));
-        q *= 3.4 / (1.0 + float(i) * 0.55);
-        vec2 id = floor(q), h = hash22(id + float(i) * 17.0);
+        vec2 cs = END_CS[i];
+        q = mat2(cs.x, cs.y, -cs.y, cs.x) * q + vec2(0.0, frameTimeCounter * (0.03 + 0.01 * fi));
+        q *= 3.4 / (1.0 + fi * 0.55);
+        vec2 id = floor(q), h = hash22(id + fi * 17.0);
         vec2 f = fract(q) - 0.25 - 0.5 * h;
-        float mag = hash12(id * 1.3 + float(i) * 5.0);
-        float r = 0.035 + 0.05 * pow4(mag);
+        float mag = hash12(id * 1.3 + fi * 5.0);
+        float mag4 = pow4(mag);
+        float r = 0.035 + 0.05 * mag4;
         vec3 c = mix(vec3(0.30, 0.95, 0.85), mix(vec3(0.62, 0.42, 1.00), vec3(0.95, 0.98, 1.0), h.x), h.y);
-        S += c * exp(-dot(f, f) / (r * r)) * (0.25 + 2.6 * pow4(mag)) * (0.75 + 0.25 * sin(frameTimeCounter * (1.0 + 2.0 * h.x) + mag * 40.0)) / (1.0 + float(i) * 0.16);
+        float d2 = dot(f, f), r2 = r * r;
+        if (d2 < 14.0 * r2)
+            S += c * (exp2(-d2 / r2 * INV_LN2) * (0.25 + 2.6 * mag4) * (0.75 + 0.25 * sin(frameTimeCounter * (1.0 + 2.0 * h.x) + mag * 40.0)) / (1.0 + fi * 0.16));
         if (i == 5) {
             float n1 = texture(noisetex, q * 0.012).r, n2 = texture(noisetex, q * 0.031 + n1 * 0.2).g;
-            S += mix(vec3(0.020, 0.090, 0.085), vec3(0.090, 0.040, 0.150), n2) * sq(smoothstep(0.30, 0.75, n1 * 0.6 + n2 * 0.4)) * 1.6;
+            S += mix(vec3(0.020, 0.090, 0.085), vec3(0.090, 0.040, 0.150), n2) * (sq(smoothstep(0.30, 0.75, n1 * 0.6 + n2 * 0.4)) * 1.6);
         }
     }
     return S * 0.42 + vec3(0.0025, 0.0030, 0.0060);
@@ -412,11 +431,13 @@ void main() {
         if (hash12(q + floor(vScene.xz + cameraPosition.xz - gN.xz * 0.5 + 0.01) * 7.0 + floor(vScene.y + cameraPosition.y - gN.y * 0.5) * 3.0) < 0.40 * vSeason.z) discard;
     }
   #endif
-    if (vKind == 0 && vSeason.x + vSeason.y + vSeason.z > 0.0) {
+  #if SEASONS != 0 && SEASONS != 3
+    if (vKind == 0 && vSeason.x + vSeason.y + vSeason.z > 0.0 && min(glcolor.r, glcolor.g) - glcolor.b > 0.03) {
         vec3 sw = vScene + cameraPosition;
         float n1 = texture(noisetex, sw.xz * (1.0 / 37.0) + 0.37).r, n2 = texture(noisetex, sw.xz * (1.0 / 9.7) + sw.y * 0.031).g;
         lin = seasonTint(lin, glcolor.rgb, vSeason, m == MAT_LEAVES || m == MAT_VINE, n1, n2);
     }
+  #endif
 #endif
 #ifdef GB_TERRAIN
     // blocks of other mods: the bright and colourful parts of a lamp shine
@@ -429,7 +450,8 @@ void main() {
     }
   #if defined WAVING_PLANTS && defined WORLD_OVERWORLD
     // bent grass shows its pale side: gusts run over a meadow as waves of light
-    if (turf || m == MAT_PLANT || m == MAT_PLANT_U || m == MAT_PLANT_L || m == MAT_CROP) lin *= 0.96 + 0.24 * windGust(vScene.xz + cameraPosition.xz) * smoothstep(0.75, 0.97, lmcoord.y);
+    if (turf || m == MAT_PLANT || m == MAT_PLANT_U || m == MAT_PLANT_L || m == MAT_CROP)
+        lin *= lmcoord.y > 0.75 ? 0.96 + 0.24 * windGust(vScene.xz + cameraPosition.xz) * smoothstep(0.75, 0.97, lmcoord.y) : 0.96;
   #endif
     if (m == MAT_LEAVES) {
         float cl = texture(noisetex, (vScene.xz + cameraPosition.xz + (vScene.y + cameraPosition.y) * vec2(0.7, 0.3)) * (1.0 / 6.1)).g;
@@ -526,9 +548,19 @@ void main() {
                 uint self = texelFetch(voxelIds, c, 0).r;
                 if (self != 0u && !voxelPartial(self)) {
                     vec3 loc = v - vec3(c) - 0.5;
+    #if defined SOFT_EDGES
+                    bool needBlockFx = n.y >= 0 || 0.5 - abs(loc.x) < 0.30 || 0.5 - abs(loc.z) < 0.30;
+    #else
+                    bool needBlockFx = n.y >= 0;
+    #endif
+                    if (needBlockFx) {
                     float wob = texture(noisetex, (world.xz + world.y * 0.7) * (1.0 / 2.3)).r;
                     float shore = 0.0, swashWet = 0.0, swashFoam = 0.0;
                     float wEdge = 0.050 + 0.055 * wob;
+    #if defined WET_SHORES && defined SHORE_WAVES
+                    bool haveSwash = false;
+                    vec2 swashR = vec2(0.0);
+    #endif
                     for (int a = 0; a < 3; a++) {
                         if (n[a] != 0) continue;
                         float e = 0.5 - abs(loc[a]);
@@ -575,13 +607,20 @@ void main() {
       #ifdef SHORE_WAVES
                             // a thin sheet of water runs up the bank and slides back
                             if (lmcoord.y > 0.5 && !turf) {
-                                vec2 r = swashReach(world.xz);
-                                float ed = e + (texture(noisetex, world.xz * 0.9).g - 0.5) * 0.16;
-                                float sheet = smoothstep(0.03, -0.03, ed - r.x) * step(0.01, r.x);
-                                float foam = exp(-sq((ed - r.x) * 26.0)) * r.y * smoothstep(0.35, 0.62, texture(noisetex, world.xz * 1.7 + 0.2).r + 0.12);
-                                foam = max(foam, sheet * r.y * 0.40 * smoothstep(0.52, 0.66, texture(noisetex, world.xz * 0.75 + r.x * 0.4).g));
-                                swashWet = max(swashWet, sheet);
-                                swashFoam = max(swashFoam, foam);
+                                if (!haveSwash) { swashR = swashReach(world.xz); haveSwash = true; }
+                                if ((swashR.x > 0.0 || swashR.y > 0.0) && e < swashR.x + 0.28) {
+                                    float ed = e + (texture(noisetex, world.xz * 0.9).g - 0.5) * 0.16;
+                                    float sheet = smoothstep(0.03, -0.03, ed - swashR.x) * step(0.01, swashR.x);
+                                    float foam = 0.0;
+                                    if (swashR.y > 0.0) {
+                                        if (abs(ed - swashR.x) < 0.20)
+                                            foam = exp2(-sq((ed - swashR.x) * 26.0) * INV_LN2) * swashR.y * smoothstep(0.35, 0.62, texture(noisetex, world.xz * 1.7 + 0.2).r + 0.12);
+                                        if (sheet > 0.0)
+                                            foam = max(foam, sheet * swashR.y * 0.40 * smoothstep(0.52, 0.66, texture(noisetex, world.xz * 0.75 + swashR.x * 0.4).g));
+                                    }
+                                    swashWet = max(swashWet, sheet);
+                                    swashFoam = max(swashFoam, foam);
+                                }
                             }
       #endif
                         }
@@ -601,13 +640,18 @@ void main() {
                         lin *= mix(1.0, 0.50, shore);
                         mt.smoothness = mix(mt.smoothness, 0.74, shore * 0.85);
                         mt.f0 = max(mt.f0, 0.024);
-                        lin *= mix(vec3(1.0), vec3(0.72, 0.80, 0.80), swashWet);
-                        mt.smoothness = mix(mt.smoothness, 0.95, swashWet);
-                        N = normalize(mix(N, flatN, swashWet * 0.9));
-                        lin = mix(lin, vec3(0.62, 0.66, 0.66), swashFoam * 0.36);
-                        mt.smoothness = mix(mt.smoothness, 0.35, swashFoam);
+                        if (swashWet > 0.0) {
+                            lin *= mix(vec3(1.0), vec3(0.72, 0.80, 0.80), swashWet);
+                            mt.smoothness = mix(mt.smoothness, 0.95, swashWet);
+                            N = normalize(mix(N, flatN, swashWet * 0.9));
+                        }
+                        if (swashFoam > 0.0) {
+                            lin = mix(lin, vec3(0.62, 0.66, 0.66), swashFoam * 0.36);
+                            mt.smoothness = mix(mt.smoothness, 0.35, swashFoam);
+                        }
                     }
     #endif
+                    }
                 }
             }
         }
@@ -639,10 +683,13 @@ void main() {
         float c = texture(noisetex, q * 3.1 - fl * 1.4 + b * 0.09).r;
         float h = a * 0.42 + b * 0.38 + c * 0.20;
         float crust = smoothstep(0.455, 0.560, h) * (flat1 ? 1.0 : 0.88);
-        float edge = exp(-sq((h - 0.470) * 34.0));              // hottest where the crust tears
-        // thin glowing cracks inside the slabs
-        float v0 = texture(noisetex, q * 1.9 + fl * 0.8 + c * 0.05).r;
-        float vein = smoothstep(0.045, 0.0, abs(v0 - 0.5)) * smoothstep(0.35, 0.65, c) * smoothstep(0.80, 0.50, h);
+        float edge = exp2(-sq((h - 0.470) * 34.0) * INV_LN2);              // hottest where the crust tears
+        // thin glowing cracks inside the slabs (only needed on crust with h < 0.80 and c > 0.35)
+        float vein = 0.0;
+        if (crust > 0.0 && h < 0.80 && c > 0.35) {
+            float v0 = texture(noisetex, q * 1.9 + fl * 0.8 + c * 0.05).r;
+            vein = smoothstep(0.045, 0.0, abs(v0 - 0.5)) * smoothstep(0.35, 0.65, c) * smoothstep(0.80, 0.50, h);
+        }
         vec3 melt = mix(vec3(0.86, 0.17, 0.020), vec3(1.00, 0.46, 0.10), sat(1.3 - h * 2.2 + (c - 0.5) * 1.2));
         lin = mix(melt * (0.75 + 0.5 * c), vec3(0.030, 0.021, 0.018) * (0.6 + 0.8 * c), crust);
         lin = mix(lin, vec3(1.00, 0.50, 0.14), edge * 0.55);
@@ -652,8 +699,13 @@ void main() {
         mt.smoothness = mix(0.30, 0.42, crust);
         mt.f0 = 0.04;
         if (flat1) {
-            float hx = texture(noisetex, (q + vec2(0.012, 0.0)) * 3.1 - fl * 1.4 + b * 0.09).r, hz = texture(noisetex, (q + vec2(0.0, 0.012)) * 3.1 - fl * 1.4 + b * 0.09).r;
-            N = normalize(vec3((c - hx) * 2.4 * crust, 1.0, (c - hz) * 2.4 * crust));
+            if (crust > 0.0) {
+                float hx = texture(noisetex, (q + vec2(0.012, 0.0)) * 3.1 - fl * 1.4 + b * 0.09).r;
+                float hz = texture(noisetex, (q + vec2(0.0, 0.012)) * 3.1 - fl * 1.4 + b * 0.09).r;
+                N = normalize(vec3((c - hx) * 2.4 * crust, 1.0, (c - hz) * 2.4 * crust));
+            } else {
+                N = vec3(0.0, 1.0, 0.0);
+            }
         }
         relShadow = 1.0;
     }
@@ -699,7 +751,7 @@ void main() {
         vec3 w = world;
         float pud = 0.0;
   #ifdef RAIN_PUDDLES
-        if (!matIsFoliage(m)) {
+        if (up > 0.0 && !matIsFoliage(m)) {
             float n = texture(noisetex, w.xz * (1.0 / 46.0)).r * 0.65 + texture(noisetex, w.xz * (1.0 / 13.0)).g * 0.35;
             pud = smoothstep(0.50, 0.60, n + wet * 0.10 - 0.04) * up;
     #ifdef LABPBR
@@ -711,31 +763,39 @@ void main() {
         lin *= mix(1.0, 0.52, wet * porous * 0.85);
         mt.smoothness = mix(mt.smoothness, mix(0.62, 0.97, pud), wet * mix(0.45, 1.0, up));
         mt.f0 = max(mt.f0, 0.022);
-        N = normalize(mix(N, flatN, pud * wet * 0.95));
+        if (pud > 0.0) N = normalize(mix(N, flatN, pud * wet * 0.95));
     }
   #ifdef FOOTPRINTS
-    // steps in the snow, lying or built
-    vec3 step3 = vec3(0.0);
-    if ((vKind == 2 || vSnow > 0.004) && flatN.y > 0.5 && viewDist < 17.0 && !matIsFoliage(m)) step3 = trackShape(world) * smoothstep(17.0, 13.0, viewDist);
-    if (vKind == 2 && step3.z > 0.0) {
-        N = normalize(N + vec3(step3.x, 0.0, step3.y) * 0.062);
-        lin *= mix(vec3(1.0), vec3(0.60, 0.66, 0.76), step3.z);
-        ao *= 1.0 - 0.42 * step3.z;
+    // steps in built snow (settled snow checks footprints lazily only when s > 0 below)
+    if (vKind == 2 && flatN.y > 0.5 && viewDist < 17.0 && !matIsFoliage(m)) {
+        vec3 step3 = trackShapeFast(world, vTrackNow) * smoothstep(17.0, 13.0, viewDist);
+        if (step3.z > 0.0) {
+            N = normalize(N + vec3(step3.x, 0.0, step3.y) * 0.062);
+            lin *= mix(vec3(1.0), vec3(0.60, 0.66, 0.76), step3.z);
+            ao *= 1.0 - 0.42 * step3.z;
+        }
     }
   #endif
   #ifdef SNOW_COVER
     // snow settles on everything that faces the open sky: hollows first, edges last
-    if (vSnow > 0.004 && m != 105 && !(m >= MAT_LIGHT0 && mt.emission > 0.3)) {
+    if (vSnow > 0.004 && lmcoord.y > 0.90 && m != 105 && !(m >= MAT_LIGHT0 && mt.emission > 0.3)) {
         float open1 = smoothstep(0.90, 0.985, lmcoord.y);
-        float up = matIsFoliage(m) && m != MAT_LEAVES ? 0.45 * sat(1.0 - (texcoord.y - vSprite.y + vSprite.w) / max(vSprite.w * 2.0, 1e-6)) : smoothstep(0.35, 0.80, flatN.y);
-        float n = texture(noisetex, world.xz * (1.0 / 9.0)).r * 0.55 + texture(noisetex, world.xz * (1.0 / 1.9) + world.y * 0.13).g * 0.45;
-        float cav = hasHeight ? (0.5 - nmAlpha) * 0.5 : 0.0;
-        float s = smoothstep(0.0, 0.16, vSnow * 1.25 + cav - n * 1.05 + 0.02) * up * open1;
-        // a little sticks to the windward sides
+        float s = 0.0;
         if (abs(flatN.y) < 0.3 && !matIsFoliage(m)) {
-            vec2 q = abs(flatN.x) > 0.5 ? world.zy : world.xy;
-            float ns = texture(noisetex, q * (1.0 / 5.3)).r * 0.45 + texture(noisetex, q * (1.0 / 1.1)).g * 0.55;
-            s = smoothstep(0.70, 0.86, vSnow * 0.42 + ns * 0.72) * open1 * 0.50 * smoothstep(0.1, 0.9, dot(flatN, vec3(-0.93, 0.0, -0.36)));
+            // a little sticks to the windward sides
+            float wind = smoothstep(0.1, 0.9, dot(flatN, vec3(-0.93, 0.0, -0.36)));
+            if (wind > 0.0) {
+                vec2 q = abs(flatN.x) > 0.5 ? world.zy : world.xy;
+                float ns = texture(noisetex, q * (1.0 / 5.3)).r * 0.45 + texture(noisetex, q * (1.0 / 1.1)).g * 0.55;
+                s = smoothstep(0.70, 0.86, vSnow * 0.42 + ns * 0.72) * open1 * 0.50 * wind;
+            }
+        } else {
+            float up = matIsFoliage(m) && m != MAT_LEAVES ? 0.45 * sat(1.0 - (texcoord.y - vSprite.y + vSprite.w) / max(vSprite.w * 2.0, 1e-6)) : smoothstep(0.35, 0.80, flatN.y);
+            if (up > 0.0) {
+                float n = texture(noisetex, world.xz * (1.0 / 9.0)).r * 0.55 + texture(noisetex, world.xz * (1.0 / 1.9) + world.y * 0.13).g * 0.45;
+                float cav = hasHeight ? (0.5 - nmAlpha) * 0.5 : 0.0;
+                s = smoothstep(0.0, 0.16, vSnow * 1.25 + cav - n * 1.05 + 0.02) * up * open1;
+            }
         }
         if (s > 0.0) {
             vec2 e = vec2(1.0 / 40.0, 0.0), q = world.xz * (1.0 / 2.6);
@@ -750,10 +810,13 @@ void main() {
             mt.emission *= 1.0 - s;
             relShadow = mix(relShadow, 1.0, s);
     #ifdef FOOTPRINTS
-            if (vKind != 2 && step3.z > 0.0) {
-                N = normalize(N + vec3(step3.x, 0.0, step3.y) * 0.062 * s);
-                lin *= mix(vec3(1.0), vec3(0.54, 0.59, 0.67), step3.z * s);      // pressed thin, the ground shows through
-                ao *= 1.0 - 0.42 * step3.z * s;
+            if (vKind != 2 && flatN.y > 0.5 && viewDist < 17.0 && !matIsFoliage(m)) {
+                vec3 step3 = trackShapeFast(world, vTrackNow) * smoothstep(17.0, 13.0, viewDist);
+                if (step3.z > 0.0) {
+                    N = normalize(N + vec3(step3.x, 0.0, step3.y) * 0.062 * s);
+                    lin *= mix(vec3(1.0), vec3(0.54, 0.59, 0.67), step3.z * s);      // pressed thin, the ground shows through
+                    ao *= 1.0 - 0.42 * step3.z * s;
+                }
             }
     #endif
         }

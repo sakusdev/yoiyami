@@ -12,13 +12,17 @@ flat out vec3 vDirect, vCloud, vPX, vNX, vPY, vNY, vPZ, vNZ;
 flat out vec3 vLightDir, vCloudLightDir;
 flat out vec4 vCloudP; // xy: wind, z: covThresh, w: oc
 #ifdef WORLD_OVERWORLD
-flat out float vAurora;
+flat out float vAurora, vBoltFlash;
+flat out vec3 vBoltPos, vBoltDir;
 uniform sampler2D noisetex;
 #include "/lib/aurora.glsl"
 #endif
 void main() {
 #ifdef WORLD_OVERWORLD
     vAurora = auroraStrength(texelFetch(colortex7, ivec2(9, 0), 0).y);
+    vBoltFlash = boltFlash();
+    vBoltPos = vBoltFlash > 0.0 ? boltPosition() : vec3(0.0, 1.0, 0.0);
+    vBoltDir = normalize(vBoltPos);
 #endif
     gl_Position = regionQuad(ftransform());
     LightEnv e = fetchLightEnv();
@@ -52,7 +56,8 @@ uniform sampler2D colortex12;
 #endif
 #include "/lib/stars.glsl"
 #ifdef WORLD_OVERWORLD
-flat in float vAurora;
+flat in float vAurora, vBoltFlash;
+flat in vec3 vBoltPos, vBoltDir;
 #include "/lib/aurora.glsl"
   #ifdef PHOTO_MODE
 const int AURORA_STEPS = 48;
@@ -142,13 +147,18 @@ void main() {
     CloudParams cp = CloudParams(vCloudP.xy, vCloudP.z, vCloudP.w, frameTimeCounter * 1.2 * CLOUD_SPEED);
     vec3 L = vLightDir;
 
-    vec3 view = screenToView(uv, depth);
+    vec3 view;
     bool lod = false;
 #ifdef DISTANT_HORIZONS
     if (depth >= 1.0) {
         float dd = texelFetch(dhDepthTex1, px, 0).r;
         if (dd < 1.0) { lod = true; view = dhToView(uv, dd); }
+        else view = screenToView(uv, 1.0);
+    } else {
+        view = screenToView(uv, depth);
     }
+#else
+    view = screenToView(uv, depth);
 #endif
     bool isSky = depth >= 1.0 && !lod;
     vec3 scene = viewToScene(view);
@@ -157,25 +167,28 @@ void main() {
     // terrain dissolves into the sky before the render distance ends
     float border = 0.0;
 #if defined BORDER_FOG && !defined WORLD_NETHER
-    border = 1.0 - exp(-pow(length(scene.xz) / farView * 1.12, 9.0) * 1.6);
+    {
+        float bx = length(scene.xz) * (1.12 / farView);
+        float b2 = bx * bx, b4 = b2 * b2;
+        border = 1.0 - exp2(-(b4 * b4 * bx) * (1.6 * INV_LN2));
+    }
 #endif
     vec3 sky = vec3(0.0);
     if (isSky || border > 0.003) {
         vec3 dir = -V;
   #ifdef WORLD_END
-        sky = isSky ? endSky(dir) : skyClear(dir);
+        sky = isSky ? endSkyFast(dir, L) : skyClear(dir);
   #else
         sky = skyClear(dir);
         if (isSky) sky += celestials(dir);
   #endif
   #ifdef WORLD_OVERWORLD
         if (isSky && vAurora > 0.0) sky += aurora(dir, vAurora, ignT(gl_FragCoord.xy, frameCounter), AURORA_STEPS);
-        float fl = boltFlash();
-        if (fl > 0.0) {
-            vec3 bd = normalize(boltPosition());
-            float an = acos(clamp(dot(dir, bd), -1.0, 1.0));
-            float cl = textureLod(noisetex, dir.xz / (abs(dir.y) + 0.16) * 0.21, 0.0).r * 0.65 + textureLod(noisetex, dir.xz / (abs(dir.y) + 0.16) * 0.62, 0.0).g * 0.35;
-            sky += BOLT_COLOR * fl * (0.10 + 1.15 * exp(-an * 3.0)) * (0.35 + 1.5 * sq(cl)) * smoothstep(-0.05, 0.10, dir.y);
+        if (vBoltFlash > 0.0) {
+            float an = fastAcos(clamp(dot(dir, vBoltDir), -1.0, 1.0));
+            vec2 bq = dir.xz / (abs(dir.y) + 0.16);
+            float cl = textureLod(noisetex, bq * 0.21, 0.0).r * 0.65 + textureLod(noisetex, bq * 0.62, 0.0).g * 0.35;
+            sky += BOLT_COLOR * (vBoltFlash * (0.10 + 1.15 * exp2(-an * (3.0 * INV_LN2))) * (0.35 + 1.5 * sq(cl)) * smoothstep(-0.05, 0.10, dir.y));
         }
   #endif
 #if CLOUD_QUALITY > 0 && defined WORLD_OVERWORLD
@@ -243,7 +256,8 @@ void main() {
     if (((lit > 0.0 && nl > 0.0) || sss > 0.0) && dot(env.direct, vec3(1.0)) > 1e-6) {
         float rot = fract(texelFetch(noisetex, px & 255, 0).b + 0.61803399 * float(frameCounter & 255));
         vec3 baseNdc = sceneToShadow(scene);
-        float distSh = 1.0 - smoothstep(0.86, 0.98, length(baseNdc.xy));
+        float ndcR2 = dot(baseNdc.xy, baseNdc.xy);
+        float distSh = ndcR2 < 0.9604 ? 1.0 - smoothstep(0.86, 0.98, sqrt(ndcR2)) : 0.0;
         float far01 = openSky(lm.y, 0.88, 0.96);
         vec3 near3 = vec3(far01);
         if (distSh > 0.0 && !lod) {
@@ -270,37 +284,45 @@ void main() {
                 }
             }
             sh *= relief;
-            float nv = sat(dot(N, V));
-            vec3 H = normalize(V + L);
-            float diff = sat(nl) * lit * diffuseBurley(sat(nl), nv, sat(dot(L, H)), 1.0 - smoothness);
+            float nlS = sat(nl);
+            float diff = 0.0;
+            if (lit > 0.0 && nl > 0.0) {
+                float nv = sat(dot(N, V));
+                vec3 H = normalize(V + L);
+                float lh = sat(dot(L, H));
+                diff = nlS * lit * diffuseBurley(nlS, nv, lh, 1.0 - smoothness);
+                float a = sq(1.0 - smoothness);
+                vec3 F = fresnelSchlick(lh, metal ? metalF0(f0, albedo) : vec3(f0));
+                // very rough ground scatters light inside itself instead of glaring at low angles
+                if (!metal) F *= mix(0.22, 1.0, smoothstep(0.10, 0.52, smoothness));
+                if (foliage) F *= 0.45 * sat(nv * 3.0);        // leaves are rough and point everywhere
+                spec = env.direct * sh * lit * F * min(specGGXFast(sat(dot(N, H)), nlS, nv, max(a, 0.012)), 60.0);
+            }
             if (sss > 0.0) {
                 // light leaking through thin leaves, strongest when facing the sun
                 float through = phaseHG(dot(-V, L), 0.55) * 2.6 + 0.22;
                 float wrap = foliage ? 1.0 : sat(1.0 + nl);
-                diff = mix(diff, 0.52 * sat(nl), sss * 0.80);
+                diff = mix(diff, 0.52 * nlS, sss * 0.80);
                 // what passes through a leaf comes out more saturated than what bounces off it
                 leafLight = env.direct * sh * through * wrap * sss * (0.155 / PI) * albedo / max(maxOf(albedo), 0.02);
             }
             direct = env.direct * sh * diff * (1.0 / PI);
-
-            float a = sq(1.0 - smoothness);
-            vec3 F = fresnelSchlick(sat(dot(V, H)), metal ? metalF0(f0, albedo) : vec3(f0));
-            // very rough ground scatters light inside itself instead of glaring at low angles
-            if (!metal) F *= mix(0.22, 1.0, smoothstep(0.10, 0.52, smoothness));
-            if (foliage) F *= 0.45 * sat(dot(N, V) * 3.0);        // leaves are rough and point everywhere
-            spec = env.direct * sh * lit * F * min(specGGX(N, V, L, max(a, 0.012)), 60.0);
         }
     }
 #endif
 
 #ifdef WORLD_OVERWORLD
     // a stroke of lightning is one more light, high up
-    float flash = boltFlash();
-    if (flash > 0.0) {
-        vec3 Lb = normalize(boltPosition() - scene);
-        float nlb = foliage ? 0.5 : sat(dot(N, Lb));
-        direct += BOLT_COLOR * flash * 3.6 / PI * nlb * smoothstep(0.55, 0.95, lm.y);
-        if (nlb > 0.0) spec += BOLT_COLOR * flash * 0.5 * smoothstep(0.55, 0.95, lm.y) * f0 * min(specGGX(N, V, Lb, max(sq(1.0 - smoothness), 0.04)), 12.0);
+    if (vBoltFlash > 0.0 && lm.y > 0.55) {
+        float skyW = smoothstep(0.55, 0.95, lm.y);
+        vec3 Lb = normalize(vBoltPos - scene);
+        float ndlB = sat(dot(N, Lb));
+        float nlb = foliage ? 0.5 : ndlB;
+        direct += BOLT_COLOR * (vBoltFlash * (3.6 / PI) * nlb * skyW);
+        if (ndlB > 0.0) {
+            vec3 Hb = normalize(V + Lb);
+            spec += BOLT_COLOR * (vBoltFlash * 0.5 * skyW * f0 * min(specGGXFast(sat(dot(N, Hb)), ndlB, dot(N, V), max(sq(1.0 - smoothness), 0.04)), 12.0));
+        }
     }
 #endif
 
@@ -310,10 +332,15 @@ void main() {
     if ((lm.x > 0.01 || block.r + block.g + block.b > 1e-5) && !lod && !isHand(depth)) {
         float ws = 1.0, inv = -30.0 * INV_LN2 / dist;
         vec2 d = vogelStart(ignT(gl_FragCoord.xy, frameCounter)) * 1.35;
+        ivec2 lim = ivec2(viewSize) - 1;
         for (int i = 0; i < 6; i++) {
-            ivec2 q = clamp(px + ivec2(round(d * (1.0 + float(i) * 0.42))), ivec2(0), ivec2(viewSize) - 1);
+            ivec2 q = clamp(px + ivec2(round(d * (1.0 + float(i) * 0.42))), ivec2(0), lim);
             d = GOLDEN_ROT * d;
-            float w = exp2(abs(linearDepth(texelFetch(depthtex1, q, 0).r) - dist) * inv) * pow4(sat(dot(decodeNormal(texelFetch(colortex2, q, 0).xy), N)));
+            float wz = exp2(abs(linearDepth(texelFetch(depthtex1, q, 0).r) - dist) * inv);
+            if (wz < 1e-4) continue;
+            float nd = sat(dot(decodeNormal(texelFetch(colortex2, q, 0).xy), N));
+            if (nd <= 0.0) continue;
+            float w = wz * pow4(nd);
             block += texelFetch(colortex12, q, 0).rgb * w;
             ws += w;
         }
@@ -330,12 +357,14 @@ void main() {
 
     // emission keeps the hue of the texture and lifts the brightest texels
     if (emission > 0.0) {
-        vec3 e = albedo / max(maxOf(albedo), 0.05);
+        float maxA = maxOf(albedo);
+        vec3 baseE = albedo / max(maxA, 0.05);
+        vec3 e = baseE;
         float p = m == MAT_ENTITY ? 1.4 : 2.3;
         if (m >= MAT_LIGHT0) e = mix(e, lightSourceColor(m), 0.50);
         if (m == 105) p = 0.80;
 #ifdef LAVA_DETAIL
-        if (m == 105) { p = 1.6; e = albedo / max(maxOf(albedo), 0.05); }
+        if (m == 105) { p = 1.6; e = baseE; }
 #endif
         if (m == 119 || m == 120) p = 0.9;
 #ifdef FLICKER
@@ -345,7 +374,7 @@ void main() {
             p *= 0.96 + 0.16 * (sin(t * 6.1) * 0.42 + sin(t * 11.7 + 1.3) * 0.30 + sin(t * 2.3 + 0.7) * 0.28);
         }
 #endif
-        col += e * (0.35 + 0.65 * maxOf(albedo)) * emission * p * EMISSION_STRENGTH;
+        col += e * ((0.35 + 0.65 * maxA) * emission * p * EMISSION_STRENGTH);
     }
 
     col = mix(col, sky, border);

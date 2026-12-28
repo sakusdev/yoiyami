@@ -92,8 +92,9 @@ void main() {
     ivec2 lim = ivec2(viewSize) - 1;
 
     // `ic`: the drawn pixel this output pixel falls into, `conf`: how close its sample was
+    vec2 halfJitter = getJitter() * 0.5;
 #ifdef SCALED
-    vec2 ip = (uv + getJitter() * 0.5) * viewSize;
+    vec2 ip = (uv + halfJitter) * viewSize;
     ivec2 ic = clamp(ivec2(floor(ip)), ivec2(0), lim);
 #else
     ivec2 ic = px;
@@ -109,9 +110,10 @@ void main() {
     vec2 zo = vec2(0.0);
 #ifdef SCALED
     vec2 d0 = vec2(ic) + 0.5 - ip;
-    vec3 acc = cs * exp(-dot(d0, d0) * 2.6);
-    float aw = exp(-dot(d0, d0) * 2.6);
-    float conf = exp(-dot(d0 / texScale, d0 / texScale) * 1.4);
+    float aw = exp2(-dot(d0, d0) * (2.6 * INV_LN2));
+    vec3 acc = cs * aw;
+    vec2 d0s = d0 / texScale;
+    float conf = exp2(-dot(d0s, d0s) * (1.4 * INV_LN2));
 #endif
     for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
         if (x == 0 && y == 0) continue;
@@ -119,7 +121,7 @@ void main() {
         vec3 sc = squash(fetchScene(q), ex);
 #ifdef SCALED
         vec2 dq = vec2(q) + 0.5 - ip;
-        float wq = exp(-dot(dq, dq) * 2.6);
+        float wq = exp2(-dot(dq, dq) * (2.6 * INV_LN2));
         acc += sc * wq; aw += wq;
 #endif
         vec3 c = toYCoCg(sc);
@@ -140,16 +142,21 @@ void main() {
     vec2 prevUV = uv;
     if (!isHand(zc)) {
         vec2 cu = (vec2(ic) + 0.5 + zo) * pixelSize;
-        vec3 s = screenToView(cu, zc);
+        vec3 s;
         bool sky = zc >= 1.0;
   #ifdef DISTANT_HORIZONS
         if (sky) {
             float dd = texelFetch(dhDepthTex0, ic, 0).r;
             if (dd < 1.0) { s = dhToView(cu, dd); sky = false; }
+            else s = screenToView(cu, 1.0);
+        } else {
+            s = screenToView(cu, zc);
         }
+  #else
+        s = screenToView(cu, zc);
   #endif
         s = viewToScene(s);
-        prevUV = uv + (reprojectScene(sky ? normalize(s) * farView * 16.0 : s, sky).xy - (cu - getJitter() * 0.5));
+        prevUV = uv + (reprojectScene(sky ? normalize(s) * farView * 16.0 : s, sky).xy - (cu - halfJitter));
     }
   #ifdef LONG_EXPOSURE
     if (vStill > 1.5) {

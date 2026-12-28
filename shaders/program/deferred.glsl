@@ -4,22 +4,27 @@
 #include "/lib/uniforms.glsl"
 #include "/lib/common.glsl"
 #include "/lib/space.glsl"
-#ifdef VOXEL_GI
+#if defined VOXEL_GI && !defined WORLD_NETHER
 #include "/lib/materials.glsl"
 #include "/lib/skymap.glsl"
 #include "/lib/lighting.glsl"
+#include "/lib/weather.glsl"
 #endif
 #ifdef VSH
-  #ifdef VOXEL_GI
+  #if defined VOXEL_GI && !defined WORLD_NETHER
 flat out vec3 vDirect, vPX, vNX, vPY, vNY, vPZ, vNZ, vLightDir;
+flat out vec4 vCloudP;
   #endif
 void main() {
     gl_Position = regionQuad(ftransform());
-  #ifdef VOXEL_GI
+  #if defined VOXEL_GI && !defined WORLD_NETHER
     LightEnv e = fetchLightEnv();
     vDirect = e.direct;
     vPX = e.px; vNX = e.nx; vPY = e.py; vNY = e.ny; vPZ = e.pz; vNZ = e.nz;
     vLightDir = lightDirScene();
+    float oc = overcastBase();
+    float covC = mix(CLOUD_COVERAGE * (1.0 - 0.34 * oc), 0.95, rainStrength);
+    vCloudP = vec4(vec2(0.86, 0.35) * frameTimeCounter * 5.0 * CLOUD_SPEED, 0.86 - covC * 0.80, oc);
   #endif
 }
 #endif
@@ -27,8 +32,9 @@ void main() {
 uniform sampler2D colortex2, colortex4, colortex5, colortex6;
 uniform sampler2D depthtex1;
 uniform sampler2D noisetex;
-#ifdef VOXEL_GI
+#if defined VOXEL_GI && !defined WORLD_NETHER
 flat in vec3 vDirect, vPX, vNX, vPY, vNY, vPZ, vNZ, vLightDir;
+flat in vec4 vCloudP;
 #include "/lib/shadow.glsl"
 #include "/lib/clouds.glsl"
 #include "/lib/voxel.glsl"
@@ -76,7 +82,9 @@ void main() {
     vec2 jitter = getJitter();
     vec2 uv = (vec2(full) + 0.5) * pixelSize;
     vec3 P = screenToViewNoHand(uv, depth, jitter);
-    vec3 N = dirToView(decodeNormal(unpack2x8(texelFetch(colortex2, full, 0).z)));
+    vec4 g2 = texelFetch(colortex2, full, 0);
+    vec3 fN = decodeNormal(unpack2x8(g2.z));
+    vec3 N = dirToView(fN);
     vec3 V = normalize(-P);
     P += N * 0.012 * -P.z * 0.1;
 
@@ -157,12 +165,13 @@ void main() {
 #if defined VOXEL_GI && !defined WORLD_NETHER
     // The same question again, asked of the block map: what lies in this direction that the
     // screen does not show? It adds its light and takes away the sky behind it.
-    vec3 fN = decodeNormal(unpack2x8(texelFetch(colortex2, full, 0).z));
-    vec3 v0 = sceneToVoxel(scene + fN * 0.04);
+    vec3 origS = scene + fN * 0.04;
+    vec3 v0 = sceneToVoxel(origS);
     if (insideVoxel(v0)) {
         vec3 T = normalize(cross(fN, abs(fN.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0))), B = cross(fN, T);
         LightEnv env = LightEnv(vDirect, vec3(0.0), vPX, vNX, vPY, vNY, vPZ, vNZ);
-        float cloud = cloudShadow(scene + cameraPosition, vLightDir);
+        CloudParams cp = CloudParams(vCloudP.xy, vCloudP.z, vCloudP.w, 0.0);
+        float cloud = cloudShadowFast(scene + cameraPosition, vLightDir, cp);
         ivec2 np = ivec2(gl_FragCoord.xy);
         vec3 rn = vec3(texelFetch(noisetex, (np + ivec2(71, 13)) & 255, 0).b, texelFetch(noisetex, (np + ivec2(29, 101)) & 255, 0).b, texelFetch(noisetex, (np + ivec2(157, 59)) & 255, 0).b);
         float fr = float(frameCounter & 1023) * float(RAYS);
@@ -174,11 +183,11 @@ void main() {
             vec3 dir = normalize(T * (cos(ph) * rad) + B * (sin(ph) * rad) + fN * sqrt(max(1.0 - r.y, 1e-4)));
             RayHit h;
             if (!castRay(v0, dir, 72.0, RAY_STEPS, r.z, h)) continue;
-            vec3 hs = scene + fN * 0.04 + dir * h.t;
+            vec3 hs = origS + dir * h.t;
             vec3 hv = sceneToView(hs);
             bool seen = false;
             if (hv.z < -0.15) {
-                vec2 s = viewToScreen(hv).xy;
+                vec2 s = (projectDivide(gbufferProjection, hv).xy + jitter) * 0.5 + 0.5;
                 if (s.x > 0.0 && s.y > 0.0 && s.x < 1.0 && s.y < 1.0) {
                     float zs = textureLod(depthtex1, rt(s), 0.0).r;
                     seen = zs > 0.56 && zs < 1.0 && abs(linearDepth(zs) + hv.z) < 0.35 - hv.z * 0.02;
@@ -193,9 +202,9 @@ void main() {
                 vec3 q = reprojectScene(hs, false);
                 if (q.x > 0.0 && q.y > 0.0 && q.x < 1.0 && q.y < 1.0 && q.z > 0.0) { rad3 = min(textureLod(colortex4, rt(q.xy), 0.0).rgb, vec3(12.0)); have = true; }
             }
-            if (!have) {
+            if (!have && !voxelEmits(h.raw)) {
                 vec4 fc = faceColor(h.cell, h.n);
-                if (!voxelEmits(h.raw)) rad3 = rayRadiance(h, hs, fc.rgb * fc.rgb, faceLight(fc.a), vLightDir, cloud, env) * 1.25;   // 1.25: further bounces
+                rad3 = rayRadiance(h, hs, fc.rgb * fc.rgb, faceLight(fc.a), vLightDir, cloud, env) * 1.25;   // 1.25: further bounces
             }
             far3 += rad3 * h.tint * w;
         }
@@ -203,7 +212,7 @@ void main() {
         hidden *= 1.0 / float(RAYS);
         // the light level already knows part of what covers the sky: only take away the rest
   #ifdef WORLD_OVERWORLD
-        float skyL = skyLightCurve(unpack2x8(texelFetch(colortex2, full, 0).w).y);
+        float skyL = skyLightCurve(unpack2x8(g2.w).y);
   #else
         float skyL = 1.0;
   #endif

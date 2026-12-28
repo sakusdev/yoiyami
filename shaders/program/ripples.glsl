@@ -15,9 +15,14 @@ layout(r32ui) uniform readonly uimage3D voxelMap;
 
 int pageR = (1 - (frameCounter & 1)) * RIPPLE_SIZE, pageW = (frameCounter & 1) * RIPPLE_SIZE;
 vec2 prevAt(ivec2 p) {
-    if (any(lessThan(p, ivec2(0))) || any(greaterThanEqual(p, ivec2(RIPPLE_SIZE)))) return vec2(0.0);
+    if (any(greaterThanEqual(uvec2(p), uvec2(RIPPLE_SIZE)))) return vec2(0.0);
     vec2 v = imageLoad(rippleImg, ivec2(p.x, p.y + pageR)).rg;
     return v.x == v.x && v.y == v.y ? v : vec2(0.0);
+}
+float prevHeightAt(ivec2 p) {
+    if (any(greaterThanEqual(uvec2(p), uvec2(RIPPLE_SIZE)))) return 0.0;
+    float v = imageLoad(rippleImg, ivec2(p.x, p.y + pageR)).r;
+    return v == v ? v : 0.0;
 }
 bool waterAt(vec3 scene) {
     vec3 v = sceneToVoxel(scene);
@@ -29,8 +34,8 @@ void main() {
     ivec2 org = rippleOrigin(cameraPosition);
     ivec2 p = c + org - rippleOrigin(previousCameraPosition);
     vec2 h = prevAt(p);
-    float n = prevAt(p + ivec2(1, 0)).x + prevAt(p - ivec2(1, 0)).x + prevAt(p + ivec2(0, 1)).x + prevAt(p - ivec2(0, 1)).x;
-    float dg = prevAt(p + ivec2(1, 1)).x + prevAt(p - ivec2(1, 1)).x + prevAt(p + ivec2(1, -1)).x + prevAt(p + ivec2(-1, 1)).x;
+    float n = prevHeightAt(p + ivec2(1, 0)) + prevHeightAt(p - ivec2(1, 0)) + prevHeightAt(p + ivec2(0, 1)) + prevHeightAt(p - ivec2(0, 1));
+    float dg = prevHeightAt(p + ivec2(1, 1)) + prevHeightAt(p - ivec2(1, 1)) + prevHeightAt(p + ivec2(1, -1)) + prevHeightAt(p + ivec2(-1, 1));
     float lap = n * 0.2 + dg * 0.05 - h.x;
     float dt = clamp(frameTime, 0.001, 0.05);
     float c2 = min(sq(2.6 * dt / RIPPLE_CELL) * 3.3, 1.7);

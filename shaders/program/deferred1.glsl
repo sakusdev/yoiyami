@@ -54,25 +54,35 @@ void main() {
     outCloud = vec4(0.0, 0.0, 0.0, 1.0);
 #if CLOUD_QUALITY > 0 && defined WORLD_OVERWORLD
     ivec2 full = ivec2(gl_FragCoord.xy) * CL_SCALE;
-    vec4 dz = textureGather(depthtex1, rt((vec2(full) + 0.5 * float(CL_SCALE)) * pixelSize), 0);
+    vec2 uv = (vec2(full) + 0.5 * float(CL_SCALE)) * pixelSize;
+    vec4 dz = textureGather(depthtex1, rt(uv), 0);
     float dMax = max(max(dz.x, dz.y), max(dz.z, dz.w));
     bool above = cameraPosition.y > CLOUD_ALTITUDE;
-    vec2 uv = (vec2(full) + 0.5 * float(CL_SCALE)) * pixelSize;
-    vec3 P = viewToScene(screenToView(uv, dMax));
 #ifdef DISTANT_HORIZONS
+    if (dMax < 1.0 && !above) return;
+    vec3 P;
     if (dMax >= 1.0) {
         vec4 dh = textureGather(dhDepthTex1, rt(uv), 0);
         float hMax = max(max(dh.x, dh.y), max(dh.z, dh.w));
-        if (hMax < 1.0) { dMax = 0.999; P = viewToScene(dhToView(uv, hMax)); }
+        if (hMax < 1.0) {
+            if (!above) return;
+            dMax = 0.999;
+            P = viewToScene(dhToView(uv, hMax));
+        } else {
+            P = viewToScene(screenToView(uv, 1.0));
+        }
+    } else {
+        P = viewToScene(screenToView(uv, dMax));
     }
-    if (dMax < 1.0 && !above) return;
 #else
-    if (dMax < 1.0 && !above && length(P.xz) < far * 0.70) return;
+    vec3 P = viewToScene(screenToView(uv, dMax));
+    if (dMax < 1.0 && !above && dot(P.xz, P.xz) < far * far * 0.49) return;
 #endif
-    vec3 dir = normalize(P);
+    float invLen = inversesqrt(max(dot(P, P), 1e-8));
+    vec3 dir = P * invLen;
     // Early exit for rays that cannot intersect the cloud layer
     if ((cameraPosition.y <= CLOUD_ALTITUDE && dir.y <= 1e-4) || (cameraPosition.y >= CLOUD_ALTITUDE + CLOUD_THICKNESS && dir.y >= -1e-4)) return;
-    float maxD = dMax < 1.0 && above ? length(P) : 9000.0;
+    float maxD = dMax < 1.0 && above ? 1.0 / invLen : 9000.0;
 
     LightEnv env = LightEnv(vDirect, vCloud, vPX, vNX, vPY, vNY, vPZ, vNZ);
     CloudParams cp = CloudParams(vCloudP.xy, vCloudP.z, vCloudP.w, frameTimeCounter * 1.2 * CLOUD_SPEED);

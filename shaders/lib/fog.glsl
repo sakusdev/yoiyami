@@ -27,7 +27,7 @@ float fogDensityAtFast(vec3 w, FogParams fp) {
         d += fp.storm * (0.30 + 1.9 * sq(smoothstep(0.30, 0.72, n))) * exp2(hm * (-INV_LN2 / 60.0));
     }
   #ifdef GROUND_MIST
-    if (h < 34.0 && fp.mist > 0.0) {
+    if (h > -22.0 && h < 34.0 && fp.mist > 0.0) {
         vec2 q = w.xz + fp.wind;
         float n = textureLod(noisetex, q * (1.0 / 340.0), 0.0).r * 0.65 + textureLod(noisetex, q * (1.0 / 97.0) + w.y * 0.013, 0.0).g * 0.35;
         float mist = smoothstep(0.42, 0.80, n) * exp2(-sq(max(h - 1.0, 0.0) * (1.0 / 11.0)) * INV_LN2) * smoothstep(-22.0, -4.0, h);

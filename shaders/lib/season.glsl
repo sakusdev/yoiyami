@@ -28,25 +28,33 @@ vec3 seasonTint(vec3 lin, vec3 tint, vec3 w, bool leaves, float n1, float n2) {
     float k = smoothstep(0.03, 0.16, min(tint.r, tint.g) - tint.b);
     if (k <= 0.0 || w.x + w.y + w.z <= 0.0) return lin;
     float l = luma(lin);
-    vec3 sp, au, wi;
+    vec3 base = lin;
     if (leaves) {
-        float v = n1 * 0.72 + n2 * 0.28;
-        // each tree turns to its own shade, and not all at the same time
-        vec3 hue = mix(vec3(1.42, 1.34, 0.42), vec3(2.62, 1.50, 0.30), smoothstep(0.42, 0.50, v));
-        hue = mix(hue, vec3(2.70, 0.98, 0.30), smoothstep(0.59, 0.68, v));
-        au = mix(lin, l * hue, sat(w.y * 1.8 - 0.8 + v) * 0.92);
-        wi = l * vec3(1.52, 1.14, 0.80) * (0.86 + 0.28 * n2);
-        sp = lin * vec3(1.14, 1.12, 0.78);
-        lin = mix(lin, wi, w.z * 0.88 * k);
+        if (w.z > 0.0) {
+            vec3 wi = l * vec3(1.52, 1.14, 0.80) * (0.86 + 0.28 * n2);
+            lin = mix(lin, wi, w.z * 0.88 * k);
+        }
+        if (w.y >= 1e-4) {
+            float v = n1 * 0.72 + n2 * 0.28;
+            // each tree turns to its own shade, and not all at the same time
+            vec3 hue = mix(vec3(1.42, 1.34, 0.42), vec3(2.62, 1.50, 0.30), smoothstep(0.42, 0.50, v));
+            hue = mix(hue, vec3(2.70, 0.98, 0.30), smoothstep(0.59, 0.68, v));
+            vec3 au = mix(base, l * hue, sat(w.y * 1.8 - 0.8 + v) * 0.92);
+            lin = mix(lin, au, k);
+        }
+        if (w.x > 0.0) lin = mix(lin, base * vec3(1.14, 1.12, 0.78), w.x * k);
     } else {
-        float v = smoothstep(0.35, 0.65, n1 * 0.6 + n2 * 0.4);
-        au = mix(lin, l * vec3(1.58, 1.08, 0.42), w.y * mix(0.50, 0.92, v));
-        wi = l * mix(vec3(1.22, 1.00, 0.66), vec3(1.34, 0.98, 0.58), v) * 0.94;
-        sp = lin * vec3(0.98, 1.09, 0.84);
-        lin = mix(lin, wi, w.z * 0.82 * k);
+        float v = (w.y >= 1e-4 || w.z > 0.0) ? smoothstep(0.35, 0.65, n1 * 0.6 + n2 * 0.4) : 0.0;
+        if (w.z > 0.0) {
+            vec3 wi = l * mix(vec3(1.22, 1.00, 0.66), vec3(1.34, 0.98, 0.58), v) * 0.94;
+            lin = mix(lin, wi, w.z * 0.82 * k);
+        }
+        if (w.y >= 1e-4) {
+            vec3 au = mix(base, l * vec3(1.58, 1.08, 0.42), w.y * mix(0.50, 0.92, v));
+            lin = mix(lin, au, k);
+        }
+        if (w.x > 0.0) lin = mix(lin, base * vec3(0.98, 1.09, 0.84), w.x * k);
     }
-    lin = mix(lin, au, step(1e-4, w.y) * k);
-    lin = mix(lin, sp, w.x * k);
 #endif
     return lin;
 }

@@ -67,22 +67,27 @@ void main() {
     else if (vMat == DH_BLOCK_METAL) mt.smoothness = 0.55;
     else if (vMat == DH_BLOCK_GRASS || vMat == DH_BLOCK_DIRT || vMat == DH_BLOCK_SAND) mt.smoothness = 0.08;
 
-  #ifdef WORLD_OVERWORLD
-    if (vSeason.x + vSeason.y + vSeason.z > 0.0 && (leaves || vMat == DH_BLOCK_GRASS)) {
+  #if defined WORLD_OVERWORLD && SEASONS != 0 && SEASONS != 3
+    if (vSeason.x + vSeason.y + vSeason.z > 0.0 && (leaves || vMat == DH_BLOCK_GRASS) && min(glcolor.r, glcolor.g) - glcolor.b > 0.03) {
         float n1 = texture(noisetex, world.xz * (1.0 / 37.0) + 0.37).r, n2 = texture(noisetex, world.xz * (1.0 / 9.7) + world.y * 0.031).g;
         lin = seasonTint(lin, glcolor.rgb, vSeason, leaves, n1, n2);
     }
   #endif
     // grain the size of blocks, then broad patches, so that flat colours read as ground
-    vec2 q = abs(N.y) > 0.5 ? world.xz : world.xz + world.y * vec2(0.63, 0.41);
     float near01 = smoothstep(900.0, 200.0, d);
-    vec3 bl = floor(world - N * 0.05);
-    float g = hash12(mod(bl.xz, 1024.0) + bl.y * 5.3);
-    lin *= 1.0 + (g - 0.5) * (leaves ? 0.46 : 0.26) * near01;
-    if (leaves) ao = mix(0.72, 0.55 + 0.45 * hash12(mod(bl.zx, 1024.0) + bl.y * 3.1), near01);
-    float v1 = texture(noisetex, q * (1.0 / 71.0)).r, v2 = texture(noisetex, q * (1.0 / 17.0) + 0.4).g;
+    if (near01 > 0.0) {
+        vec3 bl = floor(world - N * 0.05);
+        float g = hash12(mod(bl.xz, 1024.0) + bl.y * 5.3);
+        lin *= 1.0 + (g - 0.5) * (leaves ? 0.46 : 0.26) * near01;
+        if (leaves) ao = mix(0.72, 0.55 + 0.45 * hash12(mod(bl.zx, 1024.0) + bl.y * 3.1), near01);
+    } else if (leaves) {
+        ao = 0.72;
+    }
   #ifdef SURFACE_VARIATION
-    lin *= mix(0.62, 1.30, v1 * 0.55 + v2 * 0.45);
+    vec2 q = abs(N.y) > 0.5 ? world.xz : world.xz + world.y * vec2(0.63, 0.41);
+    float v1 = texture(noisetex, q * (1.0 / 71.0)).r, v2 = texture(noisetex, q * (1.0 / 17.0) + 0.4).g;
+    float vMix = v1 * 0.55 + v2 * 0.45;
+    lin *= mix(0.62, 1.30, vMix);
     lin *= mix(vec3(1.0), mix(vec3(1.10, 0.99, 0.82), vec3(0.93, 1.00, 1.03), smoothstep(0.30, 0.68, v1)), 0.8);
   #endif
   #ifdef NATURAL_ALBEDO
@@ -93,12 +98,21 @@ void main() {
     }
   #endif
   #ifdef WORLD_OVERWORLD
-    float wet = biome_precipitation != 1 ? 0.0 : wetness * smoothstep(0.80, 0.97, lmcoord.y);
-    lin *= mix(1.0, 0.62, wet);
-    mt.smoothness = mix(mt.smoothness, 0.55, wet * smoothstep(0.5, 0.9, N.y));
+    if (biome_precipitation == 1 && wetness > 0.0 && lmcoord.y > 0.80) {
+        float wet = wetness * smoothstep(0.80, 0.97, lmcoord.y);
+        lin *= mix(1.0, 0.62, wet);
+        mt.smoothness = mix(mt.smoothness, 0.55, wet * smoothstep(0.5, 0.9, N.y));
+    }
     #ifdef SNOW_COVER
-    float s = smoothstep(0.0, 0.16, vSnow * 1.25 - (v1 * 0.55 + v2 * 0.45) * 1.05 + 0.02) * smoothstep(0.35, 0.80, N.y) * smoothstep(0.80, 0.97, lmcoord.y);
-    lin = mix(lin, vec3(0.74, 0.79, 0.86), s);
+    if (N.y > 0.35 && lmcoord.y > 0.80) {
+      #ifndef SURFACE_VARIATION
+        vec2 q = abs(N.y) > 0.5 ? world.xz : world.xz + world.y * vec2(0.63, 0.41);
+        float v1 = texture(noisetex, q * (1.0 / 71.0)).r, v2 = texture(noisetex, q * (1.0 / 17.0) + 0.4).g;
+        float vMix = v1 * 0.55 + v2 * 0.45;
+      #endif
+        float s = smoothstep(0.0, 0.16, vSnow * 1.25 - vMix * 1.05 + 0.02) * smoothstep(0.35, 0.80, N.y) * smoothstep(0.80, 0.97, lmcoord.y);
+        lin = mix(lin, vec3(0.74, 0.79, 0.86), s);
+    }
     #endif
   #endif
     outScene = vec4(0.0, 0.0, 0.0, 15.0 + ao * 0.98);

@@ -66,27 +66,34 @@ layout(location = 0) out vec4 outScene;
 // Smoke and dust without the pixels: the sprite is found from one corner, then read through a wide smooth filter.
 // Returns false for everything that is not a whole small sprite, such as crumbs of a broken block.
 float spritePx = 0.0;
-bool smoothSprite(out vec4 col) {
+bool smoothSprite(out vec4 col, bool lamp) {
     col = vec4(0.0);
     vec2 d = vCorner - vAnchor.xy;
     if (min(abs(d.x), abs(d.y)) < 0.004) return false;
     vec2 size = (texcoord - vAnchor.zw) / d, ts = vec2(textureSize(gtexture, 0));
     vec2 n = abs(size) * ts;
-    if (min(n.x, n.y) < 6.5 || max(n.x, n.y) > 34.0 || abs(n.x - n.y) > 0.6) return false;
+    if (min(n.x, n.y) < 6.5 || max(n.x, n.y) > 34.0 || abs(n.x - n.y) > 0.6 || (lamp && n.x <= 12.0)) return false;
     spritePx = n.x;
     vec2 o = vAnchor.zw - vAnchor.xy * size;
     vec2 lo = min(o, o + size) * ts, hi = max(o, o + size) * ts;
     ivec2 a = ivec2(lo + 0.5), b = ivec2(hi + 0.5) - 1;
-    float k = max(n.x / 16.0, 1.0);                       // large sprites are read coarser
+    float k = max(n.x * (1.0 / 16.0), 1.0);               // large sprites are read coarser
     vec2 p = texcoord * ts / k - 0.5, i = floor(p), f = p - i, g = 1.0 - f;
-    vec4 wx = vec4(g.x * g.x * g.x, 0.0, 0.0, f.x * f.x * f.x) / 6.0, wy = vec4(g.y * g.y * g.y, 0.0, 0.0, f.y * f.y * f.y) / 6.0;
-    wx.y = (4.0 + f.x * f.x * (3.0 * f.x - 6.0)) / 6.0; wx.z = 1.0 - wx.x - wx.y - wx.w;
-    wy.y = (4.0 + f.y * f.y * (3.0 * f.y - 6.0)) / 6.0; wy.z = 1.0 - wy.x - wy.y - wy.w;
-    for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) {
-        ivec2 q = ivec2((i + vec2(x, y) - 1.0 + 0.5) * k);
-        if (any(lessThan(q, a)) || any(greaterThan(q, b))) continue;
-        vec4 t = texelFetch(gtexture, q, 0);
-        col += vec4(t.rgb * t.a, t.a) * (wx[x] * wy[y]);
+    vec4 wx = vec4(g.x * g.x * g.x, 0.0, 0.0, f.x * f.x * f.x) * (1.0 / 6.0), wy = vec4(g.y * g.y * g.y, 0.0, 0.0, f.y * f.y * f.y) * (1.0 / 6.0);
+    wx.y = (4.0 + f.x * f.x * (3.0 * f.x - 6.0)) * (1.0 / 6.0); wx.z = 1.0 - wx.x - wx.y - wx.w;
+    wy.y = (4.0 + f.y * f.y * (3.0 * f.y - 6.0)) * (1.0 / 6.0); wy.z = 1.0 - wy.x - wy.y - wy.w;
+    int qx[4];
+    for (int x = 0; x < 4; x++) qx[x] = int((i.x + float(x) - 0.5) * k);
+    for (int y = 0; y < 4; y++) {
+        int qy = int((i.y + float(y) - 0.5) * k);
+        if (qy < a.y || qy > b.y) continue;
+        float wY = wy[y];
+        for (int x = 0; x < 4; x++) {
+            int cx = qx[x];
+            if (cx < a.x || cx > b.x) continue;
+            vec4 t = texelFetch(gtexture, ivec2(cx, qy), 0);
+            col += vec4(t.rgb * t.a, t.a) * (wx[x] * wY);
+        }
     }
     if (col.a > 1e-4) col.rgb /= col.a;
     return true;
@@ -102,7 +109,7 @@ void main() {
   #ifdef SOFT_PARTICLES
     gl_FragDepth = gl_FragCoord.z;
     vec4 sm;
-    if (smoothSprite(sm) && (!lamp || spritePx > 12.0)) {      // sparks stay sharp, the puffs of an explosion do not
+    if (smoothSprite(sm, lamp)) {      // sparks stay sharp, the puffs of an explosion do not
         sm *= glcolor;
         if (sm.b > 0.2 && sm.b - max(sm.r, sm.g * 0.8) > 0.45 * sm.b) c = vec4(sm.rgb, sm.a * 0.8);      // a drop, not a square
         float grey = 1.0 - smoothstep(0.16, 0.34, (maxOf(sm.rgb) - minOf(sm.rgb)) / max(maxOf(sm.rgb), 0.02));

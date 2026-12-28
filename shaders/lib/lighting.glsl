@@ -4,15 +4,18 @@
 vec3 fresnelSchlick(float vh, vec3 f0) { return f0 + (1.0 - f0) * pow5(1.0 - vh); }
 float fresnelRough(float nv, float f0, float smoothness) { return f0 + (max(smoothness, f0) - f0) * pow5(1.0 - nv); }
 
-// GGX lobe with height-correlated visibility, multiplied by N.L
-float specGGX(vec3 N, vec3 V, vec3 L, float a) {
-    vec3 H = normalize(V + L);
-    float nh = sat(dot(N, H)), nl = sat(dot(N, L)), nv = max(dot(N, V), 1e-3);
+// GGX lobe with height-correlated visibility, multiplied by N.L (reuses precomputed nh, nl, nv)
+float specGGXFast(float nh, float nl, float nv, float a) {
+    nv = max(nv, 1e-3);
     float a2 = max(a * a, 2e-5);
     float d = nh * nh * (a2 - 1.0) + 1.0;
     float D = a2 / (PI * d * d);
     float vis = 0.5 / max(nl * sqrt(nv * nv * (1.0 - a2) + a2) + nv * sqrt(nl * nl * (1.0 - a2) + a2), 1e-4);
     return D * vis * nl;
+}
+float specGGX(vec3 N, vec3 V, vec3 L, float a) {
+    vec3 H = normalize(V + L);
+    return specGGXFast(sat(dot(N, H)), sat(dot(N, L)), dot(N, V), a);
 }
 
 float diffuseBurley(float nl, float nv, float lh, float rough) {

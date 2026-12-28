@@ -85,7 +85,7 @@ const int GLOW_STEPS = 9;
 vec3 airGlow(vec3 dir, float dist, float dither, FogParams fp, bool wet) {
     vec3 S = vec3(0.0);
     float maxD = min(dist, wet ? 26.0 : 44.0), prev = 0.0;
-    vec3 ext = diveExtinction();
+    vec3 ext = wet ? diveExtinction() : vec3(0.0);
     const float INV_STEPS = 1.0 / float(GLOW_STEPS);
     int pageZ = (frameCounter & 1) * VOXEL_SIZE.z;
     for (int i = 0; i < GLOW_STEPS; i++) {
@@ -148,15 +148,21 @@ const int VL_STEPS = 30;
 
 void main() {
     ivec2 full = ivec2(gl_FragCoord.xy) * 2;
-    float depth = seenDepth(min(full, ivec2(viewSize) - 1));
+    ivec2 pFull = min(full, ivec2(viewSize) - 1);
+    float depth = seenDepth(pFull);
     vec2 uv = (vec2(full) + 0.5) * pixelSize;
-    vec3 P = viewToScene(screenToView(uv, depth));
+    vec3 P;
 #ifdef DISTANT_HORIZONS
     bool lod = false;
     if (depth >= 1.0) {
-        float dd = texelFetch(dhDepthTex0, min(full, ivec2(viewSize) - 1), 0).r;
+        float dd = texelFetch(dhDepthTex0, pFull, 0).r;
         if (dd < 1.0) { P = viewToScene(dhToView(uv, dd)); lod = true; }
+        else P = viewToScene(screenToView(uv, 1.0));
+    } else {
+        P = viewToScene(screenToView(uv, depth));
     }
+#else
+    P = viewToScene(screenToView(uv, depth));
 #endif
     float dist = length(P);
     vec3 dir = P / max(dist, 1e-4);
@@ -182,13 +188,18 @@ void main() {
         float upward = mix(0.10, 0.62, sq(sat(dir.y * 0.55 + 0.5)));
         vec3 waterAmb = env.py * diveLight(eyeSky) * upward;
         vec3 deepAmb = env.py * (upward * smoothstep(0.35, 0.0, eyeSky));   // below the reach of the game's skylight
-        vec3 ndc0 = sceneToShadow(vec3(0.0));
-        vec3 ndcD = sceneToShadow(dir) - ndc0;
-        float invProjZ = 8.0 / abs(shadowProjection[2].z);
+        bool doWaterShafts = hasDirect && SHAFT_STRENGTH > 0.0;
+        vec3 ndc0 = vec3(0.0), ndcD = vec3(0.0);
+        float invProjZ = 0.0;
+        if (doWaterShafts) {
+            ndc0 = sceneToShadow(vec3(0.0));
+            ndcD = sceneToShadow(dir) - ndc0;
+            invProjZ = 8.0 / abs(shadowProjection[2].z);
+        }
         for (int i = 0; i < VL_STEPS; i++) {
             float t = (float(i) + dither) * dt;
             vec3 I = waterAmb;
-            if (hasDirect && SHAFT_STRENGTH > 0.0) {
+            if (doWaterShafts) {
                 vec3 s = shadowDistort(ndc0 + ndcD * t) * 0.5 + 0.5;
                 float solid = step(s.z, textureLod(shadowtex1, s.xy, 0.0).r);
                 if (solid > 0.0) {
@@ -206,10 +217,10 @@ void main() {
         }
         T = exp(-ext * dist);
     } else if (isEyeInWater == 2) {
-        T = vec3(exp(-dist * 2.2));
+        T = vec3(exp2(-dist * (2.2 * INV_LN2)));
         S = vec3(1.0, 0.20, 0.03) * 1.1 * (1.0 - T);
     } else if (isEyeInWater == 3) {
-        T = vec3(exp(-dist * 1.6));
+        T = vec3(exp2(-dist * (1.6 * INV_LN2)));
         S = (env.py + 0.002) * 0.8 * (1.0 - T);
     } else {
         // ── air ──
@@ -236,8 +247,11 @@ void main() {
   #endif
             vec3 directPh = env.direct * vAir.rgb * (ph * SHAFT_STRENGTH * 1.15);
             vec3 defSh = vec3(mix(0.15, 1.0, openSky(eyeSky, 0.0, 1.0)));
-            vec3 ndc0 = sceneToShadow(vec3(0.0));
-            vec3 ndcD = sceneToShadow(dir) - ndc0;
+            vec3 ndc0 = vec3(0.0), ndcD = vec3(0.0);
+            if (doShafts) {
+                ndc0 = sceneToShadow(vec3(0.0));
+                ndcD = sceneToShadow(dir) - ndc0;
+            }
   #endif
             float prev = 0.0;
             float Tair = 1.0;
@@ -278,7 +292,7 @@ void main() {
                     od += fp.base * 0.62 * exp2(h * (-INV_LN2 / 150.0)) + fp.rain * 0.8 * exp2(h * (-INV_LN2 / 120.0));
                 }
                 od *= (dist - maxD) / 3.0 * FOG_DENSITY;
-                float st = exp(-od);
+                float st = exp2(-od * INV_LN2);
                 S += Tair * (ambF + directPh * 0.40) * (1.0 - st);
                 Tair *= st;
             }
@@ -294,7 +308,7 @@ void main() {
 
     // blindness and the warden's darkness
     float dark = max(blindness, darknessFactor * 0.85);
-    if (dark > 0.0) { float k = exp(-dist * 0.28 * dark); S *= k; T *= k; }
+    if (dark > 0.0) { float k = exp2(-dist * (0.28 * INV_LN2) * dark); S *= k; T *= k; }
 
     float tl = luma(T);
     outFog = vec4(max(S, vec3(0.0)), tl);

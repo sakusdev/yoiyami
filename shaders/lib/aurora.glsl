@@ -20,25 +20,31 @@ const vec3 AURORA_LOW = vec3(0.34, 1.00, 0.60), AURORA_HIGH = vec3(0.42, 0.34, 0
 vec3 aurora(vec3 dir, float strength, float dither, int steps) {
     if (strength <= 0.0 || dir.y < 0.02) return vec3(0.0);
     float t = frameTimeCounter;
-    vec2 base = dir.xz / (dir.y + 0.035);
+    vec2 base19 = dir.xz * (1.9 / (dir.y + 0.035));
+    float t1 = t * 0.0130, t2 = 2.1 - t * 0.0210, t3 = t * 0.0370;
+    float tr = t * 0.0016, tf = -t * 0.0042, tp = t * 0.0011;
     vec3 S = vec3(0.0);
     float inv = 1.0 / float(steps);
     for (int i = 0; i < steps; i++) {
         float a = (float(i) + dither) * inv, h = a * a * 0.72;             // 0 at the lower edge
-        vec2 p = base * (1.0 + h) * 1.9;
+        vec2 p = base19 * (1.0 + h);
         // folded bands that run roughly east to west
-        float f = p.y * 0.46 + 0.95 * sin(p.x * 0.33 + t * 0.0130) + 0.42 * sin(p.x * 0.81 - p.y * 0.37 + 2.1 - t * 0.0210)
-                + 0.17 * sin(p.x * 2.10 + p.y * 0.90 + t * 0.0370);
-        float band = floor(f / 2.5), d = abs(f - (band + 0.5) * 2.5);
+        float f = p.y * 0.46 + 0.95 * sin(p.x * 0.33 + t1) + 0.42 * sin(p.x * 0.81 - p.y * 0.37 + t2)
+                + 0.17 * sin(p.x * 2.10 + p.y * 0.90 + t3);
+        float band = floor(f * 0.4), d = abs(f - (band + 0.5) * 2.5);
         if (d > 0.60) continue;
+        // Fetch patchy first: skips ray + fine fetches and exp2 whenever the curtain has a gap
+        float patchy = textureLod(noisetex, vec2(p.x * 0.026 + tp, band * 0.31), 0.0).r;
+        float pMask = smoothstep(0.37, 0.57, patchy);
+        if (pMask <= 0.0) continue;
         // rays: fine stripes along the band, some reach higher than others
-        float ray = textureLod(noisetex, vec2(p.x * 0.150 + band * 0.37, band * 0.21 + t * 0.0016), 0.0).r;
-        float fine = textureLod(noisetex, vec2(p.x * 0.620 - band * 0.19 - t * 0.0042, band * 0.43 + 0.3), 0.0).g;
-        float patchy = textureLod(noisetex, vec2(p.x * 0.026 + t * 0.0011, band * 0.31), 0.0).r;
+        float ray = textureLod(noisetex, vec2(p.x * 0.150 + band * 0.37, band * 0.21 + tr), 0.0).r;
         float reach = mix(0.10, 0.62, smoothstep(0.30, 0.68, ray));
-        float body = exp(-d * mix(13.0, 5.5, h)) * smoothstep(0.0, 0.035, h + 0.012) * exp(-h / reach);
-        body *= mix(0.45, 1.25, smoothstep(0.32, 0.66, fine)) * smoothstep(0.37, 0.57, patchy);
-        S += mix(AURORA_LOW, AURORA_HIGH, smoothstep(0.16, 0.58, h)) * body * a;
+        float body = exp2((-d * mix(13.0, 5.5, h) - h / reach) * INV_LN2) * smoothstep(0.0, 0.035, h + 0.012) * pMask;
+        if (body < 1e-4) continue;
+        float fine = textureLod(noisetex, vec2(p.x * 0.620 - band * 0.19 + tf, band * 0.43 + 0.3), 0.0).g;
+        body *= mix(0.45, 1.25, smoothstep(0.32, 0.66, fine));
+        S += mix(AURORA_LOW, AURORA_HIGH, smoothstep(0.16, 0.58, h)) * (body * a);
     }
     float north = mix(0.40, 1.0, smoothstep(0.55, -0.55, dir.z));
     return S * (inv * 9.0 * strength * north) * sq(smoothstep(0.02, 0.24, dir.y));

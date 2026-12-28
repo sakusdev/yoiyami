@@ -23,15 +23,6 @@ const int TAPS = 36, BLUR_TAPS = 9;
 float cocAt(float z, float invFocus) {
     return min(abs(invFocus - 1.0 / z) * (0.030 * DOF_STRENGTH), MAX_COC);
 }
-// Radius of the aperture polygon in this direction, 1 for a round one
-float bladeRadius(vec2 d) {
-#if APERTURE_BLADES > 0
-    float s = TAU / float(APERTURE_BLADES);
-    return cos(s * 0.5) / cos(mod(atan(d.y, d.x) + 0.35, s) - s * 0.5);
-#else
-    return 1.0;
-#endif
-}
 
 void main() {
     vec2 uv = gl_FragCoord.xy * pixelSize;
@@ -61,24 +52,42 @@ void main() {
     float w = 1.0;
     const float INV_TAPS = 1.0 / float(TAPS);
     vec2 dir = vogelStart(rot);
+  #if APERTURE_BLADES > 0
+    const float BLADE_S = TAU / float(APERTURE_BLADES);
+    const float BLADE_HALF = BLADE_S * 0.5;
+    float invBladeCos = 1.0 / cos(BLADE_HALF);
+    float ang = rot * TAU + 0.35;
+  #endif
     for (int i = 0; i < TAPS; i++) {
         float r = sqrt((float(i) + 0.5) * INV_TAPS) * maxRad;
         vec2 o = dir * r;
-        float rr = r / bladeRadius(dir);
+  #if APERTURE_BLADES > 0
+        float rr = r * (cos(mod(ang, BLADE_S) - BLADE_HALF) * invBladeCos);
+        ang += 2.39996323;
+  #else
+        float rr = r;
+  #endif
         dir = GOLDEN_ROT * dir;
-        vec2 q = uv + o * aspectScale + vel * (fract(rot + float(i) * 0.61803399) - 0.5);
+        vec2 q = uv + o * aspectScale
+  #ifdef MOTION_BLUR
+            + vel * (fract(rot + float(i) * 0.61803399) - 0.5)
+  #endif
+            ;
         float dq = textureLod(depthtex0, rt(q), 0.0).r;
         float zq = linearDepth(dq);
         float absCq = isHand(dq) ? 0.0 : cocAt(zq, invFocus);
         float reach = zq > z ? min(absCq, absCoc) : absCq;
         float k = smoothstep(rr - 0.0012, rr + 0.0002, reach);
-  #ifdef LENS_EFFECTS
-        // discs toward the corners get clipped by the barrel, like cat's eyes
-        k *= 1.0 - smoothstep(1.02, 1.12, length(o / max(reach, 1e-4) + side * 0.75));
-  #endif
         if (k > 0.0) {
-            acc += min(textureLod(colortex0, rt(q), 0.0).rgb, vec3(60.0)) * k;
-            w += k;
+  #ifdef LENS_EFFECTS
+            // discs toward the corners get clipped by the barrel, like cat's eyes
+            k *= 1.0 - smoothstep(1.02, 1.12, length(o / max(reach, 1e-4) + side * 0.75));
+            if (k > 0.0)
+  #endif
+            {
+                acc += min(textureLod(colortex0, rt(q), 0.0).rgb, vec3(60.0)) * k;
+                w += k;
+            }
         }
     }
     outScene.rgb = acc / w;

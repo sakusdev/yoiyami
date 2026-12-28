@@ -48,6 +48,7 @@ const float WAVE_CAUSTIC_AF[8] = float[8](
 vec3 waterWavesFiltered(vec2 p, int octaves, vec2 along, float fpLong, float fpWide) {
     float t = frameTimeCounter * 0.85;
     vec2 q = p, slope = vec2(0.0);
+    vec2 alongLong = along * fpLong;
     float h = 0.0;
     for (int i = 0; i < octaves; i++) {
         vec4 wp = WAVE_PARAMS[i];
@@ -56,7 +57,7 @@ vec3 waterWavesFiltered(vec2 p, int octaves, vec2 along, float fpLong, float fpW
         float s = sin(ph), c = cos(ph);
         float w = exp2((s - 1.0) * (1.6 * INV_LN2));
         float dw = 1.6 * c * w;
-        float fp = wp.z * (abs(dot(wp.xy, along)) * fpLong + fpWide);
+        float fp = wp.z * (abs(dot(wp.xy, alongLong)) + fpWide);
         float dwa = dw * amp / (1.0 + fp * fp * 0.55);
         h += w * amp;
         slope += wp.xy * (dwa * wp.z);
@@ -68,7 +69,25 @@ vec3 waterWavesFiltered(vec2 p, int octaves, vec2 along, float fpLong, float fpW
     return vec3(h, slope) * (k * WAVE_INV_TOT[clamp(octaves, 1, 14) - 1]);
 }
 
-vec3 waterWaves(vec2 p, int octaves) { return waterWavesFiltered(p, octaves, vec2(1.0, 0.0), 0.0, 0.0); }
+vec3 waterWaves(vec2 p, int octaves) {
+    float t = frameTimeCounter * 0.85;
+    vec2 q = p, slope = vec2(0.0);
+    float h = 0.0;
+    for (int i = 0; i < octaves; i++) {
+        vec4 wp = WAVE_PARAMS[i];
+        float amp = WAVE_AMP[i];
+        float ph = dot(q, wp.xy) * wp.z + t * wp.w + float(i) * 1.7;
+        float s = sin(ph), c = cos(ph);
+        float w = exp2((s - 1.0) * (1.6 * INV_LN2));
+        float dwa = 1.6 * c * w * amp;
+        h += w * amp;
+        slope += wp.xy * (dwa * wp.z);
+        q -= wp.xy * (dwa * 0.32);
+    }
+    float gust = textureLod(noisetex, p * (1.0 / 210.0) + t * 0.0045, 0.0).r;
+    float k = mix(0.30, 1.55, smoothstep(0.25, 0.75, gust)) * (1.0 + rainStrength * 0.6) * WATER_WAVE_HEIGHT;
+    return vec3(h, slope) * (k * WAVE_INV_TOT[clamp(octaves, 1, 14) - 1]);
+}
 
 // v: from the surface to the eye, px: size of a pixel at a distance of 1
 vec3 waterNormal(vec2 p, float dist, vec3 v, float px) {

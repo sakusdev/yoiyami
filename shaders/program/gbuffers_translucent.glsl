@@ -30,15 +30,17 @@ in vec4 at_midBlock;
 #include "/lib/voxel.glsl"
 uniform usampler3D voxelIds;
 // Is the cell free, with nothing above it?
-float rainFalls(ivec3 c) {
-    if (!voxelOpen(texelFetch(voxelIds, c, 0).r)) return 0.0;
+float rainAbove(ivec3 c) {
     for (int i = 1; i < 26 && c.y + i < VOXEL_SIZE.y; i++) if (!voxelSeeThrough(texelFetch(voxelIds, c + ivec3(0, i, 0), 0).r)) return 0.0;
     return 1.0;
 }
+float rainFalls(ivec3 c) { return voxelOpen(texelFetch(voxelIds, c, 0).r) ? rainAbove(c) : 0.0; }
 // Wind drives some of it under narrow eaves
 float rainSide(ivec3 c, ivec3 n) {
-    if (rainFalls(c + n) > 0.0) return 1.0;
-    return voxelOpen(texelFetch(voxelIds, c + n, 0).r) ? 0.72 * rainFalls(c + n * 2) : 0.0;
+    ivec3 p1 = c + n;
+    if (!voxelOpen(texelFetch(voxelIds, p1, 0).r)) return 0.0;
+    if (rainAbove(p1) > 0.0) return 1.0;
+    return 0.72 * rainFalls(c + n * 2);
 }
   #endif
 #endif
@@ -62,8 +64,11 @@ void main() {
   #ifdef VOXEL_LIGHT
         vec3 v = sceneToVoxel(vScene + at_midBlock.xyz / 64.0);
         ivec3 n = ivec3(round(vNormal));
-        if (all(greaterThan(v, vec3(2.0))) && all(lessThan(v, vec3(VOXEL_SIZE) - 2.0)))
-            vPane = n.y != 0 ? rainFalls(ivec3(floor(v)) + ivec3(0, 1, 0)) : max(rainSide(ivec3(floor(v)), n), rainSide(ivec3(floor(v)), -n));
+        if (all(greaterThan(v, vec3(2.0))) && all(lessThan(v, vec3(VOXEL_SIZE) - 2.0))) {
+            ivec3 vc = ivec3(floor(v));
+            if (n.y != 0) vPane = rainFalls(vc + ivec3(0, 1, 0));
+            else { float p1 = rainSide(vc, n); vPane = p1 >= 1.0 ? 1.0 : max(p1, rainSide(vc, -n)); }
+        }
   #endif
         vPane *= max(rainStrength, wetness * 0.8);
     }
@@ -115,19 +120,47 @@ uniform sampler2D depthtex1;
 #include "/lib/swash.glsl"
 uniform usampler3D voxelIds;
 #define HAVE_VOXEL_IDS
-// x: horizontal distance to the nearest bank, 9 when there is none close by, y: how open the water is around here
+// x: horizontal distance to the nearest bank (9 when none within 2 blocks or in narrow ditches), y: openness
 vec2 bankDistance(vec3 scene) {
     vec3 v = sceneToVoxel(scene - vec3(0.0, 0.3, 0.0));
     if (!insideVoxel(v)) return vec2(9.0, 1.0);
     ivec3 c = ivec3(floor(v));
     vec2 f = fract(v.xz) - 0.5;
-    float d = 9.0, wide = 0.0;
-    for (int z = -2; z <= 2; z++) for (int x = -2; x <= 2; x++) {
-        uint raw = texelFetch(voxelIds, c + ivec3(x, 0, z), 0).r;
-        if (voxelOpen(raw)) { wide += 1.0 / 25.0; continue; }
-        d = min(d, length(max(abs(vec2(x, z) - f) - 0.5, vec2(0.0))));
+    float d2 = 4.0;
+    int solid = 0;
+    uint deferMask = 0u, bit = 1u;
+    for (int z = -2; z <= 2; z++) {
+        float qz = max(abs(float(z) - f.y) - 0.5, 0.0);
+        float qz2 = qz * qz;
+        for (int x = -2; x <= 2; x++) {
+            float qx = max(abs(float(x) - f.x) - 0.5, 0.0);
+            float cand2 = qx * qx + qz2;
+            if (cand2 >= 4.0) {
+                deferMask |= bit;
+            } else {
+                uint raw = texelFetch(voxelIds, c + ivec3(x, 0, z), 0).r;
+                if (!voxelOpen(raw)) {
+                    solid++;
+                    if (solid >= 18) return vec2(9.0, 0.0);
+                    d2 = min(d2, cand2);
+                }
+            }
+            bit <<= 1u;
+        }
     }
-    return vec2(d, wide);
+    if (d2 >= 4.0) return vec2(9.0, 1.0);
+    while (deferMask != 0u) {
+        int idx = findLSB(deferMask);
+        deferMask &= deferMask - 1u;
+        int z = idx / 5 - 2;
+        int x = idx - (z + 2) * 5 - 2;
+        uint raw = texelFetch(voxelIds, c + ivec3(x, 0, z), 0).r;
+        if (!voxelOpen(raw)) {
+            solid++;
+            if (solid >= 18) return vec2(9.0, 0.0);
+        }
+    }
+    return vec2(sqrt(d2), float(25 - solid) * 0.04);
 }
   #endif
 #endif
@@ -154,7 +187,7 @@ float quickShadowNoCloud(vec3 scene, vec3 n, vec3 L, float sky) {
     return mix(f, k > 0.0 ? shadowBilinear(ndc) : f, k);
 }
 
-vec3 reflectionColor(vec3 view, float sceneY, vec3 Rv, vec3 Rs, float dither, LightEnv env, float sky) {
+vec3 reflectionColor(vec3 view, float sceneY, vec3 Rv, vec3 Rs, float dither, LightEnv env, float sky, CloudParams cp) {
     vec3 h = traceSSR(depthtex1, view, Rv, dither, SSR_STEPS);
     if (h.z > 0.0 && Rs.y > 0.0) {
         // the depth buffer has no water in it: ignore hits on the bed below the surface
@@ -162,26 +195,29 @@ vec3 reflectionColor(vec3 view, float sceneY, vec3 Rv, vec3 Rs, float dither, Li
         h.z *= smoothstep(-0.6, -0.1, y - sceneY);
     }
     if (h.z >= 0.999) return min(textureLod(colortex4, rt(h.xy), 0.0).rgb, vec3(24.0));
-#ifdef WORLD_OVERWORLD
-    float skyV = smoothstep(0.35, 0.92, sky);
+    vec4 vox = vec4(0.0);
+#if defined VOXEL_REFLECTIONS && defined GB_TERRAIN
+    vox = rayReflectionFast(vScene + Rs * 0.03 + vec3(0.0, 0.02, 0.0), Rs, dither, 0.0016, env, vLightDir, cp);
+#endif
     vec3 e = vec3(0.0);
-    if (skyV > 0.0) e = skyCloudy(vec3(Rs.x, max(Rs.y, 0.004), Rs.z)) * skyV;
-    if (skyV < 1.0) e += ambientFrom(env, Rs) * 0.06 * sky * (1.0 - skyV);
+    if (vox.a < 0.999) {
+#ifdef WORLD_OVERWORLD
+        float skyV = smoothstep(0.35, 0.92, sky);
+        if (skyV > 0.0) e = skyCloudy(vec3(Rs.x, max(Rs.y, 0.004), Rs.z)) * skyV;
+        if (skyV < 1.0) e += ambientFrom(env, Rs) * 0.06 * sky * (1.0 - skyV);
 #else
-    vec3 e = skyClear(Rs) * 0.8;
+        e = skyClear(Rs) * 0.8;
 #endif
 #if defined VOXEL_REFLECTIONS
-  #ifdef GB_TERRAIN
-    vec4 vox = rayReflection(vScene + Rs * 0.03 + vec3(0.0, 0.02, 0.0), Rs, dither, 0.0016, env, vLightDir);
-  #else
-    vec4 vox = vec4(0.0);
-  #endif
-    if (vox.a < 0.999 && h.z <= 0.0) {
-        vec3 k = ssrTail(depthtex1, view, Rv);
-        if (k.z > 0.0) e = mix(e, min(textureLod(colortex4, rt(k.xy), 0.0).rgb, vec3(24.0)), k.z * smoothstep(0.36, 0.10, Rs.y));
-    }
-    e = mix(e, vox.rgb, vox.a);
+        if (h.z <= 0.0) {
+            vec3 k = ssrTail(depthtex1, view, Rv);
+            if (k.z > 0.0) e = mix(e, min(textureLod(colortex4, rt(k.xy), 0.0).rgb, vec3(24.0)), k.z * smoothstep(0.36, 0.10, Rs.y));
+        }
+        if (vox.a > 0.0) e = mix(e, vox.rgb, vox.a);
 #endif
+    } else {
+        e = vox.rgb;
+    }
     if (h.z > 0.0) e = mix(e, min(textureLod(colortex4, rt(h.xy), 0.0).rgb, vec3(24.0)), h.z);
     return e;
 }
@@ -318,16 +354,18 @@ void main() {
             if (fN.y > 0.5 && dist < 44.0 && lmcoord.y > 0.5) {
                 vec2 bank = bankDistance(vScene);
                 float bd = bank.x;
-                if (bd < 2.0) {
+                if (bd < 2.0 && bank.y > 0.30) {
                     vec2 fr = swashFront(world.xz);
-                    float wob = textureLod(noisetex, world.xz * 0.55, 0.0).g, lace = textureLod(noisetex, world.xz * 1.35 + vec2(wob, -wob) * 0.12, 0.0).r;
-                    float dd = bd + (wob - 0.5) * 0.42 - fr.x;
-                    float crestF = exp(-sq(dd * (dd < 0.0 ? 13.0 : 6.5)));
-                    float trail = step(0.0, dd) * exp(-dd * 2.6) * 0.55;
-                    float foam = (crestF * smoothstep(0.30, 0.55, lace) + trail * smoothstep(0.47, 0.62, lace)) * fr.y;
-                    foam += smoothstep(0.22, 0.0, bd + (wob - 0.5) * 0.2) * smoothstep(0.42, 0.60, lace) * 0.30;
-                    foam *= smoothstep(44.0, 26.0, dist) * smoothstep(0.30, 0.72, bank.y);      // no surf in ditches and ponds
-                    col = mix(col, (env.py * skyL + env.direct * sh * sat(L.y) * (1.0 / PI)) * 0.62, sat(foam) * 0.44);
+                    if (fr.y > 0.0 || bd < 0.32) {
+                        float wob = textureLod(noisetex, world.xz * 0.55, 0.0).g, lace = textureLod(noisetex, world.xz * 1.35 + vec2(wob, -wob) * 0.12, 0.0).r;
+                        float dd = bd + (wob - 0.5) * 0.42 - fr.x;
+                        float crestF = exp2(-sq(dd * (dd < 0.0 ? 13.0 : 6.5)) * INV_LN2);
+                        float trail = step(0.0, dd) * exp2(-dd * (2.6 * INV_LN2)) * 0.55;
+                        float foam = (crestF * smoothstep(0.30, 0.55, lace) + trail * smoothstep(0.47, 0.62, lace)) * fr.y;
+                        foam += smoothstep(0.22, 0.0, bd + (wob - 0.5) * 0.2) * smoothstep(0.42, 0.60, lace) * 0.30;
+                        foam *= smoothstep(44.0, 26.0, dist) * smoothstep(0.30, 0.72, bank.y);      // no surf in ditches and ponds
+                        col = mix(col, (env.py * skyL + env.direct * sh * sat(L.y) * (1.0 / PI)) * 0.62, sat(foam) * 0.44);
+                    }
                 }
             }
 #endif
@@ -354,15 +392,19 @@ void main() {
             vec3 h = traceSSR(depthtex1, view, Rv, dither, SSR_STEPS / 2);
             if (h.z > 0.0) refl = mix(refl, textureLod(colortex4, rt(h.xy), 0.0).rgb * 0.7, h.z);
         } else {
-            refl = reflectionColor(view, vScene.y, Rv, Rs, dither, env, lmcoord.y);
+            refl = reflectionColor(view, vScene.y, Rv, Rs, dither, env, lmcoord.y, cp);
         }
         col = mix(col, refl, F);
 
         // sun and moon glitter; distant waves are finer than a pixel, so widen the lobe
         if (!below && sh > 0.0) {
-            float a = mix(0.0045, 0.030, sat(dist * (1.0 / 90.0))) + rainStrength * 0.02;
-            float D = min(specGGX(N, V, L, a), 900.0);
-            col += env.direct * sh * D * (0.02 + 0.98 * pow5(1.0 - sat(dot(V, normalize(V + L))))) * 0.9;
+            float nlW = dot(N, L);
+            if (nlW > 0.0) {
+                float a = mix(0.0045, 0.030, sat(dist * (1.0 / 90.0))) + rainStrength * 0.02;
+                vec3 H = normalize(V + L);
+                float D = min(specGGXFast(sat(dot(N, H)), nlW, nv, a), 900.0);
+                col += env.direct * sh * D * (0.02 + 0.98 * pow5(1.0 - sat(dot(V, H)))) * 0.9;
+            }
         }
 
         outScene = vec4(max(col, vec3(0.0)), 1.0);
@@ -426,8 +468,8 @@ void main() {
         float nv = sat(dot(N, V));
         float F = mt.f0 + (1.0 - mt.f0) * pow5(1.0 - nv);
         vec3 Rv = reflect(-dirToView(V), dirToView(N));
-        vec3 refl = reflectionColor(view, vScene.y, Rv, dirToScene(Rv), dither, env, lmcoord.y);
-        if (sh > 0.0) refl += env.direct * sh * min(specGGX(N, V, L, max(sq(1.0 - mt.smoothness), 0.004)), 300.0);
+        vec3 refl = reflectionColor(view, vScene.y, Rv, dirToScene(Rv), dither, env, lmcoord.y, cp);
+        if (sh > 0.0 && nl > 0.0) refl += env.direct * sh * min(specGGX(N, V, L, max(sq(1.0 - mt.smoothness), 0.004)), 300.0);
         float na = mix(alpha, 1.0, F);
         col = (col * alpha * (1.0 - F) + refl * F) / max(na, 1e-3);
         alpha = na;
@@ -436,20 +478,19 @@ void main() {
     if (vPane > 0.01) {
         // rain on the pane: beads bend the view, the film between them blurs it
         vec2 p = abs(fN.y) > 0.5 ? world.xz : vec2(abs(fN.x) > 0.5 ? world.z : world.x, world.y);
-        vec2 side = vec2(dot(V, normalize(vTangent.xyz - fN * dot(vTangent.xyz, fN))), 0.0);
         float px = dist * 2.0 / (gbufferProjection[1].y * viewSize.y);
         vec3 dr = paneDrops(p, frameTimeCounter, vPane, px, abs(fN.y) < 0.5);
         // from the pane into the picture: right and up as seen from here
         vec3 ax = abs(fN.y) > 0.5 ? vec3(1.0, 0.0, 0.0) : abs(fN.x) > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0), ay = abs(fN.y) > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
         vec2 sx = dirToView(ax).xy, sy = dirToView(ay).xy;
         float th = dither * TAU, rr = sqrt(fract(dither * 7.13 + 0.31));
-        vec2 blur = vec2(cos(th), sin(th)) * rr * 0.011 * vPane;
-        vec2 bend = -(sx * dr.x + sy * dr.y) * dr.z * (0.115 + 0.075 * dot(dr.xy, dr.xy));
+        vec2 blur = vec2(cos(th), sin(th)) * (rr * 0.011 * vPane);
+        float e2 = dot(dr.xy, dr.xy);
+        vec2 bend = -(sx * dr.x + sy * dr.y) * (dr.z * (0.115 + 0.075 * e2));
         vec2 ruv = clamp(uv + (bend + blur * (1.0 - dr.z)) * vec2(1.0 / aspectRatio, 1.0), pixelSize * 2.0, 1.0 - pixelSize * 2.0);
         vec3 back = min(textureLod(colortex4, rt(ruv), 0.0).rgb, vec3(40.0));
         float tintA = sat(tex.a * 1.35);
         back *= mix(vec3(1.0), albedo / max(maxOf(albedo), 0.05), m == MAT_GLASS ? 0.0 : tintA);
-        float e2 = dot(dr.xy, dr.xy);
         vec3 drop = back * mix(1.0, 0.50, smoothstep(0.45, 1.0, e2));                    // the rim turns the light away
         drop += (env.py * skyL * 0.9 + lit * 0.10) * smoothstep(0.55, 0.85, dr.y) * 0.16;    // the sky in its upper edge
         float clear1 = 1.0 - smoothstep(0.55, 0.80, c.a);                                 // the frame is not see-through

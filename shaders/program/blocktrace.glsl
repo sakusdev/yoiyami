@@ -80,10 +80,10 @@ void main() {
         float ws = 0.0;
         int nCand = 0;
         vec3 moving = vec3(0.0);
-  #ifdef LIVE_LIGHTS
-        vec3 Nl = decodeNormal(g2.xy);
-        bool leafy = live && matIsFoliage(int(texelFetch(colortex1, px, 0).a * 255.0 + 0.5));
-  #endif
+        bool haveSurf = false, foliage = false;
+        vec3 N = vec3(0.0);
+        bool haveRnd = false;
+        vec3 rnd = vec3(0.0);
         for (int k = 0; k < 4; k++) {
             w[k] = 0.0; ids[k] = 0; lcs[k] = cell;
             if (list[k] == 0u) break;
@@ -95,31 +95,44 @@ void main() {
                 // the game gives these no light level, so distance decides
                 int lid = int(raw & 255u);
                 vec3 lp = vec3(lc) + 0.5, dl = lp - v;
-                float len = length(dl), reach = liveLightLevel(lid) - len;
-                float nl = leafy ? 0.55 : sat(dot(Nl, dl / max(len, 0.05))) * step(0.0, dot(fN, dl));
-                if (reach > 0.0 && nl > 0.0) {
-                    vec3 rj = fract(vec3(texelFetch(noisetex, px & 255, 0).b, texelFetch(noisetex, (px + ivec2(37, 91)) & 255, 0).b, texelFetch(noisetex, (px + ivec2(113, 53)) & 255, 0).b) + vec3(0.618034, 0.754878, 0.569840) * float(frameCounter & 255)) - 0.5;
-                    moving = max(moving, lightSourceColor(lid) * traceVoxels(v, lp + rj * 0.45, lc) * (nl * blockLightCurve(reach * (1.0 / 15.0)) * 1.3 * flicker(lid == 106 ? 100 : lid, vec3(7.0))));
+                float maxR = liveLightLevel(lid);
+                float len2 = dot(dl, dl);
+                if (len2 < maxR * maxR) {
+                    if (!haveSurf) {
+                        N = decodeNormal(g2.xy);
+                        foliage = matIsFoliage(int(texelFetch(colortex1, px, 0).a * 255.0 + 0.5));
+                        haveSurf = true;
+                    }
+                    float len = sqrt(len2), reach = maxR - len;
+                    float nl = foliage ? 0.55 : sat(dot(N, dl / max(len, 0.05))) * step(0.0, dot(fN, dl));
+                    if (nl > 0.0) {
+                        if (!haveRnd) {
+                            float fr = float(frameCounter & 255);
+                            rnd = fract(vec3(texelFetch(noisetex, px & 255, 0).b, texelFetch(noisetex, (px + ivec2(37, 91)) & 255, 0).b, texelFetch(noisetex, (px + ivec2(113, 53)) & 255, 0).b) + vec3(0.61803399, 0.75487767, 0.56984029) * fr);
+                            haveRnd = true;
+                        }
+                        moving = max(moving, lightSourceColor(lid) * traceVoxels(v, lp + (rnd - 0.5) * 0.45, lc) * (nl * blockLightCurve(reach * (1.0 / 15.0)) * 1.3 * flicker(lid == 106 ? 100 : lid, vec3(7.0))));
+                    }
                 }
                 continue;
             }
   #endif
-            lcs[k] = lc; ids[k] = int(raw & 255u) + (voxelPartial(raw) ? 0 : 1000);
+            lcs[k] = lc; ids[k] = int(raw & 255u) | (voxelPartial(raw) ? 0 : 256);
             vec3 d = vec3(lc) + 0.5 - v;
-            w[k] = lightSourcePower(ids[k] % 1000) / (dot(d, d) + 0.5);
+            w[k] = lightSourcePower(ids[k] & 255) / (dot(d, d) + 0.5);
             ws += w[k];
             nCand++;
         }
         if (ws > 0.0) {
-            vec3 N = decodeNormal(g2.xy);
-            int m = int(texelFetch(colortex1, px, 0).a * 255.0 + 0.5);
-            bool foliage = matIsFoliage(m);
-
-            float fr = float(frameCounter & 255);
-            float r1 = fract(texelFetch(noisetex, px & 255, 0).b + 0.61803399 * fr);
-            float r2 = fract(texelFetch(noisetex, (px + ivec2(37, 91)) & 255, 0).b + 0.75487767 * fr);
-            float r3 = fract(texelFetch(noisetex, (px + ivec2(113, 53)) & 255, 0).b + 0.56984029 * fr);
-            vec3 rnd = vec3(r1, r2, r3);
+            if (!haveSurf) {
+                N = decodeNormal(g2.xy);
+                foliage = matIsFoliage(int(texelFetch(colortex1, px, 0).a * 255.0 + 0.5));
+            }
+            if (!haveRnd) {
+                float fr = float(frameCounter & 255);
+                rnd = fract(vec3(texelFetch(noisetex, px & 255, 0).b, texelFetch(noisetex, (px + ivec2(37, 91)) & 255, 0).b, texelFetch(noisetex, (px + ivec2(113, 53)) & 255, 0).b) + vec3(0.61803399, 0.75487767, 0.56984029) * fr);
+            }
+            float r2 = rnd.y;
 
             vec3 sum = vec3(0.0);
   #if BLOCKLIGHT_RAYS >= 4
@@ -141,8 +154,8 @@ void main() {
                 weight = ws * (1.0 / float(RAYS));
   #endif
                 if (w[k] <= 0.0) continue;
-                bool big = ids[k] >= 1000;                    // a full glowing cube or a small flame
-                int id = ids[k] % 1000;
+                bool big = ids[k] >= 256;                     // a full glowing cube or a small flame
+                int id = ids[k] & 255;
                 vec3 blk = voxelToBlock(lcs[k]);
                 vec3 rk = fract(rnd + float(i) * vec3(0.61, 0.38, 0.77) + 0.5) - 0.5;
                 vec3 lp = vec3(lcs[k]) + 0.5 + (big ? rk * 0.92 : rk * 0.16 + vec3(0.0, 0.12, 0.0) + flameDrift(id, blk));
