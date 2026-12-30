@@ -7,9 +7,9 @@
 #ifdef PHOTO_MODE
 const int BH_STEPS = 150;
 #elif VL_QUALITY >= 2
-const int BH_STEPS = 72;
+const int BH_STEPS = 48;
 #else
-const int BH_STEPS = 46;
+const int BH_STEPS = 32;
 #endif
 const float BH_DIST = 25.0;
 const vec3 END_BAND_N = vec3(0.4205682, 0.5507440, -0.7209740);
@@ -67,7 +67,7 @@ vec3 endSkyFast(vec3 dir, vec3 bh) {
         float dither = fract(ign(gl_FragCoord.xy) + 0.61803399 * float(frameCounter & 255));
         float s0 = dot(p, n);
         float neg15h2 = -1.5 * h2;
-        const float STEP_K = BH_STEPS > 60 ? 0.13 : 0.19;
+        const float STEP_K = BH_STEPS > 60 ? 0.13 : (BH_STEPS > 40 ? 0.17 : 0.24);
         for (int i = 0; i < BH_STEPS; i++) {
             float r2 = dot(p, p);
             if (r2 < 1.0) { fell = true; break; }

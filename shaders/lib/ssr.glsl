@@ -40,7 +40,7 @@ vec3 traceSSR(sampler2D depthTex, vec3 viewPos, vec3 rayDir, float dither, int s
         if (z < p.z && z > 0.56) {
             // refine between the last two samples
             float a = prevT, b = t, zb = z;
-            for (int k = 0; k < 5; k++) {
+            for (int k = 0; k < 3; k++) {
                 float m = 0.5 * (a + b);
                 vec3 q = s0 + d * m;
                 float zm = textureLod(depthTex, rt(q.xy), 0.0).r;
@@ -65,11 +65,11 @@ vec3 traceSSR(sampler2D depthTex, vec3 viewPos, vec3 rayDir, float dither, int s
 #if defined PHOTO_MODE
 const int SSR_STEPS = 96;
 #elif SSR_QUALITY == 1
-const int SSR_STEPS = 14;
+const int SSR_STEPS = 10;
 #elif SSR_QUALITY == 2
-const int SSR_STEPS = 24;
+const int SSR_STEPS = 16;
 #else
-const int SSR_STEPS = 44;
+const int SSR_STEPS = 28;
 #endif
 
 #endif

@@ -36,11 +36,11 @@ vec3 firefliesFast(vec3 dir, float dist, float amount, vec3 base, float angle) {
     vec3 S = vec3(0.0);
     ivec3 last = ivec3(1 << 20);
     // they stay close to the ground: rays that leave this layer are done
-    float maxDist = min(dist, 23.0);
+    float maxDist = min(dist, 20.0);
     float reach = maxDist;
     if (dir.y > 0.0) reach = min(reach, 6.5 / max(dir.y, 1e-3));
-    for (int i = 0; i < 12; i++) {
-        float t = 0.9 + float(i) * (1.25 + float(i) * 0.055);
+    for (int i = 0; i < 8; i++) {
+        float t = 0.9 + float(i) * (1.85 + float(i) * 0.12);
         if (t > reach) break;
         ivec3 cell = ivec3(floor((base + dir * t) * INV_C));
         if (cell == last) continue;

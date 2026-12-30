@@ -187,8 +187,8 @@ float quickShadowNoCloud(vec3 scene, vec3 n, vec3 L, float sky) {
     return mix(f, k > 0.0 ? shadowBilinear(ndc) : f, k);
 }
 
-vec3 reflectionColor(vec3 view, float sceneY, vec3 Rv, vec3 Rs, float dither, LightEnv env, float sky, CloudParams cp) {
-    vec3 h = traceSSR(depthtex1, view, Rv, dither, SSR_STEPS);
+vec3 reflectionColor(vec3 view, float sceneY, vec3 Rv, vec3 Rs, float dither, LightEnv env, float sky, CloudParams cp, bool useSSR) {
+    vec3 h = useSSR ? traceSSR(depthtex1, view, Rv, dither, SSR_STEPS) : vec3(0.0);
     if (h.z > 0.0 && Rs.y > 0.0) {
         // the depth buffer has no water in it: ignore hits on the bed below the surface
         float y = viewToScene(screenToView(h.xy, textureLod(depthtex1, rt(h.xy), 0.0).r)).y;
@@ -252,12 +252,12 @@ void main() {
         vec3 N = fN;
         if (fN.y > 0.5) {
             N = waterNormal(world.xz, dist, V, 2.0 / (gbufferProjection[1].y * viewSize.y));
-            if (rainStrength > 0.01 && lmcoord.y > 0.86 && dist < 40.0 && biome_precipitation == 1) {
-                vec2 r = rainRipples(world.xz) * 0.16 * rainStrength * (1.0 - dist * (1.0 / 40.0));
+            if (rainStrength > 0.01 && lmcoord.y > 0.86 && dist < 24.0 && biome_precipitation == 1) {
+                vec2 r = rainRipples(world.xz) * 0.16 * rainStrength * (1.0 - dist * (1.0 / 24.0));
                 N = normalize(N + vec3(r.x, 0.0, r.y));
             }
 #if defined VOXEL_LIGHT && defined GB_TERRAIN && defined WATER_RIPPLES
-            if (dist < 24.0) {
+            if (dist < 16.0) {
                 vec3 rp = ripples(vScene);
                 N = normalize(N - vec3(rp.x, 0.0, rp.y) * 1.8);
             }
@@ -267,7 +267,7 @@ void main() {
             if (g < 0.03) N = normalize(N + (below ? -V : V) * (0.03 - g));
         } else if (fN.y > -0.5) {
             vec2 p = abs(fN.x) > 0.5 ? world.zy : world.xy;
-            vec3 w = waterWaves(p * 1.4 + vec2(0.0, frameTimeCounter * 1.2), 7);
+            vec3 w = waterWaves(p * 1.4 + vec2(0.0, frameTimeCounter * 1.2), 4);
             vec3 T = normalize(cross(vec3(0.0, 1.0, 0.0), fN));
             N = normalize(fN - T * w.y * 0.9 - vec3(0.0, w.z * 0.9, 0.0));
         }
@@ -327,13 +327,13 @@ void main() {
                     vec3 ndc0 = sceneToShadow(pStart + nOff);
                     vec3 ndcD = sceneToShadow(pStart + nOff + rd * reach) - ndc0;
                     float fOpen = openSky(lmcoord.y, 0.88, 0.96);
-                    for (int i = 0; i < 3; i++) {
-                        float t = (float(i) + dither) * (1.0 / 3.0);
+                    for (int i = 0; i < 2; i++) {
+                        float t = (float(i) + dither) * 0.5;
                         vec3 ndc = ndc0 + ndcD * (t * t);
                         float k = 1.0 - smoothstep(0.86, 0.98, length(ndc.xy));
                         shV += mix(fOpen, k > 0.0 ? shadowBilinear(ndc) : fOpen, k);
                     }
-                    shV *= cSh * (1.0 / 3.0);
+                    shV *= cSh * 0.5;
                 }
             }
   #endif
@@ -351,7 +351,7 @@ void main() {
             }
 #if defined VOXEL_LIGHT && defined GB_TERRAIN && defined SHORE_WAVES
             // small waves travelling to the bank, broken into lace
-            if (fN.y > 0.5 && dist < 44.0 && lmcoord.y > 0.5) {
+            if (fN.y > 0.5 && dist < 28.0 && lmcoord.y > 0.5) {
                 vec2 bank = bankDistance(vScene);
                 float bd = bank.x;
                 if (bd < 2.0 && bank.y > 0.30) {
@@ -363,7 +363,7 @@ void main() {
                         float trail = step(0.0, dd) * exp2(-dd * (2.6 * INV_LN2)) * 0.55;
                         float foam = (crestF * smoothstep(0.30, 0.55, lace) + trail * smoothstep(0.47, 0.62, lace)) * fr.y;
                         foam += smoothstep(0.22, 0.0, bd + (wob - 0.5) * 0.2) * smoothstep(0.42, 0.60, lace) * 0.30;
-                        foam *= smoothstep(44.0, 26.0, dist) * smoothstep(0.30, 0.72, bank.y);      // no surf in ditches and ponds
+                        foam *= smoothstep(28.0, 16.0, dist) * smoothstep(0.30, 0.72, bank.y);      // no surf in ditches and ponds
                         col = mix(col, (env.py * skyL + env.direct * sh * sat(L.y) * (1.0 / PI)) * 0.62, sat(foam) * 0.44);
                     }
                 }
@@ -392,7 +392,7 @@ void main() {
             vec3 h = traceSSR(depthtex1, view, Rv, dither, SSR_STEPS / 2);
             if (h.z > 0.0) refl = mix(refl, textureLod(colortex4, rt(h.xy), 0.0).rgb * 0.7, h.z);
         } else {
-            refl = reflectionColor(view, vScene.y, Rv, Rs, dither, env, lmcoord.y, cp);
+            refl = reflectionColor(view, vScene.y, Rv, Rs, dither, env, lmcoord.y, cp, true);
         }
         col = mix(col, refl, F);
 
@@ -468,7 +468,7 @@ void main() {
         float nv = sat(dot(N, V));
         float F = mt.f0 + (1.0 - mt.f0) * pow5(1.0 - nv);
         vec3 Rv = reflect(-dirToView(V), dirToView(N));
-        vec3 refl = reflectionColor(view, vScene.y, Rv, dirToScene(Rv), dither, env, lmcoord.y, cp);
+        vec3 refl = reflectionColor(view, vScene.y, Rv, dirToScene(Rv), dither, env, lmcoord.y, cp, dist < 36.0);
         if (sh > 0.0 && nl > 0.0) refl += env.direct * sh * min(specGGX(N, V, L, max(sq(1.0 - mt.smoothness), 0.004)), 300.0);
         float na = mix(alpha, 1.0, F);
         col = (col * alpha * (1.0 - F) + refl * F) / max(na, 1e-3);

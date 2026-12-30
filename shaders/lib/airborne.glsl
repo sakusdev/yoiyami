@@ -7,12 +7,12 @@ vec3 diamondDustFast(vec3 dir, float dist, float amount, vec3 base, float angle)
     const float C = 1.1, INV_C = 1.0 / 1.1, R = 0.0036, R2 = R * R;
     float t0 = frameTimeCounter;
     float densThresh = 0.62 * amount;
-    float maxDist = min(dist, 9.0);
-    float stopT = min(dist, 10.6);
+    float maxDist = min(dist, 8.5);
+    float stopT = min(dist, 9.6);
     ivec3 last = ivec3(1 << 20);
     float S = 0.0;
-    for (int i = 0; i < 9; i++) {
-        float t = 0.8 + float(i) * 0.98;
+    for (int i = 0; i < 7; i++) {
+        float t = 0.8 + float(i) * 1.25;
         if (t > stopT) break;
         ivec3 cell = ivec3(floor((base + dir * t) * INV_C));
         if (cell == last) continue;
@@ -55,11 +55,11 @@ vec4 fallingLeavesFast(vec3 dir, float dist, float amount, vec3 base, float angl
     const float C = 1.7, INV_C = 1.0 / 1.7, V = 2.9, INV_V = 1.0 / 2.9, R = 0.082, R2 = R * R;
     float t0 = frameTimeCounter;
     float densThresh = 0.72 * amount;
-    float maxDist = min(dist, 16.0);
-    float stopT = min(dist, 18.0);
+    float maxDist = min(dist, 14.0);
+    float stopT = min(dist, 15.6);
     ivec2 last = ivec2(1 << 20);
-    for (int i = 0; i < 13; i++) {
-        float t = 0.9 + float(i) * (0.80 + float(i) * 0.045);
+    for (int i = 0; i < 9; i++) {
+        float t = 0.9 + float(i) * (1.15 + float(i) * 0.08);
         if (t > stopT) break;
         vec3 p = base + dir * t;
         ivec2 cell = ivec2(floor(p.xz * INV_C));

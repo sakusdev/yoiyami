@@ -274,7 +274,7 @@ void main() {
     dx *= hiRes ? 0.70 : 1.0; dy *= hiRes ? 0.70 : 1.0;          // the temporal filter can carry sharper mips
     float relShadow = 1.0;
   #ifdef PARALLAX
-    float reachP = hasHeight ? 30.0 : 14.0;
+    float reachP = hasHeight ? 20.0 : 10.0;
     float amount = (hasHeight ? 1.0 - smoothstep(1.2, 6.0, max(fw.x, fw.y)) : close01) * sat(1.6 - viewDist / reachP);
     if (solidLook && amount > 0.02) {
         vec3 V = -vScene / max(viewDist, 1e-4);
@@ -290,11 +290,11 @@ void main() {
   #if defined PHOTO_MODE
         const int N0 = 96;
   #elif SHADOW_SAMPLES >= 12
-        const int N0 = 30;
+        const int N0 = 16;
   #else
-        const int N0 = 18;
+        const int N0 = 12;
   #endif
-        int steps = hasHeight ? N0 : min(N0, 14);
+        int steps = hasHeight ? N0 : min(N0, 10);
         steps = int(mix(float(steps), float(steps) * 0.45, sq(vt.z)));
         float invSteps = 1.0 / float(steps);
         float jit = fract(texelFetch(noisetex, ivec2(gl_FragCoord.xy) & 255, 0).b + 0.61803399 * float(frameCounter & 255));
@@ -322,7 +322,7 @@ void main() {
       #ifdef PHOTO_MODE
                 const int M = 24;
       #else
-                const int M = 7;
+                const int M = 4;
       #endif
                 const float INV_M = 1.0 / float(M);
                 for (int i = 0; i < M; i++) {
@@ -361,7 +361,7 @@ void main() {
       #ifdef PHOTO_MODE
                 const int M = 24;
       #else
-                const int M = 7;
+                const int M = 4;
       #endif
                 const float INV_M = 1.0 / float(M);
                 for (int i = 0; i < M; i++) {
@@ -516,30 +516,22 @@ void main() {
     }
   #endif
   #ifdef SMOOTH_TEXTURES
-    // grain and small bumps finer than a 16 pixel texture can hold
+    // grain finer than a 16 pixel texture can hold (single fetch for perf-65; AUTO_RELIEF handles normals)
     if (solidLook && !hasMap && !hiRes) {
-        float near01 = sat(1.4 - viewDist * (1.0 / 18.0));
+        float near01 = sat(1.4 - viewDist * (1.0 / 11.0));
         if (near01 > 0.0 && tile.sz.x <= 32) {
             vec2 q = abs(flatN.y) > 0.5 ? world.xz : abs(flatN.x) > 0.5 ? world.zy : world.xy;
             bool polished = m == MAT_ICE || (m >= MAT_SILVER && m <= MAT_GEM);
             float k = (polished ? 0.25 : 1.0) * near01;
-            const vec2 e = vec2(1.0 / 128.0, 0.0);
-            float n0 = texture(noisetex, q * (1.0 / 1.31)).r;
-            float nx = texture(noisetex, (q + e.xy) * (1.0 / 1.31)).r;
-            float ny = texture(noisetex, (q + e.yx) * (1.0 / 1.31)).r;
-            float f0 = texture(noisetex, q * (1.0 / 0.47) + 0.3).g;
-            lin *= 1.0 + ((n0 - 0.5) * 0.55 + (f0 - 0.5) * 0.42) * k;
-            vec2 g = vec2(nx - n0, ny - n0) * 2.6 * k * RELIEF_STRENGTH;
-            vec3 a1 = abs(flatN.y) > 0.5 ? vec3(1.0, 0.0, 0.0) : abs(flatN.x) > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
-            vec3 a2 = abs(flatN.y) > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
-            N = normalize(N - a1 * g.x - a2 * g.y);
-            mt.smoothness = clamp(mt.smoothness + (f0 - 0.5) * 0.16 * k, 0.02, 0.96);
+            vec2 nf = texture(noisetex, q * (1.0 / 1.31)).rg;
+            lin *= 1.0 + ((nf.x - 0.5) * 0.55 + (nf.y - 0.5) * 0.42) * k;
+            mt.smoothness = clamp(mt.smoothness + (nf.y - 0.5) * 0.16 * k, 0.02, 0.96);
         }
     }
   #endif
   #if defined VOXEL_LIGHT && (defined SOFT_EDGES || defined WET_SHORES)
     // what surrounds this block: soften outer edges, darken inner corners, wet the waterline
-    if (solidLook && viewDist < 46.0) {
+    if (solidLook && viewDist < 24.0) {
         ivec3 n = ivec3(round(flatN));
         if (abs(n.x) + abs(n.y) + abs(n.z) == 1) {
             vec3 v = sceneToVoxel(vScene - flatN * 0.02);
@@ -663,11 +655,11 @@ void main() {
     if (hiRes || packMap) nat *= 0.55;
     if (nat > 0.0) {
         vec2 q = world.xz + world.y * vec2(0.63, 0.41);
-        float v1 = texture(noisetex, q * (1.0 / 71.0)).r, v2 = texture(noisetex, q * (1.0 / 17.0) + 0.4).g, v3 = texture(noisetex, q * (1.0 / 4.3) + 0.7).r;
-        float v = v1 * 0.42 + v2 * 0.34 + v3 * 0.24;
+        float v1 = texture(noisetex, q * (1.0 / 71.0)).r, v2 = texture(noisetex, q * (1.0 / 14.0) + 0.4).g;
+        float v = v1 * 0.52 + v2 * 0.48;
         lin *= mix(1.0, mix(0.58, 1.34, v), nat);
         lin *= mix(vec3(1.0), mix(vec3(1.10, 0.99, 0.82), vec3(0.93, 1.00, 1.03), smoothstep(0.30, 0.68, v1)), nat * 0.8);
-        mt.smoothness = max(mt.smoothness - (v3 - 0.5) * 0.10 * nat, 0.02);
+        mt.smoothness = max(mt.smoothness - (v2 - 0.5) * 0.10 * nat, 0.02);
     }
   #endif
 #endif
@@ -798,9 +790,12 @@ void main() {
             }
         }
         if (s > 0.0) {
-            vec2 e = vec2(1.0 / 40.0, 0.0), q = world.xz * (1.0 / 2.6);
-            float h0 = texture(noisetex, q).g, hx = texture(noisetex, q + e.xy).g, hy = texture(noisetex, q + e.yx).g;
-            vec3 sn = normalize(flatN * 1.0 + vec3(h0 - hx, 0.0, h0 - hy) * 1.1);
+            vec3 sn = flatN;
+            if (viewDist < 20.0) {
+                vec2 e = vec2(1.0 / 40.0, 0.0), q = world.xz * (1.0 / 2.6);
+                float h0 = texture(noisetex, q).g, hx = texture(noisetex, q + e.xy).g, hy = texture(noisetex, q + e.yx).g;
+                sn = normalize(flatN + vec3(h0 - hx, 0.0, h0 - hy) * 1.1);
+            }
             float fine = texture(noisetex, world.xz * 1.9 + world.y).r;
             lin = mix(lin, vec3(0.74, 0.79, 0.86) * (0.90 + 0.14 * fine), s);
             N = normalize(mix(N, sn, s));

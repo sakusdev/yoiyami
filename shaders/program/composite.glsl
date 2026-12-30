@@ -75,16 +75,16 @@ uniform sampler2D noisetex;
 #ifdef PHOTO_MODE
 const int GLOW_STEPS = 56;
 #elif VL_QUALITY >= 2
-const int GLOW_STEPS = 16;
+const int GLOW_STEPS = 10;
 #else
-const int GLOW_STEPS = 9;
+const int GLOW_STEPS = 6;
 #endif
 
 // Lamp light scattered by the air on the way to the eye. Only lamps that the
 // sampled spot can see count, so beams fall out of windows and stop at walls.
 vec3 airGlow(vec3 dir, float dist, float dither, FogParams fp, bool wet) {
     vec3 S = vec3(0.0);
-    float maxD = min(dist, wet ? 26.0 : 44.0), prev = 0.0;
+    float maxD = min(dist, wet ? 18.0 : 28.0), prev = 0.0;
     vec3 ext = wet ? diveExtinction() : vec3(0.0);
     const float INV_STEPS = 1.0 / float(GLOW_STEPS);
     int pageZ = (frameCounter & 1) * VOXEL_SIZE.z;
@@ -99,7 +99,11 @@ vec3 airGlow(vec3 dir, float dist, float dither, FogParams fp, bool wet) {
         uvec4 list = texelFetch(lightList, cell + ivec3(0, 0, pageZ), 0);
         if (list.x == 0u) continue;
         vec3 I = vec3(0.0);
+  #if !defined PHOTO_MODE && VL_QUALITY < 2
+        for (int k = 0; k < 2; k++) {
+  #else
         for (int k = 0; k < 3; k++) {
+  #endif
             uint entry = list[k];
             if (entry == 0u) break;
   #if !defined PHOTO_MODE && VL_QUALITY < 2
@@ -139,11 +143,11 @@ layout(location = 0) out vec4 outFog;
 #if defined PHOTO_MODE
 const int VL_STEPS = 96;
 #elif VL_QUALITY == 1
-const int VL_STEPS = 8;
+const int VL_STEPS = 6;
 #elif VL_QUALITY == 2
-const int VL_STEPS = 14;
+const int VL_STEPS = 10;
 #else
-const int VL_STEPS = 30;
+const int VL_STEPS = 18;
 #endif
 
 void main() {

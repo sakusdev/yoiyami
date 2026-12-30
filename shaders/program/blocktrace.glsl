@@ -62,10 +62,12 @@ void main() {
         return;
     }
 
+    vec3 plain = blockLight(level, scene, fN);     // vanilla spread, tinted
+    float d2Scene = dot(scene, scene);
+    if (d2Scene >= 1600.0) { outLight.rgb = plain; return; }
     vec3 v = sceneToVoxel(scene + fN * 0.03);
     vec3 e = min(v, vec3(VOXEL_SIZE) - v);
-    float edge = smoothstep(1.0, 8.0, min(e.x, min(e.y, e.z)));
-    vec3 plain = blockLight(level, scene, fN);     // vanilla spread, tinted
+    float edge = smoothstep(1.0, 8.0, min(e.x, min(e.y, e.z))) * smoothstep(40.0, 32.0, sqrt(d2Scene));
     if (edge <= 0.0) { outLight.rgb = plain; return; }
 
     ivec3 cell = clamp(ivec3(floor(v)), ivec3(0), VOXEL_SIZE - 1);

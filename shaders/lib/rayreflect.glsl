@@ -2,17 +2,17 @@
 #define LIB_RAYREFLECT
 // Needs raytrace.glsl with RAY_TEXTURED, and blocklight.glsl.
 #if defined PHOTO_MODE || SSR_QUALITY >= 3
-const int RAY_REFL_STEPS = 190;
+const int RAY_REFL_STEPS = 120;
 #else
-const int RAY_REFL_STEPS = 140;
+const int RAY_REFL_STEPS = 88;
 #endif
 int groundBelow(ivec3 e, out uint raw) {
     raw = 0u;
-    for (int k = 0; k <= 30 && e.y - k >= 0; k++) {
+    for (int k = 0; k <= 18 && e.y - k >= 0; k++) {
         raw = texelFetch(voxelIds, e - ivec3(0, k, 0), 0).r;
         if (!voxelOpen(raw)) return k;
     }
-    return 40;
+    return 24;
 }
 
 // What a reflected ray meets in the block map. a: how sure (0..1). rough widens the footprint.
@@ -22,16 +22,16 @@ vec4 rayReflectionFast(vec3 org, vec3 dir, float rnd, float cone, LightEnv env, 
     RayHit h;
     float sure = 1.0;
     bool beyond = false;
-    if (!castRay(v, dir, 200.0, RAY_REFL_STEPS, rnd, h)) {
+    if (!castRay(v, dir, 120.0, RAY_REFL_STEPS, rnd, h)) {
         // Out through a side of the map. If the ground there climbs faster than the ray,
         // the hill goes on and will be hit further out; otherwise this is open sky.
         ivec3 e = h.cell;
         float flat2 = length(dir.xz);
-        if (h.t >= 200.0 || flat2 < 0.3 || (e.y > VOXEL_SIZE.y - 2 && dir.y > 0.0)) return vec4(0.0);
+        if (h.t >= 120.0 || flat2 < 0.3 || (e.y > VOXEL_SIZE.y - 2 && dir.y > 0.0)) return vec4(0.0);
         vec2 way = dir.xz / flat2;
         float slope = dir.y / flat2;
         int gap = groundBelow(e, h.raw);
-        if (gap > 30) return vec4(0.0);
+        if (gap > 18) return vec4(0.0);
         ivec3 e2 = e - ivec3(round(vec3(way.x, slope, way.y) * 12.0));
         uint r2;
         float climb = (float(e.y - gap) - float(e2.y - groundBelow(e2, r2))) * (1.0 / 12.0);

@@ -91,34 +91,30 @@ vec3 waterWaves(vec2 p, int octaves) {
 
 // v: from the surface to the eye, px: size of a pixel at a distance of 1
 vec3 waterNormal(vec2 p, float dist, vec3 v, float px) {
-    int oct = dist < 24.0 ? 14 : (dist < 80.0 ? 10 : 7);
+    int oct = dist < 16.0 ? 8 : (dist < 56.0 ? 6 : 4);
     float wide = dist * px;
     vec3 w = waterWavesFiltered(p, oct, normalize(v.xz + 1e-5), wide / max(abs(v.y), 0.02), wide);
     vec2 s = w.yz * 1.35 / (1.0 + dist * 0.006);
     return normalize(vec3(-s.x, 1.0, -s.y));
 }
 
-// Rain rings on wet surfaces and water
+// Rain rings on wet surfaces and water (single octave for perf-65)
 vec2 rainRipples(vec2 p) {
-    vec2 g = vec2(0.0);
-    for (int k = 0; k < 2; k++) {
-        vec2 q = p * (k == 0 ? 1.6 : 2.3) + float(k) * 7.3;
-        vec2 id = floor(q), f = fract(q) - 0.5;
-        float r = hash12(id + float(k) * 31.0);
-        float ft = frameTimeCounter * 1.15 + r;
-        float t = fract(ft);
-        vec2 c = (hash22(id + floor(ft) * 3.7) - 0.5) * 0.45;
-        vec2 d = f - c;
-        float l = length(d);
-        float dr = l - t * 0.5;
-        float ring = sin(dr * 42.0) * exp2(-sq(dr * 16.0) * INV_LN2) * (1.0 - t);
-        g += d / max(l, 1e-3) * ring;
-    }
-    return g;
+    vec2 q = p * 1.85;
+    vec2 id = floor(q), f = fract(q) - 0.5;
+    float r = hash12(id);
+    float ft = frameTimeCounter * 1.15 + r;
+    float t = fract(ft);
+    vec2 c = (hash22(id + floor(ft) * 3.7) - 0.5) * 0.45;
+    vec2 d = f - c;
+    float l = length(d);
+    float dr = l - t * 0.5;
+    float ring = sin(dr * 42.0) * exp2(-sq(dr * 16.0) * INV_LN2) * (1.0 - t);
+    return d / max(l, 1e-3) * (ring * 1.35);
 }
 
 // Light focusing from the analytical curvature (2x2 Hessian) of the wave field
-// (1 pass x 8 octaves instead of 4 finite-difference passes x 8 octaves)
+// (5 octaves for perf-65)
 float waterCaustics(vec3 world, vec3 L, float depth) {
 #ifdef WATER_CAUSTICS
     vec2 p = world.xz + L.xz / max(L.y, 0.25) * depth;
@@ -127,7 +123,7 @@ float waterCaustics(vec3 world, vec3 L, float depth) {
     vec2 q = p;
     vec2 j0 = vec2(1.0, 0.0), j1 = vec2(0.0, 1.0); // columns of dq/dp
     vec2 dx = vec2(0.0), dy = vec2(0.0);
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 5; i++) {
         vec4 wp = WAVE_PARAMS[i];
         float amp = WAVE_AMP[i];
         float ph = dot(q, wp.xy) * wp.z + t * wp.w + float(i) * 1.7;
@@ -145,7 +141,7 @@ float waterCaustics(vec3 world, vec3 L, float depth) {
         j1 -= wp.xy * (aw2 * dph.y);
     }
     float gust = textureLod(noisetex, p * (1.0 / 210.0) + t * 0.0045, 0.0).r;
-    float scale = mix(0.30, 1.55, smoothstep(0.25, 0.75, gust)) * (1.0 + rainStrength * 0.6) * WATER_WAVE_HEIGHT * WAVE_INV_TOT[7] * f;
+    float scale = mix(0.30, 1.55, smoothstep(0.25, 0.75, gust)) * (1.0 + rainStrength * 0.6) * WATER_WAVE_HEIGHT * WAVE_INV_TOT[4] * f;
     dx *= scale;
     dy *= scale;
     float j = (1.0 + dx.x) * (1.0 + dy.y) - dx.y * dy.x;
