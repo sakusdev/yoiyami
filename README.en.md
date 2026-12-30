@@ -42,7 +42,7 @@ These are screenshots of Minecraft 1.21.11 with the Photo profile and vanilla te
 ## Installation
 
 1. Install [Iris](https://www.irisshaders.dev/) and Sodium. Servers do not need anything.
-2. On this page, choose **Code**, then **Download ZIP**.
+2. On this page, choose **Code**, then **Download ZIP**. A lighter build is available as [Lite](https://github.com/sakusdev/yoiyami/archive/refs/heads/lite.zip).
 3. Put the zip in `.minecraft/shaderpacks` without unpacking it.
 4. Select it under Video Settings, Shader Packs.
 

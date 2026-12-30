@@ -42,7 +42,7 @@
 ## 導入
 
 1. [Iris](https://www.irisshaders.dev/) と Sodium を入れます。サーバ側には不要です。
-2. このページの「Code」→「Download ZIP」で保存します。
+2. このページの「Code」→「Download ZIP」で保存します。軽い版は [Lite](https://github.com/sakusdev/yoiyami/archive/refs/heads/lite.zip) です。
 3. zip を展開せずに `.minecraft/shaderpacks` に入れます。
 4. ビデオ設定 → シェーダーパックで選びます。
 
